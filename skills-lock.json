@@ -56,6 +56,20 @@
       "source": "TanStack/router",
       "sourceType": "github"
     },
+    "unslop": {
+      "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
+      "computedHash": "b18de44e5c6f82ec0d31d47a0845ef84b900cff8a23517bdab1dec629a937a5e",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github"
+    },
+    "ux-writing": {
+      "commit": "13b8cc03768e03fa30c6b4f65ff233ab5667dac5",
+      "computedHash": "850d593273f692a98289384b115e07adb898ae2b38cd5a3478efaa0fc999c6d7",
+      "skillPath": "skills/ux-writing/SKILL.md",
+      "source": "batuhankarasakal/Skills",
+      "sourceType": "github"
+    },
     "workers-best-practices": {
       "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
       "computedHash": "c08ae4848ec2879deb708a7102c011b4303fd4355f9f7e312df96de89cc4639f",

@@ -73,6 +73,8 @@ Los nombres de archivo de las rutas son parte de la URL, así que la convención
 
 **Lint y formato.** oxlint con el preset de `@cloudflare/oxlint-config` y backend de tipos `tsrs`; configuración en `oxlint.config.ts`. No hay ESLint, Prettier ni `tsc`. Lo vendorizado de coss ui (`src/components/ui`, los archivos `composer-*`, `utils.ts`, `use-media-query.ts`) y `routeTree.gen.ts` quedan fuera del lint porque se regeneran desde su registro o en cada build.
 
+**Skills.** Viven en `.agents/skills/`. Las de registry se instalan con `pnpm dlx skills@latest add <owner/repo> --skill <nombre>` y quedan anotadas en `skills-lock.json` con su commit, así que no se editan a mano: se actualizan desde su origen. Las propias se escriben ahí mismo, con `SKILL.md` y frontmatter de `name` y `description`. Las de este repo son `llm-ui-smells`, para auditar una pantalla antes de publicarla, y `write-simply`, para la prosa. Una sesión abierta las ve después de `/reload`.
+
 **Estilo de código.** Comillas simples, sin punto y coma, dos espacios, imports ordenados por el preset. Los componentes de interfaz salen de coss ui con `shadcn add @coss/<item>`; no se editan a mano salvo que se sepa que se pierde al actualizar.
 
 **Marca.** Los archivos están en `apps/web/public/brand/`: `logo-on-light.png` es el que va sobre fondo claro y el que usan la cabecera, el hero y el pie, `logo-on-dark.png` es su par para fondo oscuro, y `logo-black.png` y `logo-white.png` son los monocromos. `favicon.png` y `apple-touch-icon.png` se derivan de `logo-on-light.png` con ImageMagick, no se dibujan a mano.
