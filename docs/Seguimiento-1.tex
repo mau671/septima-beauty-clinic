@@ -1,0 +1,208 @@
+\documentclass[11pt,spanish]{article}
+\input{preambulo}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+% Portada
+\thispagestyle{empty}
+\begingroup
+\centering
+\vspace*{1.8cm}
+{\large\bfseries Instituto Tecnológico de Costa Rica\par}
+\vspace{0.25em}
+{\normalsize Escuela de Computación\par}
+\vspace{0.25em}
+{\normalsize IC-7841: Proyecto de Ingeniería de Software\par}
+{\normalsize Verano 2026-2027\par}
+
+\vspace{3.4cm}
+{\LARGE\bfseries Minuta de reunión\par}
+\vspace{0.9cm}
+{\large\itshape Seguimiento \#1: sitio web y sistema de gestión de Séptima Beauty Clinic\par}
+
+\vspace{2.6cm}
+{\normalsize
+\begin{tabular}{@{}r@{\hspace{1.5em}}l@{\hspace{2.4em}}r@{}}
+Usuario & Dunia Rojas Reyes, propietaria de Séptima Beauty Clinic \\[0.6em]
+Equipo & Mauricio González Prendas & 2024143009 \\
+       & Isaac Alonso Jiménez Blanco & 2024202804 \\
+       & Jenny King Bustamante & 2023029525 \\[0.6em]
+Profesora & Ing. Alicia Salazar Hernández, MSc \\
+\end{tabular}\par}
+
+\vfill
+{\small 21 de diciembre de 2026\par}
+\vspace{0.15em}
+{\small Versión 1.0\par}
+\vspace{0.8cm}
+\par
+\endgroup
+\clearpage
+
+% ---------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Datos generales}
+
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{4.4cm}Y@{}}
+\toprule
+Nombre del proyecto & Sitio web de Séptima Beauty Clinic \\
+N.\textsuperscript{o} de minuta & 1 \\
+Fecha & 21 de diciembre de 2026 \\
+Lugar o medio & Virtual (videollamada) \\
+Hora de inicio & 10:45 \\
+Hora de finalización & 11:20 \\
+Duración & 1 hora (60 minutos, prevista) \\
+Tipo de reunión & Levantamiento de requerimientos \\
+\bottomrule
+\end{tabularx}}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Participantes}
+
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\linewidth}{@{}Y p{3.9cm} p{3.9cm} p{1.6cm}@{}}
+\toprule
+\textbf{Nombre completo} & \textbf{Cargo o rol} & \textbf{Organización} & \textbf{Asistió} \\
+\midrule
+Dunia Rojas Reyes & Usuaria y patrocinadora & Séptima Beauty Clinic & Sí \\
+Jenny King Bustamante & Estudiante, equipo de desarrollo & TEC & Sí \\
+Mauricio González Prendas & Estudiante, equipo de desarrollo & TEC & Sí \\
+Isaac Jiménez Blanco & Estudiante, equipo de desarrollo & TEC & Sí \\
+\bottomrule
+\end{tabularx}}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Agenda de la reunión}
+
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\linewidth}{@{}c c Y p{2.9cm} r@{}}
+\toprule
+\textbf{\#} & \textbf{Hora} & \textbf{Punto de agenda} & \textbf{Responsable} & \textbf{Min.} \\
+\midrule
+1 & 10:45 & Bienvenida y objetivo de la reunión & Equipo & 5 \\
+2 & 10:50 & Contexto del proyecto (gratuito, 6 semanas, entrega a la usuaria) & Equipo & 5 \\
+3 & 10:55 & Presentación de los módulos propuestos & Equipo & 15 \\
+4 & 11:10 & Preguntas a la usuaria y su opinión sobre cada módulo & Equipo / Dunia & 10 \\
+5 & 11:20 & Acuerdos y próxima reunión & Equipo & 10 \\
+\midrule
+  &      & Duración total prevista (10:00 a 11:00) &        & 60 \\
+\bottomrule
+\end{tabularx}}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Problemas tratados}
+
+{\small
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{longtable}{@{}c >{\RaggedRight\arraybackslash}p{8.4cm} >{\RaggedRight\arraybackslash}p{5.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Descripción del problema o tema discutido} & \textbf{Observaciones de la usuaria} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Descripción del problema o tema discutido} & \textbf{Observaciones de la usuaria} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Inicio de sesión: \textquestiondown{}le parece bien que las clientas inicien sesión con su cuenta de Google para agendar citas y dejar reseñas, aunque ver la página sea libre para todos? & Aprobado. \\
+2 & Cancelación: \textquestiondown{}con cuántas horas de anticipación se puede cancelar (24 h o 48 h) y qué se hace con las inasistencias? & 1 día (24 h). \\
+3 & Servicios: duración de cada servicio y si se atiende una clienta a la vez. & Los tratamientos en general rondan 1:50 h más 15 minutos de preparar la instalación. \\
+4 & Productos: \textquestiondown{}entrega a domicilio o retiro en el local? \textquestiondown{}Cómo se paga (por ejemplo, SINPE Móvil)? & Los pagos se manejan con SINPE, en conversación directa con el cliente. Sin adelanto. \\
+5 & Contenido del sitio: \textquestiondown{}quién edita productos, noticias y preguntas frecuentes? & Manejar FAQ y chat en la página. \\
+6 & Contacto: \textquestiondown{}puede mostrarse su número de WhatsApp para escalar consultas? & Sí. \\
+7 & Horario de atención, días libres y feriados. & Atención por demanda, con una ventana mínima de 30 minutos antes de la cita para preparar la estética. Se puede agendar el mismo día, ajustable desde el panel de administración. De lunes a viernes de 11 a.~m. a 7 p.~m. y sábados de 11 a.~m. a 6 p.~m. \\
+8 & Prioridades: \textquestiondown{}está de acuerdo en iniciar con agenda y reseñas? & Sí. \\
+9 & Manejo de promociones. & La dueña quiere tener control sobre cuándo publicarlas y sobre el manejo general: tipos, fechas y demás. \\
+\end{longtable}}
+}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Acuerdos}
+
+{\small
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{longtable}{@{}c >{\RaggedRight\arraybackslash}p{7.6cm} p{2.2cm} >{\RaggedRight\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Acuerdo} & \textbf{Responsable} & \textbf{Fecha límite} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Acuerdo} & \textbf{Responsable} & \textbf{Fecha límite} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & El equipo trabajará en una demostración inicial que permita a la dueña del negocio visualizar las ideas propuestas. & Equipo & Una semana, fecha por definir de acuerdo con la disponibilidad. \\
+2 & Se utilizará un dominio propio. & Dueña & 28 de diciembre \\
+\end{longtable}}
+}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Asuntos pendientes}
+
+{\small
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{longtable}{@{}c >{\RaggedRight\arraybackslash}p{7.6cm} p{2.2cm} >{\RaggedRight\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Asunto pendiente} & \textbf{Responsable} & \textbf{Fecha prevista} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Asunto pendiente} & \textbf{Responsable} & \textbf{Fecha prevista} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Vincular la cuenta de la dueña con el proceso de notificaciones para el despliegue. & Equipo & Por definir (etapa de pruebas) \\
+\end{longtable}}
+}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Próxima reunión}
+
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{4.4cm}Y@{}}
+\toprule
+Fecha y hora & Semana del 28 de diciembre al 2 de enero \\
+Lugar o medio & Virtual \\
+Temas previstos & Avance de prototipos, retroalimentación e implementación \\
+\bottomrule
+\end{tabularx}}
+
+% =====================================================================
+\needspace{6\baselineskip}\section{Firmas o evidencias de reunión}
+
+% La columna de firma lleva el nombre de cada persona, salvo la de Mauricio,
+% que firma en digital: su celda queda con la línea libre para la firma.
+
+{\renewcommand{\arraystretch}{2.4}
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\linewidth}{@{}Y p{4.6cm} p{4.6cm}@{}}
+\toprule
+\textbf{Nombre} & \textbf{Rol} & \textbf{Firma} \\
+\midrule
+Dunia Rojas Reyes & Usuaria y patrocinadora & Dunia Rojas Reyes \\
+Jenny King Bustamante & Equipo & Jenny King Bustamante \\
+Mauricio González Prendas & Equipo & \rule{4.6cm}{0.4pt} \\
+Isaac Jiménez Blanco & Equipo & Isaac Jiménez Blanco \\
+\bottomrule
+\end{tabularx}}}
+
+\subsection{Evidencia de reunión}
+
+La Figura~\ref{fig:evidencia} es la captura de la videollamada del 21 de diciembre de 2026.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\linewidth]{figures/evidencia-reunion-1.png}
+\caption{Captura de la reunión de levantamiento de requerimientos.}
+\label{fig:evidencia}
+\end{figure}
+
+\end{document}

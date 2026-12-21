@@ -86,7 +86,7 @@ La tipografía es **Instrument Sans Variable**, auto-hospedada con Fontsource. E
 
 La lámina está en `docs/brand/color-palette.jpeg` y sus roles son los que declara, sin agregados: carbón `#3d3d3d` texto principal, carbón oscuro `#303030` menú y botones, blanco `#ffffff` fondo general, negro `#000000` detalles y acentos, gris claro `#eeeeee` bordes y separadores, beige `#e5d2c4` fondo de tarjetas, beige oscuro `#d8c1b1` y menta `#dbfff5` fondo de imágenes dentro de tarjetas, y el degradado dorado `#7e5c2d → #af8c56 → #f6e8bf`, que es solo del aro del logo. Los estados que la lámina no cubre (hover, foco, texto atenuado) son mezclas de esos colores con blanco o negro y están comentados en `styles.css`. En los componentes se usan las utilidades (`bg-card`, `bg-brand-mint`, `bg-brand-gold-light`), nunca un hex suelto.
 
-**Entregables.** Toda la documentación del curso va en `docs/` con el `.tex` y el `.pdf` compilado. El PDF se versiona; los auxiliares de LaTeX están en `.gitignore`. Español neutro en los documentos, sin punto y coma ni guiones largos en el texto corrido.
+**Entregables.** Toda la documentación del curso va en `docs/` con el `.tex` y el `.pdf` compilado. El PDF se versiona; los auxiliares de LaTeX están en `.gitignore`. Las figuras van en `docs/figures/` y se incluyen con la ruta relativa, `figures/archivo.png`. El signo de apertura se escribe `\textquestiondown{}` y no como carácter suelto, porque el motor lo compone como libra. Antes de un `\section` que pueda caer al pie de la página va `\needspace{6\baselineskip}`. Español neutro en los documentos, sin punto y coma ni guiones largos en el texto corrido.
 
 ## Commits
 
