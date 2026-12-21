@@ -4,7 +4,7 @@ import { Button } from '#/components/ui/button.tsx'
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from '#/components/ui/card.tsx'
 import { signOut } from '#/lib/session'
 
-export const Route = createFileRoute('/console/')({
+export const Route = createFileRoute('/_site/console/')({
   beforeLoad: ({ context }) => {
     if (!context.session) {
       throw redirect({ to: '/auth/signin' })

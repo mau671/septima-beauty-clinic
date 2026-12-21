@@ -84,6 +84,29 @@ export async function signIn(input: { email: string; password: string }): Promis
   return { ok: true }
 }
 
+/**
+ * Better Auth pide un nombre en el alta y el formulario todavía no lo tiene,
+ * así que la cuenta nace con la parte del correo anterior a la arroba.
+ */
+export async function signUp(input: { email: string; password: string }): Promise<AuthResult> {
+  const response = await apiFetch('/api/v1/auth/sign-up/email', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...input, name: input.email.split('@')[0] }),
+  })
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      message: 'No pudimos crear la cuenta. Puede que ese correo ya esté registrado.',
+    }
+  }
+
+  forwardCookies(response)
+
+  return { ok: true }
+}
+
 export async function signOut(): Promise<void> {
   const cookie = readCookie()
 

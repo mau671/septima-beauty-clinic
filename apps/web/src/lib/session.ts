@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
-import type { Review, Service, SessionUser } from '@septima/shared'
+import type { Clinic, SessionUser } from '@septima/shared'
+import type { CatalogData, LandingData } from './storefront.server.ts'
 
 /**
  * Funciones de servidor que la interfaz llama como si fueran locales. Cada una
@@ -23,6 +24,14 @@ export const signIn = createServerFn({ method: 'POST' })
     return server.signIn(data)
   })
 
+export const signUp = createServerFn({ method: 'POST' })
+  .validator((input: { email: string; password: string }) => input)
+  .handler(async ({ data }): Promise<{ ok: boolean; message?: string }> => {
+    const server = await import('./api.server.ts')
+
+    return server.signUp(data)
+  })
+
 export const signOut = createServerFn({ method: 'POST' }).handler(async (): Promise<void> => {
   const server = await import('./api.server.ts')
 
@@ -37,11 +46,24 @@ export const requestPasswordReset = createServerFn({ method: 'POST' })
     return server.requestPasswordReset(data)
   })
 
-export const loadLanding = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<{ services: Array<Service>; reviews: Array<Review> }> => {
-    const server = await import('./api.server.ts')
-    const [services, reviews] = await Promise.all([server.listServices(), server.listReviews()])
+export const loadClinic = createServerFn({ method: 'GET' }).handler(async (): Promise<Clinic> => {
+  const server = await import('./storefront.server.ts')
 
-    return { services, reviews }
+  return server.readClinic()
+})
+
+export const loadLanding = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<LandingData> => {
+    const server = await import('./storefront.server.ts')
+
+    return server.readLanding()
+  },
+)
+
+export const loadCatalog = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<CatalogData> => {
+    const server = await import('./storefront.server.ts')
+
+    return server.readCatalog()
   },
 )

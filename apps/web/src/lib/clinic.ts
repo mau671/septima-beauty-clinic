@@ -1,0 +1,82 @@
+import { getRouteApi } from '@tanstack/react-router'
+import type { Clinic, OpeningHours } from '@septima/shared'
+
+export const TIME_ZONE = 'America/Costa_Rica'
+
+export const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+
+const siteRoute = getRouteApi('/_site')
+
+// Los datos de la clínica los carga el layout del sitio una sola vez.
+export function useClinic(): Clinic {
+  return siteRoute.useLoaderData()
+}
+
+export function mapsUrl(clinic: Clinic): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.mapsQuery)}`
+}
+
+export function mapsEmbedUrl(clinic: Clinic): string {
+  return `https://www.google.com/maps?q=${encodeURIComponent(clinic.mapsQuery)}&output=embed`
+}
+
+// Sin número de WhatsApp lleva a Visitanos.
+export function bookingUrl(
+  clinic: Clinic,
+  message = `Hola, quiero reservar una cita en ${clinic.name}.`,
+): string {
+  if (!clinic.whatsapp) {
+    return '/#visitanos'
+  }
+
+  return `https://wa.me/${clinic.whatsapp}?text=${encodeURIComponent(message)}`
+}
+
+export function isExternal(href: string): boolean {
+  return href.startsWith('http')
+}
+
+// "13:30" → 13.5, para comparar con la hora actual.
+export function toHour(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number)
+
+  return hours + minutes / 60
+}
+
+export function formatTime(time: string): string {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number)
+  const twelve = hours % 12 === 0 ? 12 : hours % 12
+
+  return `${twelve}:${String(minutes).padStart(2, '0')} ${hours < 12 ? 'a. m.' : 'p. m.'}`
+}
+
+// Agrupa días seguidos con el mismo horario, de lunes a domingo: "Lunes a viernes".
+export function hoursSummary(
+  hours: ReadonlyArray<OpeningHours>,
+): Array<{ days: string; time: string }> {
+  const ordered = [...hours].sort((a, b) => ((a.day + 6) % 7) - ((b.day + 6) % 7))
+  const groups: Array<{ first: number; last: number; opens: string; closes: string }> = []
+
+  for (const entry of ordered) {
+    const previous = groups.at(-1)
+
+    if (
+      previous &&
+      (previous.last + 1) % 7 === entry.day &&
+      previous.opens === entry.opens &&
+      previous.closes === entry.closes
+    ) {
+      previous.last = entry.day
+    } else {
+      groups.push({ first: entry.day, last: entry.day, opens: entry.opens, closes: entry.closes })
+    }
+  }
+
+  return groups.map((group) => ({
+    days:
+      group.first === group.last
+        ? (DAY_NAMES[group.first] ?? '')
+        : `${DAY_NAMES[group.first]} a ${DAY_NAMES[group.last]?.toLowerCase()}`,
+    time: `${formatTime(group.opens)} – ${formatTime(group.closes)}`,
+  }))
+}

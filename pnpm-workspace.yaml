@@ -15,6 +15,7 @@ catalog:
 # Aprobación de scripts de build por paquete. Desde pnpm 11 no se ejecutan por
 # defecto: se declaran acá (`pnpm approve-builds` escribe en este mapa).
 allowBuilds:
+  core-js: false
   esbuild: true
   lefthook: true
   lightningcss: true

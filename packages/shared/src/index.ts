@@ -107,3 +107,111 @@ export const reviewSchema = z.object({
 export type Review = z.infer<typeof reviewSchema>
 
 export const reviewListSchema = z.object({ data: z.array(reviewSchema) })
+
+// Vitrina: lo que muestran la landing y el catálogo.
+
+export const CATALOG_KINDS = ['service', 'product'] as const
+export type CatalogKind = (typeof CATALOG_KINDS)[number]
+
+export const categorySchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+})
+
+export type Category = z.infer<typeof categorySchema>
+
+export const catalogItemSchema = z.object({
+  id: z.string(),
+  kind: z.enum(CATALOG_KINDS),
+  name: z.string(),
+  // Slug de una categoría del mismo `kind`.
+  category: z.string().nullable(),
+  description: z.string().nullable(),
+  benefit: z.string().nullable(),
+  // En colones enteros. Null cuando el precio se consulta.
+  price: z.number().int().nonnegative().nullable(),
+  // Solo los servicios tienen duración.
+  durationMinutes: z.number().int().positive().nullable(),
+  image: z.string().nullable(),
+})
+
+export type CatalogItem = z.infer<typeof catalogItemSchema>
+
+export const promotionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  day: z.string(),
+  image: z.string().nullable(),
+})
+
+export type Promotion = z.infer<typeof promotionSchema>
+
+export const publicReviewSchema = reviewSchema.extend({
+  // AAAA-MM-DD.
+  date: z.string().nullable(),
+})
+
+export type PublicReview = z.infer<typeof publicReviewSchema>
+
+export const ownerSchema = z.object({
+  name: z.string(),
+  role: z.string(),
+  bio: z.string(),
+  photo: z.string().nullable(),
+  yearsOfExperience: z.number().int().nonnegative().nullable(),
+  credentials: z.array(z.string()),
+})
+
+export type Owner = z.infer<typeof ownerSchema>
+
+export const heroSlideSchema = z.object({
+  label: z.string(),
+  image: z.string().nullable(),
+})
+
+export type HeroSlide = z.infer<typeof heroSlideSchema>
+
+// Días como en `Date.getDay()`: 0 es domingo. Un día que no aparece está cerrado.
+export const openingHoursSchema = z.object({
+  day: z.number().int().min(0).max(6),
+  opens: z.string().regex(/^\d{2}:\d{2}$/),
+  closes: z.string().regex(/^\d{2}:\d{2}$/),
+})
+
+export type OpeningHours = z.infer<typeof openingHoursSchema>
+
+export const clinicSchema = z.object({
+  name: z.string(),
+  nameRest: z.string(),
+  slogan: z.string(),
+  summary: z.string(),
+  about: z.string(),
+  place: z.string(),
+  address: z.string(),
+  mapsQuery: z.string(),
+  // Con código de país, sin espacios ni +.
+  whatsapp: z.string().regex(/^\d+$/).nullable(),
+  instagram: z.url(),
+  instagramHandle: z.string(),
+  hours: z.array(openingHoursSchema),
+  hoursNote: z.string(),
+  treatmentMinutes: z.number().int().positive(),
+})
+
+export type Clinic = z.infer<typeof clinicSchema>
+
+export const storefrontSchema = z.object({
+  clinic: clinicSchema,
+  categories: z.object({
+    services: z.array(categorySchema),
+    products: z.array(categorySchema),
+  }),
+  catalog: z.array(catalogItemSchema),
+  promotions: z.array(promotionSchema),
+  reviews: z.array(publicReviewSchema),
+  owner: ownerSchema,
+  heroSlides: z.array(heroSlideSchema),
+})
+
+export type Storefront = z.infer<typeof storefrontSchema>

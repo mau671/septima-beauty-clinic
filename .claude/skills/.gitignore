@@ -1,0 +1,9 @@
+# pnpm
+/devtools-vite-plugin
+/migrate-from-nextjs
+/migrate-from-react-router
+/migrate-oxlint-config
+/pnpm-@tanstack+react-start-react-start
+/react-router
+/router-query
+# pnpm end
