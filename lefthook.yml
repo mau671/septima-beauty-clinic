@@ -2,3 +2,5 @@ commit-msg:
   commands:
     commitlint:
       run: pnpm exec commitlint --edit {1}
+    no-ai-coauthor:
+      run: node tools/scripts/check-commit-msg.mjs {1}

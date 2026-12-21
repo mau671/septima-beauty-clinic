@@ -86,6 +86,7 @@ Mensajes en inglés y en formato conventional commits: `type(scope): subject`.
 - El subject va en minúscula, en imperativo y sin punto final. El cuerpo, si hace falta, explica el porqué y no el qué.
 - Ejemplos: `feat(api): add session endpoint`, `fix(web): correct booking step counter`, `docs(docs): align objective deadlines`.
 - commitlint revisa el mensaje en el hook `commit-msg` que instala lefthook; si falta, correr `pnpm exec lefthook install`.
+- Sin trailers de coautoría de herramientas ni pies de generación: el commit lo firma quien escribe el cambio. Un `Co-Authored-By:` con una persona sí vale. El mismo hook corre `tools/scripts/check-commit-msg.mjs`, que rechaza el trailer de una IA.
 
 ## Lo que no se hace
 
@@ -94,5 +95,6 @@ Mensajes en inglés y en formato conventional commits: `type(scope): subject`.
 - No mezclar aplicadores de migraciones ni editar migraciones ya generadas.
 - No separar endpoints por audiencia (`/admin`, `/public`) ni decidir permisos por path: van en el rol de la sesión.
 - No nombrar rutas con guiones, puntos ni mayúsculas: `pnpm lint` lo rechaza.
+- No agregar `Co-Authored-By` de herramientas ni pies de "generado por" a los mensajes: el hook `commit-msg` lo rechaza.
 - No llamar a la API desde el navegador ni leer `API_URL` fuera de un archivo `.server.ts`.
 - No instalar dependencias con `npm` ni `yarn`.
