@@ -36,24 +36,37 @@ function LandingPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4">
-      <section className="py-16 sm:py-24">
-        <p className="font-medium text-muted-foreground text-sm uppercase tracking-[0.2em]">
-          Centro de estética
-        </p>
-        <h1 className="mt-4 max-w-2xl text-balance font-heading font-semibold text-4xl leading-tight tracking-tight sm:text-5xl">
-          Séptima Beauty Clinic
-        </h1>
-        <p className="mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
-          Atención personalizada, con un protocolo y un tiempo propios para cada servicio. Acá vas a
-          encontrar el catálogo completo y, muy pronto, la reserva en línea.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-2">
-          <Button size="lg" render={<Link to="/" hash="servicios" />}>
-            Ver servicios
-          </Button>
-          <Button variant="outline" size="lg" render={<Link to="/" hash="contacto" />}>
-            Reservar cita
-          </Button>
+      <section className="grid items-center gap-10 py-16 sm:py-24 md:grid-cols-[1.15fr_0.85fr]">
+        <div>
+          <p className="flex items-center gap-3 font-medium text-brand-dark text-sm uppercase tracking-[0.2em]">
+            <span aria-hidden="true" className="h-px w-8 bg-brand" />
+            Centro de estética
+          </p>
+          <h1 className="mt-4 max-w-2xl text-balance font-heading font-semibold text-4xl leading-tight tracking-tight sm:text-5xl">
+            Séptima Beauty Clinic
+          </h1>
+          <p className="mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
+            Atención personalizada, con un protocolo y un tiempo propios para cada servicio. Acá vas
+            a encontrar el catálogo completo y, muy pronto, la reserva en línea.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <Button size="lg" render={<Link to="/" hash="servicios" />}>
+              Ver servicios
+            </Button>
+            <Button variant="outline" size="lg" render={<Link to="/" hash="contacto" />}>
+              Reservar cita
+            </Button>
+          </div>
+        </div>
+
+        <div className="hidden justify-self-center md:block">
+          <img
+            src="/brand/logo-oficial.webp"
+            alt=""
+            width={945}
+            height={984}
+            className="h-60 w-auto lg:h-72"
+          />
         </div>
       </section>
 
@@ -81,7 +94,7 @@ function LandingPage() {
                     {service.description ? (
                       <p className="text-muted-foreground text-sm">{service.description}</p>
                     ) : null}
-                    <Badge variant="secondary" className="self-start">
+                    <Badge variant="outline" className="self-start border-brand/40 text-brand-dark">
                       {formatPrice(service.priceCents)}
                     </Badge>
                   </CardPanel>
@@ -111,7 +124,7 @@ function LandingPage() {
                   <CardHeader>
                     <CardTitle className="text-base">{review.authorName}</CardTitle>
                     <CardDescription>
-                      <span aria-label={`${review.rating} de 5`}>
+                      <span aria-label={`${review.rating} de 5`} className="text-brand">
                         {'★'.repeat(review.rating)}
                         {'☆'.repeat(5 - review.rating)}
                       </span>

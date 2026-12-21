@@ -10,10 +10,16 @@ import ThemeToggle from './ThemeToggle'
  */
 export default function SiteHeader({ user }: { user: SessionUser | null }) {
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
-      <nav className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3">
-        <Link to="/" className="font-heading text-base font-semibold tracking-tight">
-          Séptima Beauty Clinic
+    <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
+      <nav className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5">
+        <Link to="/" aria-label="Séptima Beauty Clinic, ir al inicio" className="flex items-center">
+          <img
+            src="/brand/logo-oficial.webp"
+            alt=""
+            width={945}
+            height={984}
+            className="h-11 w-auto"
+          />
         </Link>
 
         <div className="ml-auto flex items-center gap-1">

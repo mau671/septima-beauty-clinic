@@ -75,6 +75,10 @@ Los nombres de archivo de las rutas son parte de la URL, así que la convención
 
 **Estilo de código.** Comillas simples, sin punto y coma, dos espacios, imports ordenados por el preset. Los componentes de interfaz salen de coss ui con `shadcn add @coss/<item>`; no se editan a mano salvo que se sepa que se pierde al actualizar.
 
+**Marca.** Los archivos están en `apps/web/public/brand/`: `logo-oficial.webp` es el que va sobre fondo claro y el que usan la cabecera, el hero y el pie; `logo-negro.png` y `logo-blanco.png` son monocromos; `logo-sobre-claro.png` y `logo-sobre-oscuro.png` son las variantes por fondo. `favicon.png` y `apple-touch-icon.png` se derivan del oficial con ImageMagick, no se dibujan a mano.
+
+La paleta está en `docs/brand/paleta-de-color.jpeg` y vive como tokens en `apps/web/src/styles.css`: carbón `#3d3d3d` para texto, carbón oscuro `#303030` para botones, blanco de fondo, gris claro `#eeeeee` para bordes, beige `#e5d2c4` para tarjetas, menta `#dbfff5` para acentos y el degradado dorado `#7e5c2d → #af8c56 → #f6e8bf` para el aro del logo. En los componentes se usan las utilidades (`bg-brand`, `text-brand`, `border-brand`, `bg-card`), nunca un hex suelto.
+
 **Entregables.** Toda la documentación del curso va en `docs/` con el `.tex` y el `.pdf` compilado. El PDF se versiona; los auxiliares de LaTeX están en `.gitignore`. Español neutro en los documentos, sin punto y coma ni guiones largos en el texto corrido.
 
 ## Commits
@@ -96,5 +100,6 @@ Mensajes en inglés y en formato conventional commits: `type(scope): subject`.
 - No separar endpoints por audiencia (`/admin`, `/public`) ni decidir permisos por path: van en el rol de la sesión.
 - No nombrar rutas con guiones, puntos ni mayúsculas: `pnpm lint` lo rechaza.
 - No agregar `Co-Authored-By` de herramientas ni pies de "generado por" a los mensajes: el hook `commit-msg` lo rechaza.
+- No escribir colores hex en los componentes: salen de los tokens de `apps/web/src/styles.css`.
 - No llamar a la API desde el navegador ni leer `API_URL` fuera de un archivo `.server.ts`.
 - No instalar dependencias con `npm` ni `yarn`.
