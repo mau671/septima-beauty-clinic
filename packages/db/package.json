@@ -1,0 +1,23 @@
+{
+  "name": "@septima/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "check": "tsrs --noEmit",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11",
+    "@septima/config": "workspace:*",
+    "@cloudflare/workers-types": "^5.20261217.1"
+  }
+}

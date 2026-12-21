@@ -1,0 +1,32 @@
+# Workspace de pnpm 12.
+#
+# Los settings viven acá, no en .npmrc: de .npmrc solo se leen auth, registry,
+# TLS, proxy y local-address. Un setting desconocido es error de instalación.
+
+packages:
+  - apps/*
+  - packages/*
+
+# Catálogo de versiones compartidas. Se referencian con "catalog:" en cada
+# package.json para que una sola línea controle la versión en todo el repo.
+catalog:
+  typescript: 7.1.2
+
+# Aprobación de scripts de build por paquete. Desde pnpm 11 no se ejecutan por
+# defecto: se declaran acá (`pnpm approve-builds` escribe en este mapa).
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  lightningcss: true
+  sharp: true
+  workerd: true
+
+permissions:
+  '@cloudflare/oxlint-config':
+    skills: true
+  '@tanstack/devtools-vite':
+    skills: true
+  '@tanstack/react-router':
+    skills: true
+  '@tanstack/react-start':
+    skills: true

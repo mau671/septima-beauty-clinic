@@ -1,0 +1,68 @@
+{
+  "skills": {
+    "better-auth-best-practices": {
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
+      "skillPath": "better-auth/best-practices/SKILL.md",
+      "source": "better-auth/skills",
+      "sourceType": "github"
+    },
+    "context7-cli": {
+      "commit": "c06841ef69327d3007203e249266ce7597d96f79",
+      "computedHash": "457b507354654aab4fb238bec9672adfad7c0185f510903e3954184113c9d3eb",
+      "skillPath": "skills/context7-cli/SKILL.md",
+      "source": "upstash/context7",
+      "sourceType": "github"
+    },
+    "coss": {
+      "commit": "30e2d2bc4fdfa71087dd9d14cb309323023e7fd2",
+      "computedHash": "b8ce9e8aa0db086eaf21aee001726cb129f9927267b1bf6e1e688dfbb4fb9b6f",
+      "skillPath": "apps/ui/skills/coss/SKILL.md",
+      "source": "cosscom/ui",
+      "sourceType": "github"
+    },
+    "deployment": {
+      "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
+      "computedHash": "f544c729686cd9e22108e4024ea037b36cdeb3eb1430608e89147cb0e2de9231",
+      "skillPath": "packages/start-client-core/skills/start-core/deployment/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "hono": {
+      "commit": "e54ce51f6effaeb574ebd2629e89e086e14a2db3",
+      "computedHash": "b9aa6ed86fce02216f2f43c4b5c651ba0055f0785a568d84fc446721fc832172",
+      "skillPath": "skills/hono/SKILL.md",
+      "source": "honojs/skills",
+      "sourceType": "github"
+    },
+    "react-start": {
+      "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
+      "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5",
+      "skillPath": "packages/react-start/skills/react-start/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "server-routes": {
+      "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
+      "computedHash": "6c461ecc984c0c30ccb81d02ac5b131d922104230e8d641a2fa74d8a18840db7",
+      "skillPath": "packages/start-client-core/skills/start-core/server-routes/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "start-core": {
+      "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
+      "computedHash": "07a97186cd2e03dfea5a10b64d284b18fc4322c3b6b61174d4a5cb95cb3a13d6",
+      "skillPath": "packages/start-client-core/skills/start-core/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "workers-best-practices": {
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "c08ae4848ec2879deb708a7102c011b4303fd4355f9f7e312df96de89cc4639f",
+      "skillPath": "skills/workers-best-practices/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Compilados
+dist/
+build/
+.output/
+.tanstack/
+.wrangler/
+.cloudflare/
+coverage/
+
+# Variables de entorno y secretos de Wrangler
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Sistema
+.DS_Store
+
+# LaTeX: los auxiliares no, los PDF de docs/ sí se versionan
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.xdv

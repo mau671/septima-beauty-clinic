@@ -1,0 +1,516 @@
+\documentclass[11pt,spanish]{article}
+\input{preambulo}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+% Portada
+\thispagestyle{empty}
+\begingroup
+\centering
+\vspace*{1.8cm}
+{\large\bfseries Instituto Tecnológico de Costa Rica\par}
+\vspace{0.25em}
+{\normalsize Escuela de Computación\par}
+\vspace{0.25em}
+{\normalsize IC-7841: Proyecto de Ingeniería de Software\par}
+{\normalsize Verano 2026-2027\par}
+
+\vspace{3.4cm}
+{\LARGE\bfseries Visión del producto\par}
+\vspace{0.9cm}
+{\large\itshape Sitio web y sistema de gestión de Séptima Beauty Clinic\par}
+
+\vspace{2.6cm}
+{\normalsize
+\begin{tabular}{@{}r@{\hspace{1.5em}}l@{\hspace{2.4em}}r@{}}
+Usuario & Dunia Rojas Reyes, propietaria de Séptima Beauty Clinic \\[0.6em]
+Equipo & Mauricio González Prendas & 2024143009 \\
+       & Isaac Alonso Jiménez Blanco & 2024202804 \\
+       & Jenny King Bustamante & 2023029525 \\[0.6em]
+Profesora & Ing. Alicia Salazar Hernández, MSc \\
+\end{tabular}\par}
+
+\vfill
+{\small 23 de diciembre de 2026\par}
+\vspace{0.15em}
+{\small Versión 1.0\par}
+\vspace{0.8cm}
+\par
+\endgroup
+\clearpage
+
+% ---------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Requerimientos de negocio}
+
+El punto de partida es una agenda que se lleva por mensajes y papel, y el proyecto la convierte en objetivos con meta y plazo que la propietaria puede comprobar.
+
+\subsection{Introducción}
+
+Séptima Beauty Clinic es un centro de estética con atención personalizada, donde cada servicio tiene una duración y un protocolo propios, lo que hace que la agenda sea el centro de la operación.
+
+Hoy la administración depende de WhatsApp y de la memoria de la propietaria, porque las citas se confirman por mensaje, los horarios se anotan en el teléfono o en papel, la información de cada clienta vive en la conversación y los cobros se registran a mano. El sitio actual es una página informativa que muestra el catálogo, aunque no permite reservar ni administrar nada.
+
+\subsection{Declaración del problema}
+
+Las clientas de Séptima reservan y consultan por WhatsApp, y la propietaria responde una por una mientras atiende. No existe un registro único de citas, de clientas ni de ingresos, así que cuando dos personas escriben a la misma hora se corre el riesgo de agendar dos citas en el mismo bloque y, cuando una clienta falta, no queda constancia para ajustar la agenda. El problema afecta a la propietaria, que pierde tiempo y control, y a las clientas, que esperan respuesta para saber si hay espacio, por lo que resolverlo es urgente, ya que la ocupación de la agenda depende hoy de la velocidad de respuesta y cada cita perdida es ingreso perdido.
+
+\subsection{Oportunidad de negocio}
+
+Un sistema propio convierte la operación manual en un proceso con datos, donde la clienta reserva sola, la agenda se llena sin choques, cada clienta tiene su ficha y cada día termina con un cierre de caja, lo que reduce las inasistencias, libera tiempo de la propietaria y deja información para decidir qué servicios empujar y en qué horarios abrir más espacio.
+
+La oportunidad se apoya en tres condiciones del negocio, ya que la clientela busca los servicios en línea y usa el sitio actual como catálogo, la operación es de una sola sede y de un equipo pequeño, de modo que se puede digitalizar sin integraciones complejas, y el costo de la infraestructura puede mantenerse en cero con servicios en la nube sin costo.
+
+\subsection{Objetivos de negocio}
+
+La Figura~\ref{fig:objetivos} presenta el problema central y los cinco objetivos de negocio, numerados de BO-1 a BO-5, y cada uno sigue el formato SMART, con su escala, medidor, línea base, meta con plazo y valor aspiracional.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  rootbox/.style={draw, rounded corners, fill=black!8, align=center, font=\scriptsize, text width=10.6cm, inner sep=4pt},
+  bobox/.style={draw, rounded corners, fill=blue!5, align=center, font=\scriptsize, text width=2.9cm, minimum height=1.1cm, inner sep=3pt},
+  smbox/.style={align=center, font=\tiny, text width=2.9cm}
+]
+\node[rootbox] (p) at (0,0) {La agenda, las consultas y los cobros dependen de WhatsApp y de la memoria, sin registro ni control};
+\node[bobox] (b1) at (-6.2,-2.4) {Menos inasistencias};
+\node[bobox] (b2) at (-3.1,-2.4) {Menos tiempo en WhatsApp};
+\node[bobox] (b3) at (0,-2.4) {Agenda y fichas};
+\node[bobox] (b4) at (3.1,-2.4) {Más ocupación};
+\node[bobox] (b5) at (6.2,-2.4) {Caja controlada};
+\node[smbox] (s1) at (-6.2,-3.5) {\(\le 10\%\) de inasistencias};
+\node[smbox] (s2) at (-3.1,-3.5) {coordinación \(\le 45\) min/día};
+\node[smbox] (s3) at (0,-3.5) {80\,\% de citas en línea};
+\node[smbox] (s4) at (3.1,-3.5) {\(+15\%\) citas por semana};
+\node[smbox] (s5) at (6.2,-3.5) {100\,\% de cierres diarios};
+\draw (p.south) -- ++(0,-0.7) -| (b1.north);
+\draw (p.south) -- ++(0,-0.7) -| (b2.north);
+\draw (p.south) -- (b3.north);
+\draw (p.south) -- ++(0,-0.7) -| (b4.north);
+\draw (p.south) -- ++(0,-0.7) -| (b5.north);
+\draw[dashed, black!50] (b1.south) -- (s1.north);
+\draw[dashed, black!50] (b2.south) -- (s2.north);
+\draw[dashed, black!50] (b3.south) -- (s3.north);
+\draw[dashed, black!50] (b4.south) -- (s4.north);
+\draw[dashed, black!50] (b5.south) -- (s5.north);
+\end{tikzpicture}
+\caption{Modelo de objetivos de negocio}
+\label{fig:objetivos}
+\end{figure}
+
+\begin{enumerate}[label=BO-\arabic*:, leftmargin=3.8em, itemsep=0.7em]
+\item Reducir a un 10\,\% o menos las citas agendadas que no se atienden, en la semana de operación del proyecto.
+  \begin{itemize}[label=\textbullet, leftmargin=1.6em, itemsep=0.1em]
+  \item Escala: porcentaje de citas agendadas que no se atienden, medido por semana.
+  \item Medidor: estado de la cita en el sistema, ya sea atendida, no asistió o cancelada, junto con su historial.
+  \item Línea base: la propietaria estima cerca de un 20\,\% según sus registros anteriores.
+  \item Meta: 10\,\% o menos en la semana de operación.
+  \item Aspiracional: llegar a un 6\,\% o menos.
+  \end{itemize}
+\item Bajar a 45 minutos diarios o menos el tiempo dedicado a coordinar por WhatsApp, en la semana de operación del proyecto.
+  \begin{itemize}[label=\textbullet, leftmargin=1.6em, itemsep=0.1em]
+  \item Escala: minutos por día que la propietaria dedica a responder y agendar.
+  \item Medidor: bitácora de cinco días antes del despliegue y reporte de actividad del sistema después.
+  \item Línea base: alrededor de 90 minutos diarios.
+  \item Meta: 45 minutos diarios o menos en la semana de operación.
+  \item Aspiracional: llegar a 30 minutos diarios o menos.
+  \end{itemize}
+\item Registrar en el sistema el 80\,\% de las citas agendadas y el 90\,\% de las clientas activas con ficha, al cierre del proyecto.
+  \begin{itemize}[label=\textbullet, leftmargin=1.6em, itemsep=0.1em]
+  \item Escala: porcentaje de citas registradas en el sistema y de clientas con ficha y consentimiento.
+  \item Medidor: conciliación semanal entre las citas atendidas y las registradas.
+  \item Línea base: 0\,\%, porque hoy todo se lleva por mensaje.
+  \item Meta: 80\,\% de citas en línea y 90\,\% de fichas al cierre.
+  \item Aspiracional: alcanzar 98\,\% en ambos indicadores.
+  \end{itemize}
+\item Aumentar un 15\,\% las citas atendidas por semana, sin ampliar el horario, frente a la semana previa al despliegue.
+  \begin{itemize}[label=\textbullet, leftmargin=1.6em, itemsep=0.1em]
+  \item Escala: citas atendidas por semana.
+  \item Medidor: reporte semanal del sistema, comparado con la semana base.
+  \item Línea base: promedio de la semana previa al despliegue.
+  \item Meta: 15\,\% más de citas por semana que en la semana previa al despliegue.
+  \item Aspiracional: aumentar un 25\,\%.
+  \end{itemize}
+\item Cerrar la caja el 100\,\% de los días de operación con una diferencia de 2\,\% o menos, al cierre del proyecto.
+  \begin{itemize}[label=\textbullet, leftmargin=1.6em, itemsep=0.1em]
+  \item Escala: días con cierre de caja y diferencia entre lo esperado y lo contado.
+  \item Medidor: cierre diario del sistema, con ingresos por método de pago.
+  \item Línea base: 0 días con cierre formal.
+  \item Meta: cierre diario en el 100\,\% de los días y diferencia de 2\,\% o menos al cierre.
+  \item Aspiracional: reducir la diferencia a 1\,\% o menos.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Métricas de éxito}
+
+Las métricas de éxito, de SM-1 a SM-7, traducen los objetivos en valores verificables. Todas se comprueban dentro del proyecto, en la prueba de aceptación y en la semana de operación del piloto, que cierra el 28 de enero de 2027.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}l Y l l l@{}}
+\toprule
+\textbf{ID} & \textbf{Métrica} & \textbf{Meta} & \textbf{Plazo} & \textbf{Objetivo} \\
+\midrule
+SM-1 & Citas agendadas por el sitio sobre el total & 80\,\% & 28/01/2027 & BO-3 \\
+SM-2 & Inasistencias sobre citas agendadas & \(\le 10\%\) & 28/01/2027 & BO-1 \\
+SM-3 & Tiempo diario de coordinación & \(\le 45\) min & 28/01/2027 & BO-2 \\
+SM-4 & Clientas activas con ficha y consentimiento & 90\,\% & 28/01/2027 & BO-3 \\
+SM-5 & Citas atendidas por semana & \(+15\%\) & 28/01/2027 & BO-4 \\
+SM-6 & Días con cierre de caja y diferencia & 100\,\%, \(\le 2\%\) & 28/01/2027 & BO-5 \\
+SM-7 & Calificación de la propietaria sobre el sistema & \(\ge 8/10\) & 28/01/2027 & Todos \\
+\bottomrule
+\end{tabularx}
+\caption{Métricas de éxito del proyecto}
+\end{table}
+
+\subsection{Estatuto de visión}
+
+El estatuto resume en una frase para quién es el producto, qué necesidad resuelve y en qué se diferencia de lo que existe hoy.
+
+\begin{samepage}
+\begin{quote}
+\textbf{Para} las clientas y la propietaria de Séptima Beauty Clinic,
+\textbf{que} hoy agendan y consultan por WhatsApp sin registro ni control,
+\textbf{el} Sistema de Gestión Séptima \textbf{es una} aplicación web con panel de administración
+\textbf{que} permite reservar citas en línea, mantener la agenda sin choques, guardar la ficha de cada clienta y cerrar la caja del día.
+\textbf{A diferencia de} la gestión manual por mensajes y papel,
+\textbf{nuestro producto} ordena la operación completa en un solo lugar, avisa antes de cada cita y deja información para decidir, sin perder el trato personal del centro.
+\end{quote}
+\end{samepage}
+
+\subsection{Riesgos de negocio}
+
+Los riesgos de negocio identificados, de RI-1 a RI-6, se valoran con una probabilidad entre 0 y 1 y un impacto de 1 a 9, donde los valores altos comprometen la continuidad del negocio.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}l Y c c@{}}
+\toprule
+\textbf{ID} & \textbf{Riesgo} & \textbf{Probabilidad} & \textbf{Impacto} \\
+\midrule
+RI-1 & Resistencia al cambio, porque la propietaria sigue agendando por WhatsApp & 0{,}4 & 6 \\
+RI-2 & Dependencia de Cloudflare, ya que una caída o un cambio de límites deja el sistema fuera & 0{,}2 & 8 \\
+RI-3 & Correos que no llegan por la cuota diaria de Gmail o por rebotes & 0{,}4 & 5 \\
+RI-4 & Incidente con datos personales de las clientas bajo la Ley 8968 & 0{,}3 & 8 \\
+RI-5 & Las clientas no adoptan el sitio y prefieren escribir por WhatsApp & 0{,}5 & 6 \\
+RI-6 & Pérdida de información por error humano o borrado accidental & 0{,}2 & 9 \\
+\bottomrule
+\end{tabularx}
+\caption{Riesgos de negocio}
+\end{table}
+
+\subsection{Supuestos de negocio y dependencias}
+
+El plan descansa en condiciones que se dan por ciertas y en servicios externos que deben responder, y conviene dejarlas explícitas porque de ellas depende que el sistema siga operando.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}l Y@{}}
+\toprule
+\textbf{ID} & \textbf{Supuesto} \\
+\midrule
+AS-1 & La propietaria mantiene activa su cuenta de Gmail y autoriza el envío desde ella. \\
+AS-2 & El local cuenta con internet estable durante el horario de atención. \\
+AS-3 & La propietaria dedica al menos dos horas por semana a validar avances. \\
+\bottomrule
+\end{tabularx}
+\caption{Supuestos de negocio}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}l Y@{}}
+\toprule
+\textbf{ID} & \textbf{Dependencia} \\
+\midrule
+DE-1 & Disponibilidad de Cloudflare Workers, D1 y R2 en plan gratuito. \\
+DE-2 & Cuota diaria de envío de Google Apps Script disponible en la cuenta de la propietaria. \\
+DE-3 & Cuentas de Cloudflare y de Gmail a nombre de la propietaria para el traspaso final. \\
+\bottomrule
+\end{tabularx}
+\caption{Dependencias del proyecto}
+\end{table}
+
+% =====================================================================
+\section{Visión del producto}
+
+El producto se construye sobre un mismo sistema que atiende a la clientela y a la propietaria, y de ahí salen el posicionamiento, el límite del producto y las características que lo componen.
+
+\subsection{Declaración de posicionamiento del producto}
+
+El posicionamiento responde a quién sirve el producto, qué necesidad atiende y por qué resulta preferible a la gestión manual que el centro usa hoy.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}[t]{@{}p{4.4cm} Y@{}}
+\toprule
+\textbf{Pregunta} & \textbf{Respuesta} \\
+\midrule
+\textquestiondown{}Para quién es? & Para las clientas de Séptima Beauty Clinic y para la propietaria que administra el centro. \\
+\textquestiondown{}Qué necesidad resuelve? & Reservar y confirmar citas sin depender de mensajes, y llevar agenda, clientas, servicios y caja en un solo lugar. \\
+\textquestiondown{}Qué es el producto? & Una aplicación web pública con panel de administración para un centro de estética. \\
+\textquestiondown{}En qué se diferencia? & No es un catálogo estático, porque la reserva, la agenda, el historial y la caja son el mismo sistema y el recordatorio se envía solo. \\
+\bottomrule
+\end{tabularx}
+\caption{Declaración de posicionamiento del producto}
+\end{table}
+
+\subsection{Perspectiva general del producto}
+
+El producto tiene dos caras, ya que la pública es el sitio que ya existe y se amplía con catálogo de servicios con precios y duración, reserva de cita, reseñas moderadas y contenido del centro, mientras que la privada es el panel donde la propietaria administra todo lo anterior y lo que el sitio no muestra, como clientas, horarios, paquetes, insumos, promociones y caja.
+
+El sistema es independiente de otros sistemas del negocio y se relaciona con WhatsApp e Instagram solo como canales de contacto, de modo que un enlace abre la conversación pero nada se sincroniza, mientras que el correo se usa para verificar cuentas, recuperar contraseñas y enviar recordatorios. El límite es claro, porque todo lo que ocurre dentro del centro se registra en el sistema y lo que ocurre en redes sociales o en el cobro físico queda fuera y se anota a mano.
+
+\subsection{Características principales}
+
+Las características se agrupan en cinco bloques, de FE-1 a FE-5, que corresponden a los quince casos de uso del alcance, y la Figura~\ref{fig:arbol} muestra el árbol completo mientras la Tabla~\ref{tab:caracteristicas} detalla qué casos de uso componen cada bloque.
+
+
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}l Y Y@{}}
+\toprule
+\textbf{ID} & \textbf{Característica} & \textbf{Casos de uso} \\
+\midrule
+FE-1 & Acceso y seguridad & CU-01 acceso y CU-02 personal y roles \\
+FE-2 & Clientela y agenda & CU-03 clientas, CU-04 citas y CU-05 horarios \\
+FE-3 & Servicios y operación & CU-06 servicios, CU-07 paquetes, CU-08 caja, CU-09 insumos y CU-10 promociones \\
+FE-4 & Atención y contenido & CU-11 reseñas, CU-12 recordatorios, CU-13 preguntas frecuentes y CU-14 contenido \\
+FE-5 & Control & CU-15 configuración del negocio \\
+\bottomrule
+\end{tabularx}
+\caption{Características principales del producto}
+\label{tab:caracteristicas}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  root/.style={draw, rounded corners, fill=black!8, align=center, font=\scriptsize, text width=2.7cm, inner sep=3pt},
+  feat/.style={draw, rounded corners, fill=blue!5, align=center, font=\scriptsize, text width=3.1cm, inner sep=3pt},
+  cu/.style={draw, rounded corners, align=center, font=\tiny, text width=5.1cm, inner sep=2.4pt}
+]
+\node[root] (r) at (0,-5.3) {\textbf{Sistema de gestión Séptima}};
+\node[feat] (f1) at (4.4,-0.6) {Acceso y seguridad};
+\node[feat] (f2) at (4.4,-2.5) {Clientela y agenda};
+\node[feat] (f3) at (4.4,-5.3) {Servicios y operación};
+\node[feat] (f4) at (4.4,-8.4) {Atención y contenido};
+\node[feat] (f5) at (4.4,-10.3) {Control};
+\node[cu] (c1) at (9.8,-0.3) {CU-01 Acceso y seguridad};
+\node[cu] (c2) at (9.8,-0.9) {CU-02 Personal y roles};
+\node[cu] (c3) at (9.8,-1.9) {CU-03 Clientas};
+\node[cu] (c4) at (9.8,-2.5) {CU-04 Citas};
+\node[cu] (c5) at (9.8,-3.1) {CU-05 Horarios y bloqueos};
+\node[cu] (c6) at (9.8,-4.1) {CU-06 Servicios};
+\node[cu] (c7) at (9.8,-4.7) {CU-07 Paquetes de sesiones};
+\node[cu] (c8) at (9.8,-5.3) {CU-08 Cierre de caja};
+\node[cu] (c9) at (9.8,-5.9) {CU-09 Insumos y consumibles};
+\node[cu] (c10) at (9.8,-6.5) {CU-10 Promociones};
+\node[cu] (c11) at (9.8,-7.5) {CU-11 Reseñas y moderación};
+\node[cu] (c12) at (9.8,-8.1) {CU-12 Recordatorios};
+\node[cu] (c13) at (9.8,-8.7) {CU-13 Preguntas frecuentes};
+\node[cu] (c14) at (9.8,-9.3) {CU-14 Contenido y boletín};
+\node[cu] (c15) at (9.8,-10.3) {CU-15 Configuración};
+\draw (r.east) -- (1.9,-5.3);
+\draw (1.9,-0.6) -- (1.9,-10.3);
+\draw (1.9,-0.6) -- (f1.west);
+\draw (1.9,-2.5) -- (f2.west);
+\draw (1.9,-5.3) -- (f3.west);
+\draw (1.9,-8.4) -- (f4.west);
+\draw (1.9,-10.3) -- (f5.west);
+\draw (f1.east) -- (7.0,-0.6);
+\draw (7.0,-0.3) -- (7.0,-0.9);
+\draw (7.0,-0.3) -- (c1.west);
+\draw (7.0,-0.9) -- (c2.west);
+\draw (f2.east) -- (7.0,-2.5);
+\draw (7.0,-1.9) -- (7.0,-3.1);
+\draw (7.0,-1.9) -- (c3.west);
+\draw (7.0,-2.5) -- (c4.west);
+\draw (7.0,-3.1) -- (c5.west);
+\draw (f3.east) -- (7.0,-5.3);
+\draw (7.0,-4.1) -- (7.0,-6.5);
+\draw (7.0,-4.1) -- (c6.west);
+\draw (7.0,-4.7) -- (c7.west);
+\draw (7.0,-5.3) -- (c8.west);
+\draw (7.0,-5.9) -- (c9.west);
+\draw (7.0,-6.5) -- (c10.west);
+\draw (f4.east) -- (7.0,-8.4);
+\draw (7.0,-7.5) -- (7.0,-9.3);
+\draw (7.0,-7.5) -- (c11.west);
+\draw (7.0,-8.1) -- (c12.west);
+\draw (7.0,-8.7) -- (c13.west);
+\draw (7.0,-9.3) -- (c14.west);
+\draw (f5.east) -- (c15.west);
+\end{tikzpicture}
+\caption{Árbol de características del sistema}
+\label{fig:arbol}
+\end{figure}
+
+\subsection{Requerimientos no funcionales relevantes}
+
+La calidad con la que opera el sistema se fija en atributos medibles, porque un requisito sin métrica no se puede verificar en la prueba de aceptación.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}p{2.8cm} Y Y@{}}
+\toprule
+\textbf{Atributo} & \textbf{Requerimiento} & \textbf{Métrica} \\
+\midrule
+Rendimiento & El sitio público responde rápido y el panel no bloquea al usuario & Primera carga de 2 s o menos en 4G y listados de 500 ms o menos \\
+Seguridad & Acceso con roles, contraseñas cifradas, sesiones revocables y datos personales protegidos & Ningún acceso sin rol y el 100\,\% de las rutas del panel autenticadas \\
+Usabilidad & Una clienta reserva sin ayuda desde el celular & Reserva en 3 pasos o menos y 90\,\% de éxito en una prueba con 10 personas \\
+Disponibilidad & El sitio y el panel están en línea durante el horario de atención & 99\,\% mensual, con monitoreo externo \\
+Mantenibilidad & Código tipado, con pruebas en los servicios con reglas de negocio & Cobertura \(\ge 60\%\) en servicios críticos \\
+Portabilidad & Funciona en los navegadores y dispositivos que usa la clientela & Chrome, Safari, Firefox y Edge, en móvil y escritorio \\
+\bottomrule
+\end{tabularx}
+\caption{Requerimientos no funcionales}
+\end{table}
+
+\subsection{Restricciones del producto}
+
+El diseño está limitado por decisiones que no dependen del equipo, como la infraestructura disponible, la base tecnológica y el plazo de entrega.
+
+\begin{itemize}
+\item Infraestructura: Cloudflare Workers, D1 y R2 en plan gratuito, con 500 MB de base de datos.
+\item Base tecnológica: TanStack Start con React, D1 como base SQLite, Better Auth para la autenticación y Google Apps Script para el envío de correo desde la cuenta de Gmail de la propietaria.
+\item Límite de 50 consultas a la base por invocación, que obliga a listados con \texttt{JOIN} y paginación.
+\item Sin integración con la API de WhatsApp, ya que el contacto se resuelve con un enlace.
+\item Sin pasarela de pagos, ya que el cobro se registra en el sistema y se realiza fuera.
+\item Seis semanas de calendario y tres integrantes.
+\end{itemize}
+
+% =====================================================================
+\section{Alcance y limitaciones}
+
+El sistema cubre la operación diaria del centro y deja por fuera lo que puede seguirse resolviendo a mano, con el reparto por versión y las exclusiones a la vista antes de empezar a construir.
+
+\subsection{Alcance de versiones}
+
+La versión 1 es la que se entrega al cierre del proyecto con los quince casos de uso completos, mientras que las versiones siguientes son evolución del producto y no deuda del proyecto.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}p{4.2cm} Y Y Y@{}}
+\toprule
+\textbf{Característica} & \textbf{Versión 1} & \textbf{Versión 2} & \textbf{Versión 3} \\
+\midrule
+FE-1 Acceso y seguridad & Completa & Inicio de sesión con llaves de acceso & Doble factor \\
+FE-2 Clientela y agenda & Completa & Lista de espera con aviso automático & Reprogramación sugerida \\
+FE-3 Servicios y operación & Completa & Exportación de datos y comisiones por colaboradora & Venta de productos si el negocio la adopta \\
+FE-4 Atención y contenido & Completa & Galería antes y después con consentimiento & Campañas segmentadas \\
+FE-5 Control & Completa & Tablero con indicadores históricos & Analítica avanzada \\
+\bottomrule
+\end{tabularx}
+\caption{Alcance por versión}
+\end{table}
+
+La versión 1 prioriza la operación diaria, es decir, la agenda, las clientas, los servicios y la caja, porque es lo que sostiene el negocio, y las mejoras de contenido y analítica se postergan hasta tener datos reales.
+
+\subsection{Limitaciones y exclusiones}
+
+El producto no cubre todas las funciones de un sistema comercial, y las exclusiones se declaran para que la propietaria sepa qué queda fuera de esta entrega.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}l Y@{}}
+\toprule
+\textbf{ID} & \textbf{Limitación o exclusión} \\
+\midrule
+LI-1 & No se integra con la API de WhatsApp, ya que solo se ofrece un enlace de contacto. \\
+LI-2 & No procesa pagos en línea, aunque el cobro se registra y se realiza por efectivo, SINPE Móvil o datáfono. \\
+LI-3 & No incluye envío de productos ni venta de productos en línea en la versión 1. \\
+LI-4 & No emite facturación electrónica ante Hacienda. \\
+LI-5 & No soporta más de una sede ni varios locales con agendas separadas. \\
+LI-6 & No incluye aplicación móvil nativa, ya que funciona como sitio web adaptable. \\
+LI-7 & No sincroniza con Instagram ni con otras redes, porque el contenido se publica desde el panel. \\
+LI-8 & Los reportes son operativos y diarios, sin analítica predictiva ni tableros financieros avanzados. \\
+LI-9 & El correo sale de la cuenta de Gmail de la propietaria, sin dominio propio, con un límite de unos 100 destinatarios por día. \\
+\bottomrule
+\end{tabularx}
+\caption{Limitaciones y exclusiones}
+\end{table}
+
+% =====================================================================
+\section{Contexto del negocio}
+
+El sistema se adopta dentro de un negocio con una propietaria, una clientela y un personal que tienen tiempos y recursos limitados, y esas condiciones, junto con las prioridades del proyecto y la puesta en operación, condicionan el trabajo.
+
+\subsection{Perfiles de los interesados}
+
+Cada interesado busca algo distinto del sistema y tiene límites propios, y ese perfil explica por qué apoya el proyecto o qué le cuesta adoptarlo.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}[t]{@{}p{2.9cm} Y Y Y Y@{}}
+\toprule
+\textbf{Interesado} & \textbf{Valor principal} & \textbf{Actitud} & \textbf{Intereses} & \textbf{Restricciones} \\
+\midrule
+Dunia Rojas Reyes, propietaria & Orden en la agenda y control de los ingresos & Comprometida, quiere dejar de depender del teléfono & Menos tiempo en WhatsApp, historial de clientas y cierre diario & Poco tiempo para aprender herramientas nuevas \\
+Clientela & Reservar rápido y recibir buena atención & Receptiva si el sitio es simple & Ver precios, disponibilidad y recibir recordatorio & Usa el celular y no quiere crear cuentas complejas \\
+Personal & Saber qué citas tiene y con qué insumos & Dispuesto si no agrega trabajo & Agenda clara y registro simple & Se capacita en poco tiempo \\
+Equipo del proyecto & Entregar los quince casos de uso completos & Comprometido & Cumplir el plan y dejar un producto usable & Seis semanas y tres personas \\
+\bottomrule
+\end{tabularx}
+\caption{Perfiles de los interesados}
+\end{table}
+
+\subsection{Prioridades del proyecto}
+
+Cada dimensión del proyecto tiene una restricción fija y un margen de negociación, y distinguirlas permite decidir sin frenar el trabajo.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}[t]{@{}p{2.8cm} Y Y Y@{}}
+\toprule
+\textbf{Dimensión} & \textbf{Restricción} & \textbf{Impulsor} & \textbf{Grado de libertad} \\
+\midrule
+Funcionalidades & Los quince casos de uso del alcance & Agenda, clientela y caja & Se pueden ajustar detalles, no el número de casos \\
+Calidad & Sin restricción & Exactitud de la agenda y de los datos & Se invierte en pruebas donde hay reglas \\
+Cronograma & Seis semanas & Entregas semanales & Se ajusta el orden, no la fecha final \\
+Costo & \$0 de infraestructura & Planes gratuitos & Se elige el proveedor dentro de lo gratuito \\
+Personal & Tres desarrolladores & Reparto de cinco casos cada uno & Se reasignan casos entre integrantes si hace falta \\
+\bottomrule
+\end{tabularx}
+\caption{Prioridades del proyecto}
+\end{table}
+
+\subsection{Consideraciones de despliegue}
+
+El sistema se despliega en Cloudflare, con Workers para la aplicación, D1 para la base y R2 para las imágenes, mientras que las cuentas de Cloudflare y de Gmail quedan a nombre de la propietaria y el equipo entrega las credenciales y el procedimiento de recuperación.
+
+La puesta en marcha incluye dos sesiones de capacitación, una para la agenda y otra para caja e insumos, además del manual de usuario y dos semanas de acompañamiento por correo, y los respaldos se apoyan en Time Travel de la base y en una exportación periódica. Antes de abrir al público se cargan los servicios y los horarios reales con la propietaria y se hace una prueba de reserva con diez clientas.
+
+% =====================================================================
+\section{Aprobación}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}[t]{@{}p{5cm} Y >{\centering\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Nombre} & \textbf{Rol} & \textbf{Firma} & \textbf{Fecha} \\
+\midrule
+Dunia Rojas Reyes & Usuario & \rule{3cm}{0.4pt} & \\[2.2em]
+Mauricio González Prendas & Equipo del proyecto & \rule{3cm}{0.4pt} & \\[2.2em]
+Isaac Alonso Jiménez Blanco & Equipo del proyecto & \rule{3cm}{0.4pt} & \\[2.2em]
+Jenny King Bustamante & Equipo del proyecto & \rule{3cm}{0.4pt} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
