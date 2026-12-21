@@ -273,9 +273,12 @@ importers:
       '@daypicker/react':
         specifier: ^10.0.3
         version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
-      '@fontsource-variable/inter':
-        specifier: ^5.3.2
-        version: 5.3.2
+      '@fontsource-variable/instrument-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@hugeicons/core-free-icons':
+        specifier: ^4.5.0
+        version: 4.5.0
       '@septima/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -306,6 +309,9 @@ importers:
       lucide-react:
         specifier: ^1.94.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      morphicons:
+        specifier: ^2.0.2
+        version: 2.0.2(react@19.3.1)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -1226,8 +1232,11 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/inter@5.3.2':
-    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+  '@fontsource-variable/instrument-sans@5.3.1':
+    resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+
+  '@hugeicons/core-free-icons@4.5.0':
+    resolution: {integrity: sha512-rtYzoqplxsB+pY9FRMkSb3CC8wCQkI8yNcBv4b1323SyYbQHpghK4hn4Mg7RxvA8hPtDka0aPXnyz/iZRzCn9w==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3679,6 +3688,26 @@ packages:
       kerberos:
         optional: true
 
+  morphicons@2.0.2:
+    resolution: {integrity: sha512-/GFSrsZDuyZ3a2QK8wXnVpsHzrVIZ8eLhg0QbGxeeOPyOZmtKUC8i0z3QQ3bbIX5DV/LOLYpp/8unJMWQU0Qgw==}
+    peerDependencies:
+      react: '>=18'
+      react-native: '>=0.71'
+      react-native-svg: '>=14'
+      svelte: '>=5'
+      vue: '>=3.3'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-native:
+        optional: true
+      react-native-svg:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
     engines: {node: '>=10'}
@@ -4937,7 +4966,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/inter@5.3.2': {}
+  '@fontsource-variable/instrument-sans@5.3.1': {}
+
+  '@hugeicons/core-free-icons@4.5.0': {}
 
   '@img/colour@1.1.0': {}
 
@@ -6808,6 +6839,10 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
+
+  morphicons@2.0.2(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   mrmime@2.0.1: {}
 

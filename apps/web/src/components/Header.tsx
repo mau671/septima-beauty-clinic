@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { SessionUser } from '@septima/shared'
+import BrandLogo from '#/components/BrandLogo.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import ThemeToggle from './ThemeToggle'
 
@@ -13,13 +14,7 @@ export default function SiteHeader({ user }: { user: SessionUser | null }) {
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
       <nav className="mx-auto flex w-full max-w-4xl items-center gap-6 px-6 py-3">
         <Link to="/" aria-label="Séptima Beauty Clinic, ir al inicio" className="flex items-center">
-          <img
-            src="/brand/logo-on-light.png"
-            alt=""
-            width={945}
-            height={984}
-            className="h-10 w-auto"
-          />
+          <BrandLogo className="h-10 w-auto" />
         </Link>
 
         <div className="ml-auto hidden items-center gap-5 sm:flex">

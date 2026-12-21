@@ -1,5 +1,21 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/instrument-sans/wght.css";
+
+/* Fallback con las métricas de la fuente real (upem 1000, ascenso 970,
+   descenso 250, altura de x 510) tomado de la Arial del sistema. Con la caja y
+   la línea corregidas, el intercambio mueve menos de un píxel. */
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src:
+    local('Arial'),
+    local('Arimo'),
+    local('Liberation Sans'),
+    local('Helvetica');
+  size-adjust: 98.3%;
+  ascent-override: 97%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
 
 @custom-variant dark (&:is(.dark *));
 @plugin "@tailwindcss/typography";
@@ -87,9 +103,9 @@
   --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
   --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
   --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
-  --font-heading: 'Inter', sans-serif;
-  --font-mono: 'Geist Mono', monospace;
-  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Instrument Sans Variable', 'Instrument Sans Fallback', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans Fallback', system-ui, sans-serif;
   --color-brand-ink: var(--brand-carbon);
   --color-brand-ink-strong: var(--brand-carbon-strong);
   --color-brand-line: var(--brand-line);
@@ -279,6 +295,6 @@
     font-family: var(--font-mono);
   }
   html {
-    @apply font-sans font-mono;
+    @apply font-sans;
   }
 }

@@ -6,6 +6,7 @@ import SiteHeader from '../components/Header'
 import { getSession } from '../lib/session'
 
 import appCss from '../styles.css?url'
+import instrumentSansLatin from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
 
 /**
  * La sesión se resuelve en el servidor en cada navegación, así la cabecera ya
@@ -36,6 +37,15 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      {
+        // El cuerpo de texto usa solo el subconjunto latino, así que se pide
+        // junto con el HTML y no cuando el CSS ya se parseó.
+        rel: 'preload',
+        href: instrumentSansLatin,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
       {
         rel: 'stylesheet',
         href: appCss,
