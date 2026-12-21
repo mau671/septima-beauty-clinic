@@ -38,8 +38,8 @@ function LandingPage() {
     <div className="mx-auto w-full max-w-5xl px-4">
       <section className="grid items-center gap-10 py-16 sm:py-24 md:grid-cols-[1.15fr_0.85fr]">
         <div>
-          <p className="flex items-center gap-3 font-medium text-brand-dark text-sm uppercase tracking-[0.2em]">
-            <span aria-hidden="true" className="h-px w-8 bg-brand" />
+          <p className="flex items-center gap-3 font-medium text-muted-foreground text-sm uppercase tracking-[0.2em]">
+            <span aria-hidden="true" className="h-px w-8 bg-brand-ink" />
             Centro de estética
           </p>
           <h1 className="mt-4 max-w-2xl text-balance font-heading font-semibold text-4xl leading-tight tracking-tight sm:text-5xl">
@@ -61,7 +61,7 @@ function LandingPage() {
 
         <div className="hidden justify-self-center md:block">
           <img
-            src="/brand/logo-oficial.webp"
+            src="/brand/logo-on-light.png"
             alt=""
             width={945}
             height={984}
@@ -94,7 +94,7 @@ function LandingPage() {
                     {service.description ? (
                       <p className="text-muted-foreground text-sm">{service.description}</p>
                     ) : null}
-                    <Badge variant="outline" className="self-start border-brand/40 text-brand-dark">
+                    <Badge variant="secondary" className="self-start">
                       {formatPrice(service.priceCents)}
                     </Badge>
                   </CardPanel>
@@ -124,7 +124,7 @@ function LandingPage() {
                   <CardHeader>
                     <CardTitle className="text-base">{review.authorName}</CardTitle>
                     <CardDescription>
-                      <span aria-label={`${review.rating} de 5`} className="text-brand">
+                      <span aria-label={`${review.rating} de 5`} className="text-foreground">
                         {'★'.repeat(review.rating)}
                         {'☆'.repeat(5 - review.rating)}
                       </span>

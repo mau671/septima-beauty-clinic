@@ -14,7 +14,7 @@ export default function SiteHeader({ user }: { user: SessionUser | null }) {
       <nav className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5">
         <Link to="/" aria-label="Séptima Beauty Clinic, ir al inicio" className="flex items-center">
           <img
-            src="/brand/logo-oficial.webp"
+            src="/brand/logo-on-light.png"
             alt=""
             width={945}
             height={984}

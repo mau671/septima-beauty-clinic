@@ -12,7 +12,7 @@ export default function SiteFooter() {
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
         <div className="flex items-center gap-3">
           <img
-            src="/brand/logo-oficial.webp"
+            src="/brand/logo-on-light.png"
             alt=""
             width={945}
             height={984}
