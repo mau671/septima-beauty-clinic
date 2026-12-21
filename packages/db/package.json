@@ -9,15 +9,15 @@
   },
   "scripts": {
     "generate": "drizzle-kit generate",
-    "check": "tsrs --noEmit",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
+    "@septima/shared": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.31.11",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@septima/config": "workspace:*",
-    "@cloudflare/workers-types": "^5.20261217.1"
+    "drizzle-kit": "^0.31.11"
   }
 }

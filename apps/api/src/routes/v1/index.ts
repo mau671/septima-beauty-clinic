@@ -1,0 +1,25 @@
+import { Hono } from 'hono'
+import { resolveSession } from '../../middleware/session'
+import { clients } from './clients'
+import { me } from './me'
+import { reviews } from './reviews'
+import { services } from './services'
+import type { AppEnv } from '../../env'
+
+/**
+ * Versión 1 de la API. Cada recurso es un dominio con su propia jerarquía y
+ * sus propios permisos; no hay prefijos por audiencia porque el rol de la
+ * sesión ya decide qué se ve y qué se puede hacer.
+ *
+ * `/api/v1/auth/*` lo atiende Better Auth desde el entrypoint.
+ */
+export const v1 = new Hono<AppEnv>()
+
+v1.use('*', resolveSession)
+
+v1.get('/health', (c) => c.json({ ok: true, service: 'septima-api', version: 'v1' }))
+
+v1.route('/services', services)
+v1.route('/reviews', reviews)
+v1.route('/clients', clients)
+v1.route('/me', me)

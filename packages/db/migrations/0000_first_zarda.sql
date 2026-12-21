@@ -21,9 +21,37 @@ CREATE TABLE `client` (
 	`email` text,
 	`phone` text,
 	`notes` text,
-	`createdAt` integer NOT NULL
+	`createdAt` integer NOT NULL,
+	`updatedAt` integer NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE `review` (
+	`id` text PRIMARY KEY NOT NULL,
+	`authorName` text NOT NULL,
+	`authorEmail` text,
+	`rating` integer NOT NULL,
+	`body` text NOT NULL,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`publishedAt` integer,
+	`createdAt` integer NOT NULL,
+	`updatedAt` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `service` (
+	`id` text PRIMARY KEY NOT NULL,
+	`slug` text NOT NULL,
+	`name` text NOT NULL,
+	`description` text,
+	`durationMinutes` integer NOT NULL,
+	`priceCents` integer NOT NULL,
+	`status` text DEFAULT 'draft' NOT NULL,
+	`sortOrder` integer DEFAULT 0 NOT NULL,
+	`publishedAt` integer,
+	`createdAt` integer NOT NULL,
+	`updatedAt` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `service_slug_unique` ON `service` (`slug`);--> statement-breakpoint
 CREATE TABLE `session` (
 	`id` text PRIMARY KEY NOT NULL,
 	`expiresAt` integer NOT NULL,
@@ -32,6 +60,7 @@ CREATE TABLE `session` (
 	`updatedAt` integer NOT NULL,
 	`ipAddress` text,
 	`userAgent` text,
+	`impersonatedBy` text,
 	`userId` text NOT NULL,
 	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -43,6 +72,10 @@ CREATE TABLE `user` (
 	`email` text NOT NULL,
 	`emailVerified` integer DEFAULT false NOT NULL,
 	`image` text,
+	`role` text,
+	`banned` integer,
+	`banReason` text,
+	`banExpires` integer,
 	`createdAt` integer NOT NULL,
 	`updatedAt` integer NOT NULL
 );

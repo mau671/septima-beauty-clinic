@@ -11,7 +11,7 @@ Monorepo del sitio web y sistema de gestión de Séptima Beauty Clinic. Tres par
 - `apps/web`: TanStack Start con React 19, Tailwind 4 y coss ui. Es la única app que renderiza HTML.
 - `apps/api`: un solo Worker con Hono. Tiene Better Auth, la lógica de negocio y los bindings de D1 y R2.
 - `packages/db`: esquema Drizzle y migraciones de D1.
-- `packages/shared`: tipos y contratos compartidos. Vacío hasta que exista el primer contrato.
+- `packages/shared`: contratos de Zod, tipos y estados del dominio, compartidos entre la API y la web.
 - `packages/ui`: componentes compartidos entre apps. Vacío por ahora.
 - `packages/config`: tsconfig base.
 - `docs`: entregables en LaTeX con su PDF compilado. `preambulo.tex` es común a todos.
@@ -38,7 +38,13 @@ pnpm docs:build   # compila los entregables
 
 **Base de datos.** Un cliente de Drizzle por request, porque D1 no tiene transacciones interactivas. El esquema se edita en `packages/db/src/schema.ts` y las migraciones se generan, no se escriben a mano.
 
-**Auth.** Better Auth vive en la API, con el adaptador de Drizzle. La instancia se crea por request. La web no habla con la base ni con Better Auth directamente: consume la API.
+**Auth.** Better Auth vive en la API, con el adaptador de Drizzle y el plugin de admin. La instancia se crea por request. La web no habla con la base ni con Better Auth directamente: consume la API. Sus endpoints cuelgan de `/api/v1/auth/*`, incluidos los de administración de usuarios en `/api/v1/auth/admin/*`.
+
+**API.** Todo vive bajo `/api/v1`, y cada recurso es un dominio con su jerarquía REST: `services`, `reviews`, `clients`, `me`, más `auth`. No hay prefijos por audiencia (`/admin`, `/public`, `/panel`): la misma ruta sirve a la landing y al panel, y quien decide qué se ve y qué se puede hacer es el rol de la sesión. Los permisos se declaran en `apps/api/src/permissions.ts` con `createAccessControl` de Better Auth: un recurso por dominio y acciones por recurso. Cada handler pide la acción con `requirePermission({ service: ['update'] })` o, cuando el filtro depende del rol, consulta `can()` y devuelve menos columnas o menos filas. Los roles son `owner`, `staff` y `client`; `client` es el rol por defecto.
+
+Para agregar un dominio: la tabla en `packages/db/src/schema.ts`, los esquemas de Zod en `packages/shared`, el recurso y sus acciones en `permissions.ts`, y el router en `apps/api/src/routes/v1/`. La migración se genera, no se escribe.
+
+**Entorno local.** `apps/api` necesita `.dev.vars` con `BETTER_AUTH_SECRET`; hay un `.dev.vars.example` como plantilla. Ese archivo no se versiona.
 
 **Lint y formato.** oxlint con el preset de `@cloudflare/oxlint-config` y backend de tipos `tsrs`; configuración en `oxlint.config.ts`. No hay ESLint, Prettier ni `tsc`. Lo vendorizado de coss ui (`src/components/ui`, los archivos `composer-*`, `utils.ts`, `use-media-query.ts`) y `routeTree.gen.ts` quedan fuera del lint porque se regeneran desde su registro o en cada build.
 
@@ -61,4 +67,5 @@ Mensajes en inglés y en formato conventional commits: `type(scope): subject`.
 - No agregar `wrangler.jsonc`, `.npmrc` con settings ni `pnpm-workspace.yaml` dentro de `apps/*` o `packages/*`.
 - No crear `README.md`: las instrucciones van en este archivo.
 - No mezclar aplicadores de migraciones ni editar migraciones ya generadas.
+- No separar endpoints por audiencia (`/admin`, `/public`) ni decidir permisos por path: van en el rol de la sesión.
 - No instalar dependencias con `npm` ni `yarn`.

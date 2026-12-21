@@ -1,5 +1,7 @@
 import type { Auth } from './auth'
 
+export type Session = Auth['$Infer']['Session']
+
 export type AppEnv = {
   Bindings: {
     DB: D1Database
@@ -10,5 +12,6 @@ export type AppEnv = {
   }
   Variables: {
     auth: Auth
+    session: Session | null
   }
 }

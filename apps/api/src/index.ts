@@ -2,10 +2,12 @@ import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { cors } from 'hono/cors'
 import { createAuth } from './auth'
+import { v1 } from './routes/v1'
 import type { AppEnv } from './env'
 
 const app = new Hono<AppEnv>()
 
+// Una instancia de Better Auth por request, disponible como `c.get('auth')`.
 app.use('*', async (c, next) => {
   c.set('auth', createAuth(c.env))
   await next()
@@ -19,15 +21,12 @@ app.use(
   }),
 )
 
-app.get('/health', (c) => c.json({ ok: true, service: 'septima-api' }))
+// Better Auth atiende su propio subárbol y aporta el plugin de admin.
+app.on(['GET', 'POST'], '/api/v1/auth/*', (c) => c.get('auth').handler(c.req.raw))
 
-// Todas las rutas de Better Auth viven bajo /api/auth.
-app.on(['GET', 'POST'], '/api/auth/*', (c) => c.get('auth').handler(c.req.raw))
+app.route('/api/v1', v1)
 
-app.get('/api/session', async (c) => {
-  const session = await c.get('auth').api.getSession({ headers: c.req.raw.headers })
-  return c.json({ session })
-})
+app.notFound((c) => c.json({ error: 'not_found' }, 404))
 
 export type AppType = typeof app
 

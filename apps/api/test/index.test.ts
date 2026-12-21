@@ -1,8 +1,16 @@
-import { exports } from "cloudflare:workers";
-import { expect, it } from "vite-plus/test";
+import { exports } from 'cloudflare:workers'
+import { expect, it } from 'vite-plus/test'
 
-it("responds using the configured Worker binding", async () => {
-	const response = await exports.default.fetch("https://example.com/");
-	expect(response.status).toBe(200);
-	expect(await response.text()).toBe("Hello World!");
-});
+it('reports health under the versioned API', async () => {
+  const response = await exports.default.fetch('https://example.com/api/v1/health')
+
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ ok: true, service: 'septima-api', version: 'v1' })
+})
+
+it('rejects the clients resource without a session', async () => {
+  const response = await exports.default.fetch('https://example.com/api/v1/clients')
+
+  expect(response.status).toBe(401)
+  expect(await response.json()).toEqual({ error: 'unauthorized' })
+})

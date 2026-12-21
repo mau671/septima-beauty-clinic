@@ -1,0 +1,4 @@
+{
+  "extends": "@septima/config/tsconfig",
+  "include": ["src"]
+}

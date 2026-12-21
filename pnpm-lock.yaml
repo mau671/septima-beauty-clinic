@@ -224,6 +224,9 @@ importers:
       '@septima/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@septima/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       better-auth:
         specifier: ^1.7.31
         version: 1.7.31(@tanstack/react-start@1.170.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@7.1.2))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(supports-color@10.2.2))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
@@ -351,6 +354,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@septima/shared':
+        specifier: workspace:*
+        version: link:../shared
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10)
@@ -364,6 +370,16 @@ importers:
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
+
+  packages/shared:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@septima/config':
+        specifier: workspace:*
+        version: link:../config
 
 packages:
 

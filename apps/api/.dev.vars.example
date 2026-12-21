@@ -1,0 +1,2 @@
+# Copiar a .dev.vars y completar. El archivo real no se versiona.
+BETTER_AUTH_SECRET=generar-con-openssl-rand-base64-32

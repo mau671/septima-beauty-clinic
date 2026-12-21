@@ -1,9 +1,11 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { CONTENT_STATUS, REVIEW_STATUS } from '@septima/shared'
 
 /**
  * Tablas de Better Auth. Los nombres de columna siguen la convención de la
  * librería; si se regeneran con `pnpm dlx @better-auth/cli generate`, el
- * resultado debe coincidir con esto.
+ * resultado debe coincidir con esto. `role`, `banned`, `banReason` y
+ * `banExpires` las agrega el plugin de admin.
  */
 export const user = sqliteTable('user', {
   id: text('id').primaryKey(),
@@ -11,6 +13,10 @@ export const user = sqliteTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: integer('emailVerified', { mode: 'boolean' }).notNull().default(false),
   image: text('image'),
+  role: text('role'),
+  banned: integer('banned', { mode: 'boolean' }),
+  banReason: text('banReason'),
+  banExpires: integer('banExpires', { mode: 'timestamp' }),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
 })
@@ -23,6 +29,7 @@ export const session = sqliteTable('session', {
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
   ipAddress: text('ipAddress'),
   userAgent: text('userAgent'),
+  impersonatedBy: text('impersonatedBy'),
   userId: text('userId')
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
@@ -55,17 +62,58 @@ export const verification = sqliteTable('verification', {
   updatedAt: integer('updatedAt', { mode: 'timestamp' }),
 })
 
-/**
- * Tablas del negocio. Acá van las del alcance: clientas, citas, servicios,
- * paquetes, insumos, promociones y caja.
- */
+export const service = sqliteTable('service', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  durationMinutes: integer('durationMinutes').notNull(),
+  priceCents: integer('priceCents').notNull(),
+  status: text('status', { enum: [...CONTENT_STATUS] })
+    .notNull()
+    .default('draft'),
+  sortOrder: integer('sortOrder').notNull().default(0),
+  publishedAt: integer('publishedAt', { mode: 'timestamp' }),
+  createdAt: integer('createdAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+})
+
+/** Reseña de una clienta. Se publica solo después de la moderación. */
+export const review = sqliteTable('review', {
+  id: text('id').primaryKey(),
+  authorName: text('authorName').notNull(),
+  authorEmail: text('authorEmail'),
+  rating: integer('rating').notNull(),
+  body: text('body').notNull(),
+  status: text('status', { enum: [...REVIEW_STATUS] })
+    .notNull()
+    .default('pending'),
+  publishedAt: integer('publishedAt', { mode: 'timestamp' }),
+  createdAt: integer('createdAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+})
+
+/** Clienta del salón. Distinta de `user`, que es quien puede entrar al sistema. */
 export const client = sqliteTable('client', {
   id: text('id').primaryKey(),
   fullName: text('fullName').notNull(),
   email: text('email'),
   phone: text('phone'),
   notes: text('notes'),
-  createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
+  createdAt: integer('createdAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
 })
 
-export const schema = { user, session, account, verification, client }
+export const schema = { user, session, account, verification, service, review, client }
