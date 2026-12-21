@@ -77,7 +77,11 @@ services.patch('/:id', requirePermission({ service: ['update'] }), async (c) => 
 
   const db = createDb(c.env.DB)
   const { id } = c.req.param()
-  const [existing] = await db.select().from(service).where(or(eq(service.id, id), eq(service.slug, id))).limit(1)
+  const [existing] = await db
+    .select()
+    .from(service)
+    .where(or(eq(service.id, id), eq(service.slug, id)))
+    .limit(1)
 
   if (!existing) {
     return c.json({ error: 'not_found' }, 404)
@@ -89,7 +93,9 @@ services.patch('/:id', requirePermission({ service: ['update'] }), async (c) => 
       ...body.data,
       updatedAt: new Date(),
       publishedAt:
-        body.data.status === 'published' && !existing.publishedAt ? new Date() : existing.publishedAt,
+        body.data.status === 'published' && !existing.publishedAt
+          ? new Date()
+          : existing.publishedAt,
     })
     .where(eq(service.id, existing.id))
     .returning()

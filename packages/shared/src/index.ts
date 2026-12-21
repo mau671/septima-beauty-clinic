@@ -64,3 +64,46 @@ export const clientUpdateSchema = clientCreateSchema.partial()
 
 export type ClientCreate = z.infer<typeof clientCreateSchema>
 export type ClientUpdate = z.infer<typeof clientUpdateSchema>
+
+/**
+ * Formas de respuesta que la web consume de la API. Se validan al entrar para
+ * que un cambio en el backend se note acá y no en la pantalla.
+ */
+
+export const sessionUserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: z.string().nullish(),
+})
+
+export type SessionUser = z.infer<typeof sessionUserSchema>
+
+export const sessionResponseSchema = z.object({
+  data: z.object({ user: sessionUserSchema }).nullable(),
+})
+
+export const serviceSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  description: z.string().nullish(),
+  durationMinutes: z.number().int(),
+  priceCents: z.number().int(),
+  sortOrder: z.number().int(),
+})
+
+export type Service = z.infer<typeof serviceSchema>
+
+export const serviceListSchema = z.object({ data: z.array(serviceSchema) })
+
+export const reviewSchema = z.object({
+  id: z.string(),
+  authorName: z.string(),
+  rating: z.number().int(),
+  body: z.string(),
+})
+
+export type Review = z.infer<typeof reviewSchema>
+
+export const reviewListSchema = z.object({ data: z.array(reviewSchema) })

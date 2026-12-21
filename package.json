@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
-    "lint": "oxlint .",
+    "lint": "oxlint . && node tools/scripts/check-routes.mjs",
+    "check:routes": "node tools/scripts/check-routes.mjs",
     "fmt": "oxfmt .",
     "typecheck": "pnpm -r run typecheck",
     "db:generate": "pnpm --filter @septima/db run generate",

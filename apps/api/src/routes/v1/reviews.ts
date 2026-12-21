@@ -49,7 +49,11 @@ reviews.get('/:id', async (c) => {
   const db = createDb(c.env.DB)
   const moderates = can(c.get('session')?.user.role, { review: ['moderate'] })
 
-  const [row] = await db.select().from(review).where(eq(review.id, c.req.param('id'))).limit(1)
+  const [row] = await db
+    .select()
+    .from(review)
+    .where(eq(review.id, c.req.param('id')))
+    .limit(1)
 
   if (!row || (!moderates && row.status !== 'approved')) {
     return c.json({ error: 'not_found' }, 404)

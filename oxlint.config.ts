@@ -25,5 +25,16 @@ export default defineConfig({
       files: ['apps/api/cloudflare.config.ts'],
       rules: { 'import/no-namespace': 'off' },
     },
+    {
+      // TanStack Router interrumpe la navegación lanzando el objeto que
+      // devuelve redirect(), no un Error. Es su forma documentada de redirigir.
+      files: ['apps/web/src/routes/**'],
+      rules: { 'typescript/only-throw-error': 'off' },
+    },
+    {
+      // Los scripts de tools son de línea de comandos: ahí la salida es consola.
+      files: ['tools/scripts/**'],
+      rules: { 'no-console': 'off' },
+    },
   ],
 })

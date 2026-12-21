@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "cf dev",
+    "dev": "cf dev -- --port 8788",
     "build": "cf build",
     "deploy": "cf deploy",
     "types": "cf workers types",

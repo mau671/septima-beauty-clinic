@@ -8,7 +8,7 @@ Monorepo del sitio web y sistema de gestión de Séptima Beauty Clinic. Tres par
 
 ## Estructura
 
-- `apps/web`: TanStack Start con React 19, Tailwind 4 y coss ui. Es la única app que renderiza HTML.
+- `apps/web`: TanStack Start con React 19, Tailwind 4 y coss ui. Es la única app que renderiza HTML y actúa de BFF de la API: el navegador nunca ve la URL del otro Worker.
 - `apps/api`: un solo Worker con Hono. Tiene Better Auth, la lógica de negocio y los bindings de D1 y R2.
 - `packages/db`: esquema Drizzle y migraciones de D1.
 - `packages/shared`: contratos de Zod, tipos y estados del dominio, compartidos entre la API y la web.
@@ -16,6 +16,7 @@ Monorepo del sitio web y sistema de gestión de Séptima Beauty Clinic. Tres par
 - `packages/config`: tsconfig base.
 - `docs`: entregables en LaTeX con su PDF compilado. `preambulo.tex` es común a todos.
 - `tools/apps-script`: el Apps Script que envía correos desde la cuenta de Gmail de la propietaria.
+- `tools/scripts`: revisiones que corren en `pnpm lint`, como la convención de rutas.
 
 ## Comandos
 
@@ -24,7 +25,8 @@ pnpm install
 pnpm dev          # web y api en paralelo
 pnpm build
 pnpm typecheck    # tsrs en cada paquete
-pnpm lint         # oxlint con el preset de Cloudflare
+pnpm lint         # oxlint con el preset de Cloudflare y la revisión de rutas
+pnpm check:routes # solo la convención de nombres de ruta
 pnpm fmt          # oxfmt
 pnpm db:generate  # SQL de migraciones desde el esquema
 pnpm docs:build   # compila los entregables
@@ -45,6 +47,29 @@ pnpm docs:build   # compila los entregables
 Para agregar un dominio: la tabla en `packages/db/src/schema.ts`, los esquemas de Zod en `packages/shared`, el recurso y sus acciones en `permissions.ts`, y el router en `apps/api/src/routes/v1/`. La migración se genera, no se escribe.
 
 **Entorno local.** `apps/api` necesita `.dev.vars` con `BETTER_AUTH_SECRET`; hay un `.dev.vars.example` como plantilla. Ese archivo no se versiona.
+
+La base local se migra con `cf d1 migrations apply <DATABASE_ID> --local --dir packages/db/migrations` una vez que exista la base (`cf d1 create`). Para la primera cuenta con permisos, se registra normal y se le cambia el rol:
+
+```bash
+cf d1 query <DATABASE_ID> --sql "UPDATE user SET role = 'owner' WHERE email = '...'"
+```
+
+## Rutas
+
+Los nombres de archivo de las rutas son parte de la URL, así que la convención es una sola: **minúsculas, sin guiones y sin puntos**. No hay `/sign-in` ni `/password-reset`.
+
+| Ruta | Archivo |
+|---|---|
+| `/` | `apps/web/src/routes/index.tsx` |
+| `/auth/signin` | `apps/web/src/routes/auth/signin.tsx` |
+| `/auth/password/recovery` | `apps/web/src/routes/auth/password/recovery.tsx` |
+| `/console` | `apps/web/src/routes/console/index.tsx` |
+
+`pnpm lint` corre además `tools/scripts/check-routes.mjs`, que falla si aparece un guion, un punto o una mayúscula en un segmento de `apps/web/src/routes` o `apps/api/src/routes`. Los parámetros van como `$nombre` y las rutas de layout con `_` inicial, como los define TanStack Router.
+
+**La landing no invita a iniciar sesión.** Quien llega al sitio es clientela; el acceso del equipo vive discreto en el pie y la cabecera solo muestra "Abrir consola" cuando hay sesión. La sesión se resuelve en el `beforeLoad` de la ruta raíz, así el HTML sale ya con el estado correcto. `/console` redirige a `/auth/signin` sin sesión, y `/auth/*` redirige a `/console` con sesión abierta.
+
+**La web es un BFF.** El navegador nunca llama a la API ni ve su URL: las pantallas usan funciones de servidor (`src/lib/session.ts`) y el puente real está en `src/lib/api.server.ts`, que sí lee el binding `API_URL` de `cloudflare.config.ts`. Ese archivo termina en `.server.ts` a propósito: el build impide importarlo desde el cliente. Las cookies de la API se reemiten a la web con `appendResponseHeader`, y los datos de la landing se validan con los esquemas de `@septima/shared`.
 
 **Lint y formato.** oxlint con el preset de `@cloudflare/oxlint-config` y backend de tipos `tsrs`; configuración en `oxlint.config.ts`. No hay ESLint, Prettier ni `tsc`. Lo vendorizado de coss ui (`src/components/ui`, los archivos `composer-*`, `utils.ts`, `use-media-query.ts`) y `routeTree.gen.ts` quedan fuera del lint porque se regeneran desde su registro o en cada build.
 
@@ -68,4 +93,6 @@ Mensajes en inglés y en formato conventional commits: `type(scope): subject`.
 - No crear `README.md`: las instrucciones van en este archivo.
 - No mezclar aplicadores de migraciones ni editar migraciones ya generadas.
 - No separar endpoints por audiencia (`/admin`, `/public`) ni decidir permisos por path: van en el rol de la sesión.
+- No nombrar rutas con guiones, puntos ni mayúsculas: `pnpm lint` lo rechaza.
+- No llamar a la API desde el navegador ni leer `API_URL` fuera de un archivo `.server.ts`.
 - No instalar dependencias con `npm` ni `yarn`.

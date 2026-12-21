@@ -1,87 +1,150 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import type { Review, Service } from '@septima/shared'
+import { Badge } from '#/components/ui/badge.tsx'
+import { Button } from '#/components/ui/button.tsx'
+import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from '#/components/ui/card.tsx'
+import { loadLanding } from '#/lib/session'
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute('/')({
+  loader: () => loadLanding(),
+  component: LandingPage,
+})
 
-function App() {
+const priceFormatter = new Intl.NumberFormat('es-CR', {
+  style: 'currency',
+  currency: 'CRC',
+  maximumFractionDigits: 0,
+})
+
+function formatPrice(cents: number): string {
+  return priceFormatter.format(cents / 100)
+}
+
+function formatDuration(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes} min`
+  }
+
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+}
+
+function LandingPage() {
+  const { services, reviews } = Route.useLoaderData()
+
   return (
-    <main className="page-wrap px-4 pb-8 pt-14">
-      <section className="island-shell rise-in relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(79,184,178,0.32),transparent_66%)]" />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(47,106,74,0.18),transparent_66%)]" />
-        <p className="island-kicker mb-3">TanStack Start Base Template</p>
-        <h1 className="display-title mb-5 max-w-3xl text-4xl leading-[1.02] font-bold tracking-tight text-[var(--sea-ink)] sm:text-6xl">
-          Start simple, ship quickly.
-        </h1>
-        <p className="mb-8 max-w-2xl text-base text-[var(--sea-ink-soft)] sm:text-lg">
-          This base starter intentionally keeps things light: two routes, clean
-          structure, and the essentials you need to build from scratch.
+    <div className="mx-auto w-full max-w-5xl px-4">
+      <section className="py-16 sm:py-24">
+        <p className="font-medium text-muted-foreground text-sm uppercase tracking-[0.2em]">
+          Centro de estética
         </p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="/about"
-            className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2.5 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
-          >
-            About This Starter
-          </a>
-          <a
-            href="https://tanstack.com/router"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-[rgba(23,58,64,0.2)] bg-white/50 px-5 py-2.5 text-sm font-semibold text-[var(--sea-ink)] no-underline transition hover:-translate-y-0.5 hover:border-[rgba(23,58,64,0.35)]"
-          >
-            Router Guide
-          </a>
+        <h1 className="mt-4 max-w-2xl text-balance font-heading font-semibold text-4xl leading-tight tracking-tight sm:text-5xl">
+          Séptima Beauty Clinic
+        </h1>
+        <p className="mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
+          Atención personalizada, con un protocolo y un tiempo propios para cada servicio. Acá vas a
+          encontrar el catálogo completo y, muy pronto, la reserva en línea.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Button size="lg" render={<Link to="/" hash="servicios" />}>
+            Ver servicios
+          </Button>
+          <Button variant="outline" size="lg" render={<Link to="/" hash="contacto" />}>
+            Reservar cita
+          </Button>
         </div>
       </section>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [
-            'Type-Safe Routing',
-            'Routes and links stay in sync across every page.',
-          ],
-          [
-            'Server Functions',
-            'Call server code from your UI without creating API boilerplate.',
-          ],
-          [
-            'Streaming by Default',
-            'Ship progressively rendered responses for faster experiences.',
-          ],
-          [
-            'Tailwind Native',
-            'Design quickly with utility-first styling and reusable tokens.',
-          ],
-        ].map(([title, desc], index) => (
-          <article
-            key={title}
-            className="island-shell feature-card rise-in rounded-2xl p-5"
-            style={{ animationDelay: `${index * 90 + 80}ms` }}
-          >
-            <h2 className="mb-2 text-base font-semibold text-[var(--sea-ink)]">
-              {title}
-            </h2>
-            <p className="m-0 text-sm text-[var(--sea-ink-soft)]">{desc}</p>
-          </article>
-        ))}
+      <section id="servicios" className="scroll-mt-20 border-t border-border py-14">
+        <h2 className="font-heading font-semibold text-2xl tracking-tight">Servicios</h2>
+        <p className="mt-2 max-w-xl text-muted-foreground text-sm">
+          Cada servicio indica su duración y su precio, que es lo que la agenda respeta al reservar.
+        </p>
+
+        {services.length === 0 ? (
+          <p className="mt-8 rounded-xl border border-border border-dashed px-4 py-10 text-center text-muted-foreground text-sm">
+            Estamos cargando el catálogo. Mientras tanto, escribinos y te contamos qué servicios hay
+            disponibles.
+          </p>
+        ) : (
+          <ul className="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+            {services.map((service: Service) => (
+              <li key={service.id}>
+                <Card className="h-full">
+                  <CardHeader>
+                    <CardTitle>{service.name}</CardTitle>
+                    <CardDescription>{formatDuration(service.durationMinutes)}</CardDescription>
+                  </CardHeader>
+                  <CardPanel className="flex flex-col gap-3">
+                    {service.description ? (
+                      <p className="text-muted-foreground text-sm">{service.description}</p>
+                    ) : null}
+                    <Badge variant="secondary" className="self-start">
+                      {formatPrice(service.priceCents)}
+                    </Badge>
+                  </CardPanel>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <section className="island-shell mt-8 rounded-2xl p-6">
-        <p className="island-kicker mb-2">Quick Start</p>
-        <ul className="m-0 list-disc space-y-2 pl-5 text-sm text-[var(--sea-ink-soft)]">
-          <li>
-            Edit <code>src/routes/index.tsx</code> to customize the home page.
-          </li>
-          <li>
-            Update <code>src/components/Header.tsx</code> and{' '}
-            <code>src/components/Footer.tsx</code> for brand links.
-          </li>
-          <li>
-            Add routes in <code>src/routes</code> and tweak visual tokens in{' '}
-            <code>src/styles.css</code>.
-          </li>
-        </ul>
+      <section id="resenas" className="scroll-mt-20 border-t border-border py-14">
+        <h2 className="font-heading font-semibold text-2xl tracking-tight">Reseñas</h2>
+        <p className="mt-2 max-w-xl text-muted-foreground text-sm">
+          Las publicamos después de revisarlas, así lo que se lee acá lo escribió una clienta de
+          verdad.
+        </p>
+
+        {reviews.length === 0 ? (
+          <p className="mt-8 rounded-xl border border-border border-dashed px-4 py-10 text-center text-muted-foreground text-sm">
+            Todavía no hay reseñas publicadas.
+          </p>
+        ) : (
+          <ul className="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((review: Review) => (
+              <li key={review.id}>
+                <Card className="h-full">
+                  <CardHeader>
+                    <CardTitle className="text-base">{review.authorName}</CardTitle>
+                    <CardDescription>
+                      <span aria-label={`${review.rating} de 5`}>
+                        {'★'.repeat(review.rating)}
+                        {'☆'.repeat(5 - review.rating)}
+                      </span>
+                    </CardDescription>
+                  </CardHeader>
+                  <CardPanel>
+                    <p className="text-pretty text-sm">{review.body}</p>
+                  </CardPanel>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-    </main>
+
+      <section id="contacto" className="scroll-mt-20 border-t border-border py-14">
+        <Card>
+          <CardHeader>
+            <CardTitle>Reservar cita</CardTitle>
+            <CardDescription>
+              Por ahora las citas se coordinan por WhatsApp o por Instagram, que son los canales que
+              el centro ya usa.
+            </CardDescription>
+          </CardHeader>
+          <CardPanel>
+            <p className="max-w-2xl text-muted-foreground text-sm">
+              La reserva en línea llega con el panel de administración: vas a poder elegir servicio,
+              ver los horarios libres y recibir el recordatorio por correo. Si sos parte del equipo,
+              el acceso está en el pie de la página.
+            </p>
+          </CardPanel>
+        </Card>
+      </section>
+    </div>
   )
 }

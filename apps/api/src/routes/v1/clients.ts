@@ -26,7 +26,11 @@ clients.get('/', requirePermission({ client: ['read'] }), async (c) => {
 clients.get('/:id', requirePermission({ client: ['read'] }), async (c) => {
   const db = createDb(c.env.DB)
 
-  const [row] = await db.select().from(client).where(eq(client.id, c.req.param('id'))).limit(1)
+  const [row] = await db
+    .select()
+    .from(client)
+    .where(eq(client.id, c.req.param('id')))
+    .limit(1)
 
   if (!row) {
     return c.json({ error: 'not_found' }, 404)

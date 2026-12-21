@@ -10,43 +10,64 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthSigninRouteImport } from './routes/auth/signin'
+import { Route as ConsoleIndexRouteImport } from './routes/console/index'
+import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const AuthSigninRoute = AuthSigninRouteImport.update({
+  id: '/auth/signin',
+  path: '/auth/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
+  id: '/console/',
+  path: '/console/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthPasswordRecoveryRoute = AuthPasswordRecoveryRouteImport.update({
+  id: '/auth/password/recovery',
+  path: '/auth/password/recovery',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/auth/signin': typeof AuthSigninRoute
+  '/console/': typeof ConsoleIndexRoute
+  '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/auth/signin': typeof AuthSigninRoute
+  '/console': typeof ConsoleIndexRoute
+  '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/auth/signin': typeof AuthSigninRoute
+  '/console/': typeof ConsoleIndexRoute
+  '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about'
+  fullPaths: '/' | '/auth/signin' | '/console/' | '/auth/password/recovery'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about'
-  id: '__root__' | '/' | '/about'
+  to: '/' | '/auth/signin' | '/console' | '/auth/password/recovery'
+  id:
+    '__root__' | '/' | '/auth/signin' | '/console/' | '/auth/password/recovery'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
+  AuthSigninRoute: typeof AuthSigninRoute
+  ConsoleIndexRoute: typeof ConsoleIndexRoute
+  AuthPasswordRecoveryRoute: typeof AuthPasswordRecoveryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +79,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/auth/signin': {
+      id: '/auth/signin'
+      path: '/auth/signin'
+      fullPath: '/auth/signin'
+      preLoaderRoute: typeof AuthSigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/console/': {
+      id: '/console/'
+      path: '/console'
+      fullPath: '/console/'
+      preLoaderRoute: typeof ConsoleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/password/recovery': {
+      id: '/auth/password/recovery'
+      path: '/auth/password/recovery'
+      fullPath: '/auth/password/recovery'
+      preLoaderRoute: typeof AuthPasswordRecoveryRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -70,7 +105,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
+  AuthSigninRoute: AuthSigninRoute,
+  ConsoleIndexRoute: ConsoleIndexRoute,
+  AuthPasswordRecoveryRoute: AuthPasswordRecoveryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
