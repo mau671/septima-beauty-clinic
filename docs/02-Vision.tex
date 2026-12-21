@@ -13,7 +13,7 @@
 \vspace{0.25em}
 {\normalsize Escuela de Ingeniería en Computación\par}
 \vspace{0.25em}
-{\normalsize IC-7841: Proyecto de Ingeniería de Software\par}
+{\normalsize IC7841: Proyecto de Ingeniería de Software\par}
 {\normalsize Verano 2026-2027\par}
 
 \vspace{3.4cm}
@@ -33,8 +33,6 @@ Profesora & Ing. Alicia Salazar Hernández, MSc \\
 
 \vfill
 {\small 23 de diciembre de 2026\par}
-\vspace{0.15em}
-{\small Versión 1.0\par}
 \vspace{0.8cm}
 \par
 \endgroup
@@ -265,9 +263,21 @@ El posicionamiento responde a quién sirve el producto, qué necesidad atiende y
 
 \subsection{Perspectiva general del producto}
 
-El producto tiene dos caras, ya que la pública es el sitio que ya existe y se amplía con catálogo de servicios con precios y duración, reserva de cita, reseñas moderadas y contenido del centro, mientras que la privada es el panel donde la propietaria administra todo lo anterior y lo que el sitio no muestra, como clientas, horarios, paquetes, insumos, promociones y caja.
+El producto tiene dos caras, ya que la pública es el sitio que ya existe y se amplía con catálogo de servicios con precios y duración, reserva de cita, reseñas moderadas y contenido del centro, mientras que la privada es el panel donde la propietaria administra todo lo anterior y lo que el sitio no muestra, como clientas, horarios, promociones, cobros, caja e insumos.
 
 El sistema es independiente de otros sistemas del negocio y se relaciona con WhatsApp e Instagram solo como canales de contacto, de modo que un enlace abre la conversación pero nada se sincroniza, mientras que el correo se usa para verificar cuentas, recuperar contraseñas y enviar recordatorios. El límite es claro, porque todo lo que ocurre dentro del centro se registra en el sistema y lo que ocurre en redes sociales o en el cobro físico queda fuera y se anota a mano.
+
+\subsection{Reglas de agenda y atención}
+
+La agenda se adapta a un negocio que trabaja por demanda, ya que la administradora define la disponibilidad de cada día y puede abrir bloques parciales, dejar el día sin atención o habilitar una hora extraordinaria como las 8 a.~m. La configuración de partida es de lunes a viernes de 11 a.~m. a 7 p.~m. y sábados de 11 a.~m. a 6 p.~m., con el sitio mostrando solo los bloques disponibles.
+
+\begin{description}[leftmargin=3.5cm, labelwidth=3.3cm, labelsep=0.7em, itemsep=0.2em]
+\item[Anticipación] Treinta minutos antes de la hora de la cita, para preparar la instalación, y la reserva del mismo día se permite dentro de ese margen.
+\item[Cancelación] Hasta veinticuatro horas antes de la cita, con el motivo registrado, mientras la inasistencia se marca desde el panel y queda en el historial de la clienta.
+\item[Duración] La clienta ve el tiempo total del servicio, que ya incluye la preparación sin desglosarla.
+\item[Atención] Una clienta a la vez, porque cada bloque ocupa a la única persona en cabina.
+\item[Pago] No se pide adelanto, y el cobro se registra al cerrar la cita.
+\end{description}
 
 \subsection{Características principales}
 
@@ -282,11 +292,11 @@ Las características se agrupan en cinco bloques, de FE-1 a FE-5, que correspond
 \toprule
 \textbf{ID} & \textbf{Característica} & \textbf{Casos de uso} \\
 \midrule
-FE-1 & Acceso y seguridad & CU-01 acceso y CU-02 personal y roles \\
+FE-1 & Acceso y seguridad & CU-01 acceso y CU-02 roles y permisos \\
 FE-2 & Clientela y agenda & CU-03 clientas, CU-04 citas y CU-05 horarios \\
-FE-3 & Servicios y operación & CU-06 servicios, CU-07 paquetes, CU-08 caja, CU-09 insumos y CU-10 promociones \\
-FE-4 & Atención y contenido & CU-11 reseñas, CU-12 recordatorios, CU-13 preguntas frecuentes y CU-14 contenido \\
-FE-5 & Control & CU-15 configuración del negocio \\
+FE-3 & Servicios y operación & CU-06 servicios, CU-07 promociones, CU-08 cobros, CU-09 cierre de caja y CU-10 insumos \\
+FE-4 & Atención y contenido & CU-11 reseñas, CU-12 recordatorios y CU-13 contenido del sitio \\
+FE-5 & Control & CU-14 reportes y CU-15 configuración \\
 \bottomrule
 \end{tabularx}
 \caption{Características principales del producto}
@@ -304,30 +314,30 @@ FE-5 & Control & CU-15 configuración del negocio \\
 \node[feat] (f1) at (4.4,-0.6) {Acceso y seguridad};
 \node[feat] (f2) at (4.4,-2.5) {Clientela y agenda};
 \node[feat] (f3) at (4.4,-5.3) {Servicios y operación};
-\node[feat] (f4) at (4.4,-8.4) {Atención y contenido};
-\node[feat] (f5) at (4.4,-10.3) {Control};
+\node[feat] (f4) at (4.4,-8.1) {Atención y contenido};
+\node[feat] (f5) at (4.4,-9.6) {Control};
 \node[cu] (c1) at (9.8,-0.3) {CU-01 Acceso y seguridad};
-\node[cu] (c2) at (9.8,-0.9) {CU-02 Personal y roles};
+\node[cu] (c2) at (9.8,-0.9) {CU-02 Roles y permisos};
 \node[cu] (c3) at (9.8,-1.9) {CU-03 Clientas};
 \node[cu] (c4) at (9.8,-2.5) {CU-04 Citas};
-\node[cu] (c5) at (9.8,-3.1) {CU-05 Horarios y bloqueos};
+\node[cu] (c5) at (9.8,-3.1) {CU-05 Horarios y disponibilidad};
 \node[cu] (c6) at (9.8,-4.1) {CU-06 Servicios};
-\node[cu] (c7) at (9.8,-4.7) {CU-07 Paquetes de sesiones};
-\node[cu] (c8) at (9.8,-5.3) {CU-08 Cierre de caja};
-\node[cu] (c9) at (9.8,-5.9) {CU-09 Insumos y consumibles};
-\node[cu] (c10) at (9.8,-6.5) {CU-10 Promociones};
+\node[cu] (c7) at (9.8,-4.7) {CU-07 Promociones y bonos};
+\node[cu] (c8) at (9.8,-5.3) {CU-08 Cobros};
+\node[cu] (c9) at (9.8,-5.9) {CU-09 Cierre de caja};
+\node[cu] (c10) at (9.8,-6.5) {CU-10 Insumos y consumibles};
 \node[cu] (c11) at (9.8,-7.5) {CU-11 Reseñas y moderación};
 \node[cu] (c12) at (9.8,-8.1) {CU-12 Recordatorios};
-\node[cu] (c13) at (9.8,-8.7) {CU-13 Preguntas frecuentes};
-\node[cu] (c14) at (9.8,-9.3) {CU-14 Contenido y boletín};
-\node[cu] (c15) at (9.8,-10.3) {CU-15 Configuración};
+\node[cu] (c13) at (9.8,-8.7) {CU-13 Contenido del sitio};
+\node[cu] (c14) at (9.8,-9.3) {CU-14 Reportes del negocio};
+\node[cu] (c15) at (9.8,-9.9) {CU-15 Configuración};
 \draw (r.east) -- (1.9,-5.3);
-\draw (1.9,-0.6) -- (1.9,-10.3);
+\draw (1.9,-0.6) -- (1.9,-9.9);
 \draw (1.9,-0.6) -- (f1.west);
 \draw (1.9,-2.5) -- (f2.west);
 \draw (1.9,-5.3) -- (f3.west);
-\draw (1.9,-8.4) -- (f4.west);
-\draw (1.9,-10.3) -- (f5.west);
+\draw (1.9,-8.1) -- (f4.west);
+\draw (1.9,-9.6) -- (f5.west);
 \draw (f1.east) -- (7.0,-0.6);
 \draw (7.0,-0.3) -- (7.0,-0.9);
 \draw (7.0,-0.3) -- (c1.west);
@@ -344,13 +354,15 @@ FE-5 & Control & CU-15 configuración del negocio \\
 \draw (7.0,-5.3) -- (c8.west);
 \draw (7.0,-5.9) -- (c9.west);
 \draw (7.0,-6.5) -- (c10.west);
-\draw (f4.east) -- (7.0,-8.4);
-\draw (7.0,-7.5) -- (7.0,-9.3);
+\draw (f4.east) -- (7.0,-8.1);
+\draw (7.0,-7.5) -- (7.0,-8.7);
 \draw (7.0,-7.5) -- (c11.west);
 \draw (7.0,-8.1) -- (c12.west);
 \draw (7.0,-8.7) -- (c13.west);
+\draw (f5.east) -- (7.0,-9.6);
+\draw (7.0,-9.3) -- (7.0,-9.9);
 \draw (7.0,-9.3) -- (c14.west);
-\draw (f5.east) -- (c15.west);
+\draw (7.0,-9.9) -- (c15.west);
 \end{tikzpicture}
 \caption{Árbol de características del sistema}
 \label{fig:arbol}
@@ -387,7 +399,8 @@ El diseño está limitado por decisiones que no dependen del equipo, como la inf
 \item Base tecnológica: TanStack Start con React, D1 como base SQLite, Better Auth para la autenticación y Google Apps Script para el envío de correo desde la cuenta de Gmail de la propietaria.
 \item Límite de 50 consultas a la base por invocación, que obliga a listados con \texttt{JOIN} y paginación.
 \item Sin integración con la API de WhatsApp, ya que el contacto se resuelve con un enlace.
-\item Sin pasarela de pagos, ya que el cobro se registra en el sistema y se realiza fuera.
+\item Sin pasarela de pagos, ya que el cobro se registra en el sistema y se realiza fuera, en efectivo o por medio electrónico, y no se pide adelanto.
+\item Dominio propio a cargo de la propietaria, con un costo aproximado de \$12 al año.
 \item Seis semanas de calendario y tres integrantes.
 \end{itemize}
 
@@ -431,14 +444,15 @@ El producto no cubre todas las funciones de un sistema comercial, y las exclusio
 \textbf{ID} & \textbf{Limitación o exclusión} \\
 \midrule
 LI-1 & No se integra con la API de WhatsApp, ya que solo se ofrece un enlace de contacto. \\
-LI-2 & No procesa pagos en línea, aunque el cobro se registra y se realiza por efectivo, SINPE Móvil o datáfono. \\
+LI-2 & No procesa pagos en línea, aunque el cobro se registra y se realiza por efectivo o por medio electrónico, como la transferencia o el SINPE Móvil, y no se pide adelanto. \\
 LI-3 & No incluye envío de productos ni venta de productos en línea en la versión 1. \\
 LI-4 & No emite facturación electrónica ante Hacienda. \\
 LI-5 & No soporta más de una sede ni varios locales con agendas separadas. \\
 LI-6 & No incluye aplicación móvil nativa, ya que funciona como sitio web adaptable. \\
 LI-7 & No sincroniza con Instagram ni con otras redes, porque el contenido se publica desde el panel. \\
 LI-8 & Los reportes son operativos y diarios, sin analítica predictiva ni tableros financieros avanzados. \\
-LI-9 & El correo sale de la cuenta de Gmail de la propietaria, sin dominio propio, con un límite de unos 100 destinatarios por día. \\
+LI-9 & El correo sale de la cuenta de Gmail de la propietaria, con un límite de unos 100 destinatarios por día, mientras el dominio propio se configura a nombre de ella. \\
+LI-10 & El chat en vivo no está comprometido, porque la propietaria lo planteó como posibilidad y hoy las consultas se resuelven con el formulario del sitio y con WhatsApp. \\
 \bottomrule
 \end{tabularx}
 \caption{Limitaciones y exclusiones}
@@ -505,10 +519,10 @@ La puesta en marcha incluye dos sesiones de capacitación, una para la agenda y 
 \toprule
 \textbf{Nombre} & \textbf{Rol} & \textbf{Firma} & \textbf{Fecha} \\
 \midrule
-Dunia Rojas Reyes & Usuario & \rule{3cm}{0.4pt} & \\[2.2em]
-Mauricio González Prendas & Equipo del proyecto & \rule{3cm}{0.4pt} & \\[2.2em]
-Isaac Alonso Jiménez Blanco & Equipo del proyecto & \rule{3cm}{0.4pt} & \\[2.2em]
-Jenny King Bustamante & Equipo del proyecto & \rule{3cm}{0.4pt} & \\
+Dunia Rojas Reyes & Usuario &  & \\[2.2em]
+Mauricio González Prendas & Equipo del proyecto &  & \\[2.2em]
+Isaac Alonso Jiménez Blanco & Equipo del proyecto &  & \\[2.2em]
+Jenny King Bustamante & Equipo del proyecto &  & \\
 \bottomrule
 \end{tabularx}
 \end{table}

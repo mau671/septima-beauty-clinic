@@ -14,7 +14,7 @@
 \vspace{0.25em}
 {\normalsize Escuela de Ingeniería en Computación\par}
 \vspace{0.25em}
-{\normalsize IC-7841: Proyecto de Ingeniería de Software\par}
+{\normalsize IC7841: Proyecto de Ingeniería de Software\par}
 {\normalsize Verano 2026-2027\par}
 
 \vspace{3.4cm}
@@ -34,30 +34,12 @@ Profesora & Ing. Alicia Salazar Hernández, MSc \\
 
 \vfill
 {\small 23 de diciembre de 2026\par}
-\vspace{0.15em}
-{\small Versión 1.0\par}
 \vspace{0.8cm}
 \par
 \endgroup
 \clearpage
 
 % ---------------------------------------------------------------------
-\section*{Control de versiones}
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}[t]{@{}c l Y L{2.9cm}@{}}
-\toprule
-\textbf{Versión} & \textbf{Fecha} & \textbf{Descripción del cambio} & \textbf{Autor} \\
-\midrule
-0.1 & 19/12/2026 & Borrador con el alcance inicial y los quince casos de uso & Mauricio González \\
-1.0 & 23/12/2026 & Versión para aprobación, con los datos de la reunión del 21/12 & Equipo \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\newpage
 \tableofcontents
 \newpage
 
@@ -121,7 +103,7 @@ El cierre del proyecto deja cinco entregables verificables por la propietaria.
 
 \subsection{Objetivos del proyecto}
 
-El objetivo general es desarrollar en seis semanas y sin costo de infraestructura un sitio web con panel de administración que permita a Séptima Beauty Clinic gestionar citas, clientas, servicios, paquetes, insumos y caja, con reserva en línea y recordatorios automáticos. Cada objetivo específico cubre un bloque de cinco casos de uso, con su medida de éxito y su fecha.
+El objetivo general es desarrollar en seis semanas y sin costo mensual de infraestructura un sitio web con panel de administración que permita a Séptima Beauty Clinic gestionar citas, clientas, servicios, promociones, cobros, caja e insumos, con reserva en línea y recordatorios automáticos. Cada objetivo específico cubre un bloque de cinco casos de uso, con su medida de éxito y su fecha.
 
 \begin{table}[H]
 \centering
@@ -132,7 +114,7 @@ El objetivo general es desarrollar en seis semanas y sin costo de infraestructur
 \midrule
 OE1 & Entregar el bloque de acceso, clientela y agenda, con los casos de uso CU-01 a CU-05 completos & 5 de 5 casos del bloque con sus pruebas aprobadas & 20/01/2027 \\
 OE2 & Entregar el bloque de servicios y operación, con los casos de uso CU-06 a CU-10 completos & 5 de 5 casos del bloque con sus pruebas aprobadas & 20/01/2027 \\
-OE3 & Entregar el bloque de atención y contenido, con los casos de uso CU-11 a CU-15 completos & 5 de 5 casos del bloque con sus pruebas aprobadas & 20/01/2027 \\
+OE3 & Entregar el bloque de atención, contenido y control, con los casos de uso CU-11 a CU-15 completos & 5 de 5 casos del bloque con sus pruebas aprobadas & 20/01/2027 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -171,7 +153,7 @@ El proyecto lo sostienen la propietaria, que decide y valida, y tres desarrollad
 Usuario & Dunia Rojas Reyes & Es la propietaria, define las necesidades y valida el resultado & Aprueba requisitos, entregas y carta de aceptación \\
 Equipo & Mauricio González Prendas & Desarrollo del bloque de acceso, clientela y agenda & Casos de uso 1 a 5 \\
 Equipo & Isaac Alonso Jiménez Blanco & Desarrollo del bloque de servicios y operación & Casos de uso 6 a 10 \\
-Equipo & Jenny King Bustamante & Desarrollo del bloque de atención y contenido & Casos de uso 11 a 15 \\
+Equipo & Jenny King Bustamante & Desarrollo del bloque de atención, contenido y control & Casos de uso 11 a 15 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -190,21 +172,21 @@ El alcance se mide por casos de uso, numerados de CU-01 a CU-15, cinco por integ
 \toprule
 \textbf{ID} & \textbf{Caso de uso} & \textbf{Responsable} \\
 \midrule
-CU-01 & Acceso y seguridad: correo y contraseña, Google, verificación, recuperación y sesiones & Mauricio \\
-CU-02 & Personal y roles: colaboradoras, permisos por módulo, activación y desactivación & Mauricio \\
-CU-03 & Clientas: ficha, consentimiento de datos, historial y anonimización & Mauricio \\
-CU-04 & Citas: agendar, reprogramar, cancelar, atender y marcar inasistencia & Mauricio \\
-CU-05 & Horarios y bloqueos: horario semanal, descansos, feriados y vacaciones & Mauricio \\
-CU-06 & Servicios: catálogo con duración, precio, categoría y profesionales habilitadas & Isaac \\
-CU-07 & Paquetes de sesiones: venta, saldo, consumo y vencimiento & Isaac \\
-CU-08 & Cierre de caja: ingresos por método, arqueo y diferencia & Isaac \\
-CU-09 & Insumos y consumibles: entradas, consumo por servicio y stock mínimo & Isaac \\
-CU-10 & Promociones: combos y descuentos con vigencia y límite de usos & Isaac \\
-CU-11 & Reseñas y moderación: aprobación, respuesta y ocultamiento & Jenny \\
-CU-12 & Recordatorios: plantillas, envío programado, bitácora y reintentos & Jenny \\
-CU-13 & Preguntas frecuentes y consultas: publicación y registro de consultas no resueltas & Jenny \\
-CU-14 & Contenido y boletín: publicaciones con vigencia y suscriptores & Jenny \\
-CU-15 & Configuración del negocio: políticas, datos de contacto y parámetros del sistema & Jenny \\
+CU-01 & Acceso y seguridad: registro con correo o con Google, verificación, recuperación de contraseña y control de sesiones & Mauricio \\
+CU-02 & Roles y permisos: clienta, administradora y colaboradora, con el alcance de cada rol y la activación de cuentas & Mauricio \\
+CU-03 & Clientas: ficha, consentimiento de datos, historial de citas y anonimización & Mauricio \\
+CU-04 & Citas: agendar, reprogramar, cancelar dentro de la ventana acordada, atender y marcar inasistencia & Mauricio \\
+CU-05 & Horarios y disponibilidad: bloques por día, días sin atención, horarios extraordinarios y bloqueos puntuales & Mauricio \\
+CU-06 & Servicios: catálogo con precio, categoría, duración total visible y desglose interno de preparación & Isaac \\
+CU-07 & Promociones y bonos: combos, precio especial por varias sesiones, vigencia, usos por clienta y programación de publicación & Isaac \\
+CU-08 & Cobros: método de pago de cada cita, abonos y monto cobrado & Isaac \\
+CU-09 & Cierre de caja: ingresos por método, efectivo contado y diferencia del día & Isaac \\
+CU-10 & Insumos y consumibles: entradas, salidas, stock mínimo y aviso de reposición & Isaac \\
+CU-11 & Reseñas y moderación: envío desde la cuenta de la clienta, aprobación, respuesta y ocultamiento & Jenny \\
+CU-12 & Recordatorios: plantillas, envío programado antes de la cita, bitácora y reintentos & Jenny \\
+CU-13 & Contenido del sitio: noticias y productos con vigencia, y preguntas frecuentes publicadas & Jenny \\
+CU-14 & Reportes del negocio: citas por semana, inasistencias, ocupación e ingresos por método & Jenny \\
+CU-15 & Configuración del negocio: datos de contacto, número de WhatsApp, políticas de cancelación y ventana mínima & Jenny \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -214,33 +196,29 @@ CU-15 & Configuración del negocio: políticas, datos de contacto y parámetros 
 Queda fuera lo que el centro puede seguir resolviendo por fuera del sistema.
 
 \begin{itemize}
-\item Pagos en línea, ya que el cobro se registra en el sistema pero se realiza fuera, en efectivo, por SINPE Móvil o con datáfono.
+\item Pagos en línea, ya que el cobro se registra en el sistema pero se realiza fuera, en efectivo o por medio electrónico, como la transferencia o el SINPE Móvil, sin adelanto.
 \item Envío de productos a domicilio y venta de productos en línea.
 \item Facturación electrónica ante Hacienda.
 \item Aplicación móvil nativa y múltiples sucursales.
 \item Integración con la API de WhatsApp, ya que el contacto se resuelve con un enlace.
+\item Chat en vivo en el sitio, que la propietaria planteó como posibilidad y todavía no confirma, mientras las consultas se resuelven con el formulario y con WhatsApp.
 \item Lista de espera y galería de trabajos antes y después, que quedan para una versión posterior.
 \end{itemize}
 
 % ---------------------------------------------------------------------
 \section{Hitos y cronograma}
 
-Los hitos marcan las entregas que la propietaria revisa, con su duración y su fecha estimada de cierre.
+El curso califica dos entregas, la iteración 1 y la iteración 2, mientras que el seguimiento con la propietaria se hace en reuniones semanales que no cuentan como hitos.
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}[t]{@{}Y L{2.4cm} L{2.8cm}@{}}
+\begin{tabularx}{\textwidth}[t]{@{}l Y L{2.6cm}@{}}
 \toprule
-\textbf{Hito} & \textbf{Duración} & \textbf{Fecha} \\
+\textbf{Hito} & \textbf{Alcance} & \textbf{Fecha} \\
 \midrule
-Reunión de levantamiento con la clienta & 1 sesión & 21/12/2026 \\
-Entrega de Charter y Visión & 1 semana & 23/12/2026 \\
-Especificación de requisitos y diseño de la arquitectura & 2 semanas & 06/01/2027 \\
-Iteración 1 con prototipo completo & 1 semana & 13/01/2027 \\
-Desarrollo de los quince casos de uso & 2 semanas & 20/01/2027 \\
-Plan de pruebas, manuales e informe & 1 semana & 27/01/2027 \\
-Revisión final y carta de aceptación & 1 sesión & 28/01/2027 \\
+Iteración 1 & Prototipo navegable de los cinco bloques, con el catálogo, la agenda y las reseñas sobre los datos del centro & 13/01/2027 \\
+Iteración 2 & Quince casos de uso completos, pruebas, manuales y carta de aceptación & 28/01/2027 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -258,7 +236,7 @@ Los habilitadores se asumen como compromisos del equipo y de la propietaria, por
 \textbf{Habilitador} & \textbf{Descripción} & \textbf{Mitiga} \\
 \midrule
 Infraestructura & Cloudflare Workers, D1 y R2, con TanStack Start y Better Auth como base del sistema y monitoreo semanal del consumo & R1 \\
-Correo transaccional & Google Apps Script con la cuenta de Gmail de la propietaria, configurado en la primera semana & R5 \\
+Correo transaccional & Google Apps Script con la cuenta de Gmail de la propietaria, vinculado en la etapa de pruebas antes del despliegue & R5 \\
 Clienta disponible & Reuniones virtuales quincenales con minuta y canal directo para dudas & R3 \\
 Traspaso & Cuentas de Cloudflare y de Gmail creadas a nombre de la propietaria desde el inicio & R4 \\
 Conocimiento del equipo & Experiencia previa en React, TypeScript y SQL & R2 \\
@@ -295,14 +273,14 @@ El plan descansa en un supuesto sobre la propietaria y en dos restricciones de c
 
 \begin{itemize}
 \item Supuesto: la propietaria mantiene activa su cuenta de Gmail y autoriza que el sistema envíe los correos desde ella.
-\item Restricción: el costo de la infraestructura debe ser \$0 y la entrega autónoma, sin dependencia del equipo después del cierre.
+\item Restricción: la infraestructura no tiene costo mensual, el dominio lo paga la propietaria con unos \$12 al año y la entrega es autónoma, sin dependencia del equipo después del cierre.
 \item Restricción: seis semanas de calendario, tres integrantes y una base tecnológica fija con TanStack Start, React, Cloudflare Workers, D1, R2, Better Auth y Google Apps Script.
 \end{itemize}
 
 % ---------------------------------------------------------------------
 \section{Estimación de soporte}
 
-El proyecto ocupa a tres personas durante seis semanas y no exige gasto de infraestructura.
+El proyecto ocupa a tres personas durante seis semanas y su único gasto es el dominio, que paga la propietaria.
 
 \begin{table}[H]
 \centering
@@ -315,7 +293,7 @@ Personas & 3 desarrolladores, 5 casos de uso cada uno \\
 Equipo & Computadoras del equipo y servicios en la nube gratuitos \\
 Conocimiento requerido & React y TypeScript, SQL sobre SQLite, autenticación y despliegue en Cloudflare \\
 Tiempo & 6 semanas, con alrededor de 15 horas semanales por integrante \\
-Presupuesto & \$0 \\
+Presupuesto & \$12 al año por el dominio, a cargo de la propietaria, sin costo mensual de infraestructura \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -332,10 +310,10 @@ Cada rol confirma los compromisos que asume y la firma cierra el acuerdo entre l
 \toprule
 \textbf{Rol} & \textbf{Compromisos} & \textbf{Nombre} & \textbf{Firma} & \textbf{Fecha} \\
 \midrule
-Usuario & Entregar la información del negocio, validar requisitos y entregas en las revisiones acordadas, aportar el contenido del centro y firmar la carta de aceptación. & Dunia Rojas Reyes & \rule{1.4cm}{0.4pt} & \rule{1.4cm}{0.4pt} \\[1.6em]
-Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Mauricio González Prendas & \rule{1.4cm}{0.4pt} & \rule{1.4cm}{0.4pt} \\[1.6em]
-Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Isaac Alonso Jiménez Blanco & \rule{1.4cm}{0.4pt} & \rule{1.4cm}{0.4pt} \\[1.6em]
-Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Jenny King Bustamante & \rule{1.4cm}{0.4pt} & \rule{1.4cm}{0.4pt} \\
+Usuario & Entregar la información del negocio, validar requisitos y entregas en las revisiones acordadas, aportar el contenido del centro y firmar la carta de aceptación. & Dunia Rojas Reyes &  &  \\[1.6em]
+Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Mauricio González Prendas &  &  \\[1.6em]
+Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Isaac Alonso Jiménez Blanco &  &  \\[1.6em]
+Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Jenny King Bustamante &  &  \\
 \bottomrule
 \end{tabularx}
 \end{table}
