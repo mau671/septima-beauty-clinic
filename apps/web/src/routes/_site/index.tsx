@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute, getRouteApi } from '@tanstack/react-router'
 import type { Review, Service } from '@septima/shared'
 import { Button } from '#/components/ui/button.tsx'
-import { loadLanding } from '#/lib/session'
 
-export const Route = createFileRoute('/')({
-  loader: () => loadLanding(),
+export const Route = createFileRoute('/_site/')({
   component: LandingPage,
 })
+
+/** La landing muestra el catálogo y las reseñas que ya cargó el layout del sitio. */
+const siteRoute = getRouteApi('/_site')
 
 const priceFormatter = new Intl.NumberFormat('es-CR', {
   style: 'currency',
@@ -19,7 +20,7 @@ function formatPrice(cents: number): string {
 }
 
 function LandingPage() {
-  const { services, reviews } = Route.useLoaderData()
+  const { services, reviews } = siteRoute.useLoaderData()
 
   return (
     <div className="mx-auto w-full max-w-4xl px-6">
@@ -38,7 +39,7 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="servicios" className="scroll-mt-20 border-t border-border py-14">
+      <section id="servicios" className="scroll-mt-28 border-t border-border py-14">
         <h2 className="font-heading font-medium text-xl">Servicios</h2>
 
         {services.length === 0 ? (
@@ -79,7 +80,7 @@ function LandingPage() {
         )}
       </section>
 
-      <section id="resenas" className="scroll-mt-20 border-t border-border py-14">
+      <section id="resenas" className="scroll-mt-28 border-t border-border py-14">
         <h2 className="font-heading font-medium text-xl">Reseñas</h2>
 
         {reviews.length === 0 ? (
@@ -101,7 +102,7 @@ function LandingPage() {
         )}
       </section>
 
-      <section id="contacto" className="scroll-mt-20 border-t border-border py-14">
+      <section id="contacto" className="scroll-mt-28 border-t border-border py-14">
         <h2 className="font-heading font-medium text-xl">Reservar cita</h2>
         <p className="mt-4 max-w-md text-pretty text-muted-foreground">
           Las citas se coordinan por WhatsApp o Instagram, los canales que usa el centro.

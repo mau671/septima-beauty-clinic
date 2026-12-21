@@ -23,6 +23,14 @@ export const signIn = createServerFn({ method: 'POST' })
     return server.signIn(data)
   })
 
+export const signUp = createServerFn({ method: 'POST' })
+  .validator((input: { email: string; password: string }) => input)
+  .handler(async ({ data }): Promise<{ ok: boolean; message?: string }> => {
+    const server = await import('./api.server.ts')
+
+    return server.signUp(data)
+  })
+
 export const signOut = createServerFn({ method: 'POST' }).handler(async (): Promise<void> => {
   const server = await import('./api.server.ts')
 

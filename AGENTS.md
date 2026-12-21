@@ -60,12 +60,15 @@ Los nombres de archivo de las rutas son parte de la URL, así que la convención
 
 | Ruta | Archivo |
 |---|---|
-| `/` | `apps/web/src/routes/index.tsx` |
+| `/` | `apps/web/src/routes/_site/index.tsx` |
 | `/auth/signin` | `apps/web/src/routes/auth/signin.tsx` |
+| `/auth/signup` | `apps/web/src/routes/auth/signup.tsx` |
 | `/auth/password/recovery` | `apps/web/src/routes/auth/password/recovery.tsx` |
-| `/console` | `apps/web/src/routes/console/index.tsx` |
+| `/console` | `apps/web/src/routes/_site/console/index.tsx` |
 
 `pnpm lint` corre además `tools/scripts/check-routes.mjs`, que falla si aparece un guion, un punto o una mayúscula en un segmento de `apps/web/src/routes` o `apps/api/src/routes`. Los parámetros van como `$nombre` y las rutas de layout con `_` inicial, como los define TanStack Router.
+
+La cabecera y el pie son del sitio público y viven en el layout `_site`; las rutas de `/auth/*` quedan fuera de él y se muestran solas, centradas.
 
 **La landing no invita a iniciar sesión.** Quien llega al sitio es clientela; el acceso del equipo vive discreto en el pie y la cabecera solo muestra "Abrir consola" cuando hay sesión. La sesión se resuelve en el `beforeLoad` de la ruta raíz, así el HTML sale ya con el estado correcto. `/console` redirige a `/auth/signin` sin sesión, y `/auth/*` redirige a `/console` con sesión abierta.
 

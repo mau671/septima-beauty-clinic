@@ -1,8 +1,6 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import SiteFooter from '../components/Footer'
-import SiteHeader from '../components/Header'
 import { getSession } from '../lib/session'
 
 import appCss from '../styles.css?url'
@@ -80,15 +78,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayout() {
-  const { session } = Route.useRouteContext()
-
   return (
-    <div className="flex min-h-svh flex-col">
-      <SiteHeader user={session?.user ?? null} />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <SiteFooter />
+    <>
+      <Outlet />
       <TanStackDevtools
         config={{
           position: 'bottom-right',
@@ -100,6 +92,6 @@ function RootLayout() {
           },
         ]}
       />
-    </div>
+    </>
   )
 }

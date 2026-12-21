@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import BrandLogo from '#/components/BrandLogo.tsx'
+import ThemeToggle from '#/components/ThemeToggle.tsx'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -17,12 +18,15 @@ export default function SiteFooter() {
             &copy; {CURRENT_YEAR} Séptima Beauty Clinic
           </p>
         </div>
-        <Link
-          to="/auth/signin"
-          className="text-muted-foreground text-xs underline-offset-4 hover:text-foreground hover:underline"
-        >
-          Acceso del equipo
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/auth/signin"
+            className="text-muted-foreground text-xs underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Acceso del equipo
+          </Link>
+          <ThemeToggle />
+        </div>
       </div>
     </footer>
   )

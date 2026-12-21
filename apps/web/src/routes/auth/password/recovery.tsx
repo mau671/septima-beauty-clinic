@@ -45,51 +45,53 @@ function RecoveryPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm px-6 py-16">
-      <Card>
-        <CardHeader>
-          <CardTitle>Recuperar contraseña</CardTitle>
-          <CardDescription>
-            Escribí tu correo y te mandamos un enlace para definir una nueva.
-          </CardDescription>
-        </CardHeader>
-        <CardPanel>
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              void handleSubmit(event)
-            }}
-          >
-            <label className="flex flex-col gap-2 font-medium text-sm" htmlFor="email">
-              Correo
-              <Input id="email" name="email" type="email" autoComplete="email" required />
-            </label>
-
-            {message ? (
-              <Alert variant="info">
-                <AlertDescription>{message}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            {error ? (
-              <Alert variant="error">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            ) : null}
-
-            <Button type="submit" loading={pending}>
-              Enviar enlace
-            </Button>
-
-            <Link
-              to="/auth/signin"
-              className="self-start text-muted-foreground text-xs underline-offset-4 hover:text-foreground hover:underline"
+    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <div className="w-full max-w-sm">
+        <Card>
+          <CardHeader>
+            <CardTitle>Recuperar contraseña</CardTitle>
+            <CardDescription>
+              Escribí tu correo y te mandamos un enlace para definir una nueva.
+            </CardDescription>
+          </CardHeader>
+          <CardPanel>
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(event) => {
+                void handleSubmit(event)
+              }}
             >
-              Volver a iniciar sesión
-            </Link>
-          </form>
-        </CardPanel>
-      </Card>
+              <label className="flex flex-col gap-2 font-medium text-sm" htmlFor="email">
+                Correo
+                <Input id="email" name="email" type="email" autoComplete="email" required />
+              </label>
+
+              {message ? (
+                <Alert variant="info">
+                  <AlertDescription>{message}</AlertDescription>
+                </Alert>
+              ) : null}
+
+              {error ? (
+                <Alert variant="error">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ) : null}
+
+              <Button type="submit" loading={pending}>
+                Enviar enlace
+              </Button>
+
+              <Link
+                to="/auth/signin"
+                className="self-start text-muted-foreground text-xs underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Volver a iniciar sesión
+              </Link>
+            </form>
+          </CardPanel>
+        </Card>
+      </div>
     </div>
   )
 }
