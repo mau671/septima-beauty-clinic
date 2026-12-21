@@ -1,8 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import type { Review, Service } from '@septima/shared'
-import { Badge } from '#/components/ui/badge.tsx'
 import { Button } from '#/components/ui/button.tsx'
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from '#/components/ui/card.tsx'
 import { loadLanding } from '#/lib/session'
 
 export const Route = createFileRoute('/')({
@@ -20,120 +18,83 @@ function formatPrice(cents: number): string {
   return priceFormatter.format(cents / 100)
 }
 
-function formatDuration(minutes: number): string {
-  if (minutes < 60) {
-    return `${minutes} min`
-  }
-
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
-}
-
 function LandingPage() {
   const { services, reviews } = Route.useLoaderData()
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4">
-      <section className="grid items-center gap-10 py-16 sm:py-24 md:grid-cols-[1.15fr_0.85fr]">
-        <div>
-          <p className="flex items-center gap-3 font-medium text-muted-foreground text-sm uppercase tracking-[0.2em]">
-            <span aria-hidden="true" className="h-px w-8 bg-brand-ink" />
-            Centro de estética
-          </p>
-          <h1 className="mt-4 max-w-2xl text-balance font-heading font-semibold text-4xl leading-tight tracking-tight sm:text-5xl">
-            Séptima Beauty Clinic
-          </h1>
-          <p className="mt-5 max-w-xl text-pretty text-lg text-muted-foreground">
-            Atención personalizada, con un protocolo y un tiempo propios para cada servicio. Acá vas
-            a encontrar el catálogo completo y, muy pronto, la reserva en línea.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2">
-            <Button size="lg" render={<Link to="/" hash="servicios" />}>
-              Ver servicios
-            </Button>
-            <Button variant="outline" size="lg" render={<Link to="/" hash="contacto" />}>
-              Reservar cita
-            </Button>
-          </div>
-        </div>
-
-        <div className="hidden justify-self-center md:block">
-          <img
-            src="/brand/logo-on-light.png"
-            alt=""
-            width={945}
-            height={984}
-            className="h-60 w-auto lg:h-72"
-          />
+    <div className="mx-auto w-full max-w-4xl px-6">
+      <section className="py-20 sm:py-28">
+        <h1 className="max-w-xl text-balance font-heading font-medium text-3xl leading-tight tracking-tight sm:text-5xl">
+          Cada servicio con su propio tiempo
+        </h1>
+        <p className="mt-5 max-w-md text-pretty text-muted-foreground">
+          Centro de estética con atención personalizada. El catálogo con la duración y el precio de
+          cada servicio, y las reseñas de quienes pasaron por acá.
+        </p>
+        <div className="mt-8">
+          <Button size="lg" render={<Link to="/" hash="servicios" />}>
+            Ver servicios
+          </Button>
         </div>
       </section>
 
       <section id="servicios" className="scroll-mt-20 border-t border-border py-14">
-        <h2 className="font-heading font-semibold text-2xl tracking-tight">Servicios</h2>
-        <p className="mt-2 max-w-xl text-muted-foreground text-sm">
-          Cada servicio indica su duración y su precio, que es lo que la agenda respeta al reservar.
-        </p>
+        <h2 className="font-heading font-medium text-xl">Servicios</h2>
 
         {services.length === 0 ? (
-          <p className="mt-8 rounded-xl border border-border border-dashed px-4 py-10 text-center text-muted-foreground text-sm">
-            Estamos cargando el catálogo. Mientras tanto, escribinos y te contamos qué servicios hay
-            disponibles.
+          <p className="mt-4 max-w-md text-pretty text-muted-foreground text-sm">
+            Todavía no hay servicios publicados. Escribinos por WhatsApp o Instagram y te contamos
+            qué hay disponible.
           </p>
         ) : (
-          <ul className="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
-            {services.map((service: Service) => (
-              <li key={service.id}>
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle>{service.name}</CardTitle>
-                    <CardDescription>{formatDuration(service.durationMinutes)}</CardDescription>
-                  </CardHeader>
-                  <CardPanel className="flex flex-col gap-3">
+          <table className="mt-6 w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="text-muted-foreground">
+                <th className="pb-2 font-normal">Servicio</th>
+                <th className="pb-2 text-right font-normal">Duración</th>
+                <th className="pb-2 text-right font-normal">Precio</th>
+              </tr>
+            </thead>
+            <tbody>
+              {services.map((service: Service) => (
+                <tr key={service.id} className="border-border border-t">
+                  <td className="py-3 pr-4">
+                    {service.name}
                     {service.description ? (
-                      <p className="text-muted-foreground text-sm">{service.description}</p>
+                      <span className="mt-0.5 block text-muted-foreground">
+                        {service.description}
+                      </span>
                     ) : null}
-                    <Badge variant="secondary" className="self-start">
-                      {formatPrice(service.priceCents)}
-                    </Badge>
-                  </CardPanel>
-                </Card>
-              </li>
-            ))}
-          </ul>
+                  </td>
+                  <td className="py-3 text-right text-muted-foreground tabular-nums">
+                    {service.durationMinutes} min
+                  </td>
+                  <td className="py-3 text-right tabular-nums">
+                    {formatPrice(service.priceCents)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </section>
 
       <section id="resenas" className="scroll-mt-20 border-t border-border py-14">
-        <h2 className="font-heading font-semibold text-2xl tracking-tight">Reseñas</h2>
-        <p className="mt-2 max-w-xl text-muted-foreground text-sm">
-          Las publicamos después de revisarlas, así lo que se lee acá lo escribió una clienta de
-          verdad.
-        </p>
+        <h2 className="font-heading font-medium text-xl">Reseñas</h2>
 
         {reviews.length === 0 ? (
-          <p className="mt-8 rounded-xl border border-border border-dashed px-4 py-10 text-center text-muted-foreground text-sm">
-            Todavía no hay reseñas publicadas.
+          <p className="mt-4 max-w-md text-pretty text-muted-foreground text-sm">
+            Todavía no hay reseñas publicadas. Las que llegan pasan por revisión antes de aparecer
+            acá.
           </p>
         ) : (
-          <ul className="mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-2">
             {reviews.map((review: Review) => (
               <li key={review.id}>
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="text-base">{review.authorName}</CardTitle>
-                    <CardDescription>
-                      <span aria-label={`${review.rating} de 5`} className="text-foreground">
-                        {'★'.repeat(review.rating)}
-                        {'☆'.repeat(5 - review.rating)}
-                      </span>
-                    </CardDescription>
-                  </CardHeader>
-                  <CardPanel>
-                    <p className="text-pretty text-sm">{review.body}</p>
-                  </CardPanel>
-                </Card>
+                <blockquote className="text-pretty">“{review.body}”</blockquote>
+                <p className="mt-2 text-muted-foreground text-sm">
+                  {review.authorName} · {review.rating} de 5
+                </p>
               </li>
             ))}
           </ul>
@@ -141,22 +102,10 @@ function LandingPage() {
       </section>
 
       <section id="contacto" className="scroll-mt-20 border-t border-border py-14">
-        <Card>
-          <CardHeader>
-            <CardTitle>Reservar cita</CardTitle>
-            <CardDescription>
-              Por ahora las citas se coordinan por WhatsApp o por Instagram, que son los canales que
-              el centro ya usa.
-            </CardDescription>
-          </CardHeader>
-          <CardPanel>
-            <p className="max-w-2xl text-muted-foreground text-sm">
-              La reserva en línea llega con el panel de administración: vas a poder elegir servicio,
-              ver los horarios libres y recibir el recordatorio por correo. Si sos parte del equipo,
-              el acceso está en el pie de la página.
-            </p>
-          </CardPanel>
-        </Card>
+        <h2 className="font-heading font-medium text-xl">Reservar cita</h2>
+        <p className="mt-4 max-w-md text-pretty text-muted-foreground">
+          Las citas se coordinan por WhatsApp o Instagram, los canales que usa el centro.
+        </p>
       </section>
     </div>
   )

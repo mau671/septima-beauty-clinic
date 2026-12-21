@@ -48,7 +48,7 @@ function SignInPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm px-4 py-16">
+    <div className="mx-auto w-full max-w-sm px-6 py-16">
       <Card>
         <CardHeader>
           <CardTitle>Entrar al panel</CardTitle>

@@ -11,36 +11,50 @@ import ThemeToggle from './ThemeToggle'
 export default function SiteHeader({ user }: { user: SessionUser | null }) {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
-      <nav className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5">
+      <nav className="mx-auto flex w-full max-w-4xl items-center gap-6 px-6 py-3">
         <Link to="/" aria-label="Séptima Beauty Clinic, ir al inicio" className="flex items-center">
           <img
             src="/brand/logo-on-light.png"
             alt=""
             width={945}
             height={984}
-            className="h-11 w-auto"
+            className="h-10 w-auto"
           />
         </Link>
 
-        <div className="ml-auto flex items-center gap-1">
-          <Button variant="ghost" size="sm" render={<Link to="/" hash="servicios" />}>
+        <div className="ml-auto hidden items-center gap-5 sm:flex">
+          <Link
+            to="/"
+            hash="servicios"
+            className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+          >
             Servicios
-          </Button>
-          <Button variant="ghost" size="sm" render={<Link to="/" hash="resenas" />}>
+          </Link>
+          <Link
+            to="/"
+            hash="resenas"
+            className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+          >
             Reseñas
-          </Button>
-          <Button variant="ghost" size="sm" render={<Link to="/" hash="contacto" />}>
+          </Link>
+          <Link
+            to="/"
+            hash="contacto"
+            className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+          >
             Contacto
-          </Button>
+          </Link>
         </div>
 
-        <ThemeToggle />
+        <div className="ml-auto flex items-center gap-3 sm:ml-0">
+          <ThemeToggle />
 
-        {user ? (
-          <Button size="sm" render={<Link to="/console" />}>
-            Abrir consola
-          </Button>
-        ) : null}
+          {user ? (
+            <Button size="sm" render={<Link to="/console" />}>
+              Abrir consola
+            </Button>
+          ) : null}
+        </div>
       </nav>
     </header>
   )

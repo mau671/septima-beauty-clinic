@@ -1,31 +1,30 @@
 import { useEffect, useState } from 'react'
+import { Icon } from '#/components/Icon.tsx'
 import { Button } from '#/components/ui/button.tsx'
 
-type ThemeMode = 'light' | 'dark' | 'auto'
+type ThemeMode = 'light' | 'dark'
 
 const THEME_KEY = 'theme'
 
 function getInitialMode(): ThemeMode {
   const stored = window.localStorage.getItem(THEME_KEY)
 
-  if (stored === 'light' || stored === 'dark' || stored === 'auto') {
+  if (stored === 'light' || stored === 'dark') {
     return stored
   }
 
-  return 'auto'
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 function applyThemeMode(mode: ThemeMode) {
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  const resolved = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode
   const root = document.documentElement
 
-  root.classList.toggle('dark', resolved === 'dark')
-  root.style.colorScheme = resolved
+  root.classList.toggle('dark', mode === 'dark')
+  root.style.colorScheme = mode
 }
 
 export default function ThemeToggle() {
-  const [mode, setMode] = useState<ThemeMode>('auto')
+  const [mode, setMode] = useState<ThemeMode>('light')
 
   useEffect(() => {
     const initialMode = getInitialMode()
@@ -34,37 +33,19 @@ export default function ThemeToggle() {
     applyThemeMode(initialMode)
   }, [])
 
-  useEffect(() => {
-    if (mode !== 'auto') {
-      return
-    }
-
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyThemeMode('auto')
-
-    media.addEventListener('change', onChange)
-
-    return () => {
-      media.removeEventListener('change', onChange)
-    }
-  }, [mode])
-
   function toggleMode() {
-    const nextMode: ThemeMode = mode === 'light' ? 'dark' : mode === 'dark' ? 'auto' : 'light'
+    const nextMode: ThemeMode = mode === 'dark' ? 'light' : 'dark'
 
     setMode(nextMode)
     applyThemeMode(nextMode)
     window.localStorage.setItem(THEME_KEY, nextMode)
   }
 
-  const label =
-    mode === 'auto'
-      ? 'Tema automático, según el sistema'
-      : `Tema ${mode === 'dark' ? 'oscuro' : 'claro'}`
+  const label = mode === 'dark' ? 'Tema oscuro. Cambiar a claro.' : 'Tema claro. Cambiar a oscuro.'
 
   return (
-    <Button variant="outline" size="sm" onClick={toggleMode} aria-label={`${label}. Cambiar tema.`}>
-      {mode === 'auto' ? 'Auto' : mode === 'dark' ? 'Oscuro' : 'Claro'}
+    <Button variant="ghost" size="icon-sm" onClick={toggleMode} aria-label={label}>
+      <Icon name={mode === 'dark' ? 'moon' : 'sun'} />
     </Button>
   )
 }

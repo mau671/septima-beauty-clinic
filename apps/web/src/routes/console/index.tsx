@@ -46,7 +46,7 @@ function ConsolePage() {
   const roleLabel = ROLE_LABELS[user.role ?? ''] ?? 'Sin rol asignado'
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-14">
+    <div className="mx-auto w-full max-w-4xl px-6 py-14">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-heading font-semibold text-2xl tracking-tight">Hola, {user.name}</h1>
