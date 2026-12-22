@@ -173,7 +173,7 @@ El alcance se mide por casos de uso, numerados de CU-01 a CU-15, cinco por integ
 \textbf{ID} & \textbf{Caso de uso} & \textbf{Responsable} \\
 \midrule
 CU-01 & Manejar registro y verificación & Mauricio \\
-CU-02 & Asignar roles y permisos & Mauricio \\
+CU-02 & Administrar roles y permisos & Mauricio \\
 CU-03 & Gestionar clientas & Jenny \\
 CU-04 & Agendar y reprogramar citas & Mauricio \\
 CU-05 & Definir horarios y bloqueos & Mauricio \\
@@ -185,7 +185,7 @@ CU-10 & Controlar insumos & Jenny \\
 CU-11 & Moderar reseñas & Isaac \\
 CU-12 & Enviar recordatorios & Isaac \\
 CU-13 & Publicar contenido del sitio & Jenny \\
-CU-14 & Consultar reportes & Jenny \\
+CU-14 & Generar y exportar reportes & Jenny \\
 CU-15 & Configurar el negocio & Jenny \\
 \bottomrule
 \end{tabularx}
@@ -208,7 +208,7 @@ Queda fuera lo que el centro puede seguir resolviendo por fuera del sistema.
 % ---------------------------------------------------------------------
 \section{Hitos y cronograma}
 
-El curso califica dos entregas, la iteración 1 y la iteración 2, mientras que el seguimiento con la propietaria se hace en reuniones semanales que no cuentan como hitos.
+El cronograma se mide en dos entregas calificadas, la iteración 1 y la iteración 2, cada una con su alcance y su fecha.
 
 \begin{table}[H]
 \centering
@@ -226,7 +226,7 @@ Iteración 2 & Quince casos de uso completos, pruebas, manuales y carta de acept
 % ---------------------------------------------------------------------
 \section{Habilitadores y mitigación de riesgos}
 
-Los habilitadores se asumen como compromisos del equipo y de la propietaria, porque la infraestructura y la base tecnológica quedan definidas antes de la primera iteración, el correo se configura en la primera semana, las reuniones quincenales se fijan desde la primera minuta, las cuentas quedan a nombre de la propietaria desde el inicio y el respaldo se activa antes del despliegue.
+Los habilitadores se asumen como compromisos del equipo y de la propietaria, porque la infraestructura y la base tecnológica quedan definidas antes de la primera iteración, el correo se configura en la primera semana, las reuniones de seguimiento semanales se planean desde la primera minuta, las cuentas quedan a nombre de la propietaria desde el inicio y el respaldo se activa antes del despliegue.
 
 \begin{table}[H]
 \centering
@@ -237,7 +237,7 @@ Los habilitadores se asumen como compromisos del equipo y de la propietaria, por
 \midrule
 Infraestructura & Cloudflare Workers, D1 y R2, con TanStack Start y Better Auth como base del sistema y monitoreo semanal del consumo & R1 \\
 Correo transaccional & Google Apps Script con la cuenta de Gmail de la propietaria, vinculado en la etapa de pruebas antes del despliegue & R5 \\
-Clienta disponible & Reuniones virtuales quincenales con minuta y canal directo para dudas & R3 \\
+Clienta disponible & Reuniones virtuales de seguimiento cada semana, con minuta y canal directo para dudas & R3 \\
 Traspaso & Cuentas de Cloudflare y de Gmail creadas a nombre de la propietaria desde el inicio & R4 \\
 Conocimiento del equipo & Experiencia previa en React, TypeScript y SQL & R2 \\
 Respaldo & Time Travel de D1 y exportación periódica de la base & R6 \\
@@ -269,11 +269,13 @@ R6 & Pérdida de datos & B & A & Time Travel de D1 y exportación periódica de 
 
 \subsection{Supuestos y restricciones}
 
-El plan descansa en un supuesto sobre la propietaria y en dos restricciones de costo, plazo y tecnología.
+El plan descansa en tres supuestos sobre el entorno del centro y en dos restricciones de costo, plazo y tecnología.
 
 \begin{itemize}
 \item Supuesto: la propietaria mantiene activa su cuenta de Gmail y autoriza que el sistema envíe los correos desde ella.
-\item Restricción: la infraestructura no tiene costo mensual, el dominio lo paga la propietaria con unos \$12 al año y la entrega es autónoma, sin dependencia del equipo después del cierre.
+\item Supuesto: el local cuenta con internet estable durante el horario de atención.
+\item Supuesto: la propietaria dedica al menos dos horas por semana a validar los avances.
+\item Restricción: la infraestructura no tiene costo mensual, el dominio lo paga la propietaria con unos \textcolonmonetary{}5\,300 al año y la entrega es autónoma, sin dependencia del equipo después del cierre.
 \item Restricción: seis semanas de calendario, tres integrantes y una base tecnológica fija con TanStack Start, React, Cloudflare Workers, D1, R2, Better Auth y Google Apps Script.
 \end{itemize}
 
@@ -293,7 +295,7 @@ Personas & 3 desarrolladores, 5 casos de uso cada uno \\
 Equipo & Computadoras del equipo y servicios en la nube gratuitos \\
 Conocimiento requerido & React y TypeScript, SQL sobre SQLite, autenticación y despliegue en Cloudflare \\
 Tiempo & 6 semanas, con alrededor de 15 horas semanales por integrante \\
-Presupuesto & \$12 al año por el dominio, a cargo de la propietaria, sin costo mensual de infraestructura \\
+Presupuesto & \textcolonmonetary{}5\,300 al año por el dominio, a cargo de la propietaria, sin costo mensual de infraestructura \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -292,11 +292,11 @@ Las características se agrupan en cinco bloques, de FE-1 a FE-5, que correspond
 \toprule
 \textbf{ID} & \textbf{Característica} & \textbf{Casos de uso} \\
 \midrule
-FE-1 & Acceso y seguridad & CU-01 manejar registro y verificación y CU-02 asignar roles y permisos \\
+FE-1 & Acceso y seguridad & CU-01 manejar registro y verificación y CU-02 administrar roles y permisos \\
 FE-2 & Clientela y agenda & CU-03 gestionar clientas, CU-04 agendar y reprogramar citas y CU-05 definir horarios y bloqueos \\
 FE-3 & Servicios y operación & CU-06 administrar servicios, CU-07 administrar promociones y bonos, CU-08 registrar cobros, CU-09 cerrar la caja del día y CU-10 controlar insumos \\
 FE-4 & Atención y contenido & CU-11 moderar reseñas, CU-12 enviar recordatorios y CU-13 publicar contenido del sitio \\
-FE-5 & Control & CU-14 consultar reportes y CU-15 configurar el negocio \\
+FE-5 & Control & CU-14 generar y exportar reportes y CU-15 configurar el negocio \\
 \bottomrule
 \end{tabularx}
 \caption{Características principales del producto}
@@ -317,7 +317,7 @@ FE-5 & Control & CU-14 consultar reportes y CU-15 configurar el negocio \\
 \node[feat] (f4) at (4.4,-8.1) {Atención y contenido};
 \node[feat] (f5) at (4.4,-9.6) {Control};
 \node[cu] (c1) at (9.8,-0.3) {CU-01 Manejar registro y verificación};
-\node[cu] (c2) at (9.8,-0.9) {CU-02 Asignar roles y permisos};
+\node[cu] (c2) at (9.8,-0.9) {CU-02 Administrar roles y permisos};
 \node[cu] (c3) at (9.8,-1.9) {CU-03 Gestionar clientas};
 \node[cu] (c4) at (9.8,-2.5) {CU-04 Agendar y reprogramar citas};
 \node[cu] (c5) at (9.8,-3.1) {CU-05 Definir horarios y bloqueos};
@@ -329,7 +329,7 @@ FE-5 & Control & CU-14 consultar reportes y CU-15 configurar el negocio \\
 \node[cu] (c11) at (9.8,-7.5) {CU-11 Moderar reseñas};
 \node[cu] (c12) at (9.8,-8.1) {CU-12 Enviar recordatorios};
 \node[cu] (c13) at (9.8,-8.7) {CU-13 Publicar contenido del sitio};
-\node[cu] (c14) at (9.8,-9.3) {CU-14 Consultar reportes};
+\node[cu] (c14) at (9.8,-9.3) {CU-14 Generar y exportar reportes};
 \node[cu] (c15) at (9.8,-9.9) {CU-15 Configurar el negocio};
 \draw (r.east) -- (1.9,-5.3);
 \draw (1.9,-0.6) -- (1.9,-9.9);
@@ -400,7 +400,7 @@ El diseño está limitado por decisiones que no dependen del equipo, como la inf
 \item Límite de 50 consultas a la base por invocación, que obliga a listados con \texttt{JOIN} y paginación.
 \item Sin integración con la API de WhatsApp, ya que el contacto se resuelve con un enlace.
 \item Sin pasarela de pagos, ya que el cobro se registra en el sistema y se realiza fuera, en efectivo o por medio electrónico, y no se pide adelanto.
-\item Dominio propio a cargo de la propietaria, con un costo aproximado de \$12 al año.
+\item Dominio propio a cargo de la propietaria, con un costo aproximado de \textcolonmonetary{}5\,300 al año.
 \item Seis semanas de calendario y tres integrantes.
 \end{itemize}
 
@@ -472,7 +472,7 @@ Cada interesado busca algo distinto del sistema y tiene límites propios, y ese 
 \footnotesize
 \begin{tabularx}{\textwidth}[t]{@{}p{2.9cm} Y Y Y Y@{}}
 \toprule
-\textbf{Interesado} & \textbf{Valor principal} & \textbf{Actitud} & \textbf{Intereses} & \textbf{Restricciones} \\
+\textbf{Interesado} & \textbf{Valor principal} & \textbf{Actitud} & \textbf{Necesidades} & \textbf{Restricciones} \\
 \midrule
 Dunia Rojas Reyes, propietaria & Orden en la agenda y control de los ingresos & Comprometida, quiere dejar de depender del teléfono & Menos tiempo en WhatsApp, historial de clientas y cierre diario & Poco tiempo para aprender herramientas nuevas \\
 Clientela & Reservar rápido y recibir buena atención & Receptiva si el sitio es simple & Ver precios, disponibilidad y recibir recordatorio & Usa el celular y no quiere crear cuentas complejas \\
@@ -494,10 +494,10 @@ Cada dimensión del proyecto tiene una restricción fija y un margen de negociac
 \toprule
 \textbf{Dimensión} & \textbf{Restricción} & \textbf{Impulsor} & \textbf{Grado de libertad} \\
 \midrule
-Funcionalidades & Los quince casos de uso del alcance & Agenda, clientela y caja & Se pueden ajustar detalles, no el número de casos \\
+Funcionalidades & Los quince casos de uso del alcance & Agenda y reseñas & Se pueden ajustar detalles, no el número de casos \\
 Calidad & Sin restricción & Exactitud de la agenda y de los datos & Se invierte en pruebas donde hay reglas \\
 Cronograma & Seis semanas & Entregas semanales & Se ajusta el orden, no la fecha final \\
-Costo & \$0 de infraestructura & Planes gratuitos & Se elige el proveedor dentro de lo gratuito \\
+Costo & Sin costo mensual, con el dominio a cargo de la propietaria & Planes gratuitos & Se elige el proveedor dentro de lo gratuito \\
 Personal & Tres desarrolladores & Reparto de cinco casos cada uno & Se reasignan casos entre integrantes si hace falta \\
 \bottomrule
 \end{tabularx}
