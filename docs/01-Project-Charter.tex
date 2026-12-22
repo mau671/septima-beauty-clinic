@@ -151,9 +151,9 @@ El proyecto lo sostienen la propietaria, que decide y valida, y tres desarrollad
 \textbf{Actor} & \textbf{Nombre} & \textbf{Por qué participa} & \textbf{Responsabilidad} \\
 \midrule
 Usuario & Dunia Rojas Reyes & Es la propietaria, define las necesidades y valida el resultado & Aprueba requisitos, entregas y carta de aceptación \\
-Equipo & Mauricio González Prendas & Desarrollo del bloque de acceso, clientela y agenda & Casos de uso 1 a 5 \\
-Equipo & Isaac Alonso Jiménez Blanco & Desarrollo del bloque de servicios y operación & Casos de uso 6 a 10 \\
-Equipo & Jenny King Bustamante & Desarrollo del bloque de atención, contenido y control & Casos de uso 11 a 15 \\
+Equipo & Mauricio González Prendas & Desarrollo de los casos de uso de acceso, agenda y cobros & Casos de uso 1, 2, 4, 5 y 8 \\
+Equipo & Isaac Alonso Jiménez Blanco & Desarrollo de los casos de uso de servicios, caja y atención & Casos de uso 6, 7, 9, 11 y 12 \\
+Equipo & Jenny King Bustamante & Desarrollo de los casos de uso de clientela, contenido y control & Casos de uso 3, 10, 13, 14 y 15 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -163,7 +163,7 @@ Equipo & Jenny King Bustamante & Desarrollo del bloque de atención, contenido y
 
 \subsection{Dentro del alcance}
 
-El alcance se mide por casos de uso, numerados de CU-01 a CU-15, cinco por integrante, y cada uno debe quedar completo de punta a punta.
+El alcance se mide por casos de uso, numerados de CU-01 a CU-15, cinco por integrante, y cada uno debe quedar completo de punta a punta. El nombre de cada caso dice la acción que resuelve, y el detalle de sus tareas se desarrolla en la especificación de requisitos.
 
 \begin{table}[H]
 \centering
@@ -172,21 +172,21 @@ El alcance se mide por casos de uso, numerados de CU-01 a CU-15, cinco por integ
 \toprule
 \textbf{ID} & \textbf{Caso de uso} & \textbf{Responsable} \\
 \midrule
-CU-01 & Acceso y seguridad: registro con correo o con Google, verificación, recuperación de contraseña y control de sesiones & Mauricio \\
-CU-02 & Roles y permisos: clienta, administradora y colaboradora, con el alcance de cada rol y la activación de cuentas & Mauricio \\
-CU-03 & Clientas: ficha, consentimiento de datos, historial de citas y anonimización & Mauricio \\
-CU-04 & Citas: agendar, reprogramar, cancelar dentro de la ventana acordada, atender y marcar inasistencia & Mauricio \\
-CU-05 & Horarios y disponibilidad: bloques por día, días sin atención, horarios extraordinarios y bloqueos puntuales & Mauricio \\
-CU-06 & Servicios: catálogo con precio, categoría, duración total visible y desglose interno de preparación & Isaac \\
-CU-07 & Promociones y bonos: combos, precio especial por varias sesiones, vigencia, usos por clienta y programación de publicación & Isaac \\
-CU-08 & Cobros: método de pago de cada cita, abonos y monto cobrado & Isaac \\
-CU-09 & Cierre de caja: ingresos por método, efectivo contado y diferencia del día & Isaac \\
-CU-10 & Insumos y consumibles: entradas, salidas, stock mínimo y aviso de reposición & Isaac \\
-CU-11 & Reseñas y moderación: envío desde la cuenta de la clienta, aprobación, respuesta y ocultamiento & Jenny \\
-CU-12 & Recordatorios: plantillas, envío programado antes de la cita, bitácora y reintentos & Jenny \\
-CU-13 & Contenido del sitio: noticias y productos con vigencia, y preguntas frecuentes publicadas & Jenny \\
-CU-14 & Reportes del negocio: citas por semana, inasistencias, ocupación e ingresos por método & Jenny \\
-CU-15 & Configuración del negocio: datos de contacto, número de WhatsApp, políticas de cancelación y ventana mínima & Jenny \\
+CU-01 & Manejar registro y verificación & Mauricio \\
+CU-02 & Asignar roles y permisos & Mauricio \\
+CU-03 & Gestionar clientas & Jenny \\
+CU-04 & Agendar y reprogramar citas & Mauricio \\
+CU-05 & Definir horarios y bloqueos & Mauricio \\
+CU-06 & Administrar servicios & Isaac \\
+CU-07 & Administrar promociones y bonos & Isaac \\
+CU-08 & Registrar cobros & Mauricio \\
+CU-09 & Cerrar la caja del día & Isaac \\
+CU-10 & Controlar insumos & Jenny \\
+CU-11 & Moderar reseñas & Isaac \\
+CU-12 & Enviar recordatorios & Isaac \\
+CU-13 & Publicar contenido del sitio & Jenny \\
+CU-14 & Consultar reportes & Jenny \\
+CU-15 & Configurar el negocio & Jenny \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -306,16 +306,17 @@ Cada rol confirma los compromisos que asume y la firma cierra el acuerdo entre l
 \begin{table}[H]
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}[t]{@{}L{1.9cm} Y L{4.2cm} L{1.5cm} L{1.5cm}@{}}
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\textwidth}[t]{@{}L{1.8cm} Y L{4.2cm} L{4.2cm} L{1.5cm}@{}}
 \toprule
 \textbf{Rol} & \textbf{Compromisos} & \textbf{Nombre} & \textbf{Firma} & \textbf{Fecha} \\
 \midrule
-Usuario & Entregar la información del negocio, validar requisitos y entregas en las revisiones acordadas, aportar el contenido del centro y firmar la carta de aceptación. & Dunia Rojas Reyes &  &  \\[1.6em]
-Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Mauricio González Prendas &  &  \\[1.6em]
-Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Isaac Alonso Jiménez Blanco &  &  \\[1.6em]
-Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Jenny King Bustamante &  &  \\
+Usuario & Entregar la información del negocio, validar requisitos y entregas en las revisiones acordadas, aportar el contenido del centro y firmar la carta de aceptación. & Dunia Rojas Reyes & Dunia Rojas Reyes &  \\[1.6em]
+Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Mauricio González Prendas & Mauricio González Prendas &  \\[1.6em]
+Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Isaac Alonso Jiménez Blanco & Isaac Alonso Jiménez Blanco &  \\[1.6em]
+Integrante & Completar sus casos de uso en las fechas del cronograma, asistir a las revisiones, señalar los riesgos a tiempo y mantener la documentación al día. & Jenny King Bustamante & Jenny King Bustamante &  \\
 \bottomrule
-\end{tabularx}
+\end{tabularx}}
 \end{table}
 
 \end{document}

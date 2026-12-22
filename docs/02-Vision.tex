@@ -292,11 +292,11 @@ Las características se agrupan en cinco bloques, de FE-1 a FE-5, que correspond
 \toprule
 \textbf{ID} & \textbf{Característica} & \textbf{Casos de uso} \\
 \midrule
-FE-1 & Acceso y seguridad & CU-01 acceso y CU-02 roles y permisos \\
-FE-2 & Clientela y agenda & CU-03 clientas, CU-04 citas y CU-05 horarios \\
-FE-3 & Servicios y operación & CU-06 servicios, CU-07 promociones, CU-08 cobros, CU-09 cierre de caja y CU-10 insumos \\
-FE-4 & Atención y contenido & CU-11 reseñas, CU-12 recordatorios y CU-13 contenido del sitio \\
-FE-5 & Control & CU-14 reportes y CU-15 configuración \\
+FE-1 & Acceso y seguridad & CU-01 manejar registro y verificación y CU-02 asignar roles y permisos \\
+FE-2 & Clientela y agenda & CU-03 gestionar clientas, CU-04 agendar y reprogramar citas y CU-05 definir horarios y bloqueos \\
+FE-3 & Servicios y operación & CU-06 administrar servicios, CU-07 administrar promociones y bonos, CU-08 registrar cobros, CU-09 cerrar la caja del día y CU-10 controlar insumos \\
+FE-4 & Atención y contenido & CU-11 moderar reseñas, CU-12 enviar recordatorios y CU-13 publicar contenido del sitio \\
+FE-5 & Control & CU-14 consultar reportes y CU-15 configurar el negocio \\
 \bottomrule
 \end{tabularx}
 \caption{Características principales del producto}
@@ -316,21 +316,21 @@ FE-5 & Control & CU-14 reportes y CU-15 configuración \\
 \node[feat] (f3) at (4.4,-5.3) {Servicios y operación};
 \node[feat] (f4) at (4.4,-8.1) {Atención y contenido};
 \node[feat] (f5) at (4.4,-9.6) {Control};
-\node[cu] (c1) at (9.8,-0.3) {CU-01 Acceso y seguridad};
-\node[cu] (c2) at (9.8,-0.9) {CU-02 Roles y permisos};
-\node[cu] (c3) at (9.8,-1.9) {CU-03 Clientas};
-\node[cu] (c4) at (9.8,-2.5) {CU-04 Citas};
-\node[cu] (c5) at (9.8,-3.1) {CU-05 Horarios y disponibilidad};
-\node[cu] (c6) at (9.8,-4.1) {CU-06 Servicios};
-\node[cu] (c7) at (9.8,-4.7) {CU-07 Promociones y bonos};
-\node[cu] (c8) at (9.8,-5.3) {CU-08 Cobros};
-\node[cu] (c9) at (9.8,-5.9) {CU-09 Cierre de caja};
-\node[cu] (c10) at (9.8,-6.5) {CU-10 Insumos y consumibles};
-\node[cu] (c11) at (9.8,-7.5) {CU-11 Reseñas y moderación};
-\node[cu] (c12) at (9.8,-8.1) {CU-12 Recordatorios};
-\node[cu] (c13) at (9.8,-8.7) {CU-13 Contenido del sitio};
-\node[cu] (c14) at (9.8,-9.3) {CU-14 Reportes del negocio};
-\node[cu] (c15) at (9.8,-9.9) {CU-15 Configuración};
+\node[cu] (c1) at (9.8,-0.3) {CU-01 Manejar registro y verificación};
+\node[cu] (c2) at (9.8,-0.9) {CU-02 Asignar roles y permisos};
+\node[cu] (c3) at (9.8,-1.9) {CU-03 Gestionar clientas};
+\node[cu] (c4) at (9.8,-2.5) {CU-04 Agendar y reprogramar citas};
+\node[cu] (c5) at (9.8,-3.1) {CU-05 Definir horarios y bloqueos};
+\node[cu] (c6) at (9.8,-4.1) {CU-06 Administrar servicios};
+\node[cu] (c7) at (9.8,-4.7) {CU-07 Administrar promociones y bonos};
+\node[cu] (c8) at (9.8,-5.3) {CU-08 Registrar cobros};
+\node[cu] (c9) at (9.8,-5.9) {CU-09 Cerrar la caja del día};
+\node[cu] (c10) at (9.8,-6.5) {CU-10 Controlar insumos};
+\node[cu] (c11) at (9.8,-7.5) {CU-11 Moderar reseñas};
+\node[cu] (c12) at (9.8,-8.1) {CU-12 Enviar recordatorios};
+\node[cu] (c13) at (9.8,-8.7) {CU-13 Publicar contenido del sitio};
+\node[cu] (c14) at (9.8,-9.3) {CU-14 Consultar reportes};
+\node[cu] (c15) at (9.8,-9.9) {CU-15 Configurar el negocio};
 \draw (r.east) -- (1.9,-5.3);
 \draw (1.9,-0.6) -- (1.9,-9.9);
 \draw (1.9,-0.6) -- (f1.west);
@@ -515,16 +515,18 @@ La puesta en marcha incluye dos sesiones de capacitación, una para la agenda y 
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}[t]{@{}p{5cm} Y >{\centering\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{2.6cm}@{}}
+\small
+{\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tabularx}{\textwidth}[t]{@{}p{4.6cm} Y >{\RaggedRight\arraybackslash}p{4.9cm} >{\centering\arraybackslash}p{1.5cm}@{}}
 \toprule
 \textbf{Nombre} & \textbf{Rol} & \textbf{Firma} & \textbf{Fecha} \\
 \midrule
-Dunia Rojas Reyes & Usuario &  & \\[2.2em]
-Mauricio González Prendas & Equipo del proyecto &  & \\[2.2em]
-Isaac Alonso Jiménez Blanco & Equipo del proyecto &  & \\[2.2em]
-Jenny King Bustamante & Equipo del proyecto &  & \\
+Dunia Rojas Reyes & Usuario & Dunia Rojas Reyes & \\[2.2em]
+Mauricio González Prendas & Equipo del proyecto & Mauricio González Prendas & \\[2.2em]
+Isaac Alonso Jiménez Blanco & Equipo del proyecto & Isaac Alonso Jiménez Blanco & \\[2.2em]
+Jenny King Bustamante & Equipo del proyecto & Jenny King Bustamante & \\
 \bottomrule
-\end{tabularx}
+\end{tabularx}}
 \end{table}
 
 \end{document}
