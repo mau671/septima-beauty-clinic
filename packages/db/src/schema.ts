@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { CONTENT_STATUS, REVIEW_STATUS } from '@septima/shared'
 
 /**
@@ -101,13 +101,35 @@ export const review = sqliteTable('review', {
     .$defaultFn(() => new Date()),
 })
 
-/** Clienta del salón. Distinta de `user`, que es quien puede entrar al sistema. */
-export const client = sqliteTable('client', {
-  id: text('id').primaryKey(),
-  fullName: text('fullName').notNull(),
-  email: text('email'),
-  phone: text('phone'),
-  notes: text('notes'),
+/** Clienta del salón. Distinta de `user`, que es quien puede entrar al sistema. */ export const client =
+  sqliteTable('client', {
+    id: text('id').primaryKey(),
+    fullName: text('fullName').notNull(),
+    email: text('email'),
+    phone: text('phone'),
+    notes: text('notes'),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  })
+
+/**
+ * Roles del sistema. El catálogo de recursos y acciones vive en el código
+ * (`apps/api/src/permissions.ts`), porque es el contrato de la API; acá vive
+ * qué acciones tiene cada rol, que es lo que la propietaria administra.
+ *
+ * `user.role` guarda el nombre de uno o varios roles separados por coma,
+ * porque es el formato que lee el plugin de admin de Better Auth.
+ */
+export const role = sqliteTable('role', {
+  slug: text('slug').primaryKey(),
+  label: text('label').notNull(),
+  description: text('description'),
+  rank: integer('rank').notNull().default(0),
+  isDefault: integer('isDefault', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('createdAt', { mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -116,4 +138,43 @@ export const client = sqliteTable('client', {
     .$defaultFn(() => new Date()),
 })
 
-export const schema = { user, session, account, verification, service, review, client }
+/** Una acción concedida a un rol. La llave primaria evita repetidos. */
+export const rolePermission = sqliteTable(
+  'rolePermission',
+  {
+    roleSlug: text('roleSlug')
+      .notNull()
+      .references(() => role.slug, { onDelete: 'cascade' }),
+    resource: text('resource').notNull(),
+    action: text('action').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.roleSlug, table.resource, table.action] })],
+)
+
+/**
+ * Tabla de Better Auth para el límite de peticiones cuando `rateLimit.storage`
+ * es `database`. Es su forma, no la nuestra: `key`, `count` y `lastRequest` en
+ * milisegundos. `id` no lo usa nadie, pero el chequeo de esquema de la librería
+ * exige una columna con ese nombre en toda tabla.
+ */
+export const rateLimit = sqliteTable('rateLimit', {
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: integer('lastRequest').notNull(),
+})
+
+export const schema = {
+  user,
+  session,
+  account,
+  verification,
+  service,
+  review,
+  client,
+  role,
+  rolePermission,
+  rateLimit,
+}

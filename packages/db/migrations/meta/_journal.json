@@ -8,6 +8,20 @@
       "when": 1797814700478,
       "tag": "0000_first_zarda",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797987503426,
+      "tag": "0001_roles_and_rate_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797987505123,
+      "tag": "0002_seed_roles",
+      "breakpoints": true
     }
   ]
 }
