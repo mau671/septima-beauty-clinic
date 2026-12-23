@@ -22,11 +22,11 @@ function SiteLayout() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <SiteHeader reviews={reviews} services={services} user={session?.user ?? null} />
+      <SiteHeader reviews={reviews} services={services} />
       <main className="flex-1">
         <Outlet />
       </main>
-      <SiteFooter />
+      <SiteFooter user={session?.user ?? null} />
     </div>
   )
 }

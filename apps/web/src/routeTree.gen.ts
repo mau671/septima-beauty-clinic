@@ -13,7 +13,7 @@ import { Route as SiteRouteImport } from './routes/_site'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
-import { Route as SiteConsoleIndexRouteImport } from './routes/_site/console/index'
+import { Route as ConsoleIndexRouteImport } from './routes/console/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
 
 const SiteRoute = SiteRouteImport.update({
@@ -35,10 +35,10 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/auth/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SiteConsoleIndexRoute = SiteConsoleIndexRouteImport.update({
+const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
   id: '/console/',
   path: '/console/',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthPasswordRecoveryRoute = AuthPasswordRecoveryRouteImport.update({
   id: '/auth/password/recovery',
@@ -50,15 +50,15 @@ export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
-  '/console/': typeof SiteConsoleIndexRoute
 }
 export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/': typeof SiteIndexRoute
+  '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
-  '/console': typeof SiteConsoleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -66,8 +66,8 @@ export interface FileRoutesById {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/_site/': typeof SiteIndexRoute
+  '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
-  '/_site/console/': typeof SiteConsoleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -75,29 +75,30 @@ export interface FileRouteTypes {
     | '/'
     | '/auth/signin'
     | '/auth/signup'
-    | '/auth/password/recovery'
     | '/console/'
+    | '/auth/password/recovery'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth/signin'
     | '/auth/signup'
     | '/'
-    | '/auth/password/recovery'
     | '/console'
+    | '/auth/password/recovery'
   id:
     | '__root__'
     | '/_site'
     | '/auth/signin'
     | '/auth/signup'
     | '/_site/'
+    | '/console/'
     | '/auth/password/recovery'
-    | '/_site/console/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   SiteRoute: typeof SiteRouteWithChildren
   AuthSigninRoute: typeof AuthSigninRoute
   AuthSignupRoute: typeof AuthSignupRoute
+  ConsoleIndexRoute: typeof ConsoleIndexRoute
   AuthPasswordRecoveryRoute: typeof AuthPasswordRecoveryRoute
 }
 
@@ -131,12 +132,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_site/console/': {
-      id: '/_site/console/'
+    '/console/': {
+      id: '/console/'
       path: '/console'
       fullPath: '/console/'
-      preLoaderRoute: typeof SiteConsoleIndexRouteImport
-      parentRoute: typeof SiteRoute
+      preLoaderRoute: typeof ConsoleIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/password/recovery': {
       id: '/auth/password/recovery'
@@ -150,12 +151,10 @@ declare module '@tanstack/react-router' {
 
 interface SiteRouteChildren {
   SiteIndexRoute: typeof SiteIndexRoute
-  SiteConsoleIndexRoute: typeof SiteConsoleIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
   SiteIndexRoute: SiteIndexRoute,
-  SiteConsoleIndexRoute: SiteConsoleIndexRoute,
 }
 
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
@@ -164,6 +163,7 @@ const rootRouteChildren: RootRouteChildren = {
   SiteRoute: SiteRouteWithChildren,
   AuthSigninRoute: AuthSigninRoute,
   AuthSignupRoute: AuthSignupRoute,
+  ConsoleIndexRoute: ConsoleIndexRoute,
   AuthPasswordRecoveryRoute: AuthPasswordRecoveryRoute,
 }
 export const routeTree = rootRouteImport

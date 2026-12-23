@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { Review, Service, SessionUser } from '@septima/shared'
+import type { Review, Service } from '@septima/shared'
 import { ChevronDownIcon, MenuIcon, XIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import BrandLogo from '#/components/BrandLogo.tsx'
@@ -9,9 +9,9 @@ import { Button } from '#/components/ui/button.tsx'
 import { cn } from '#/lib/utils.ts'
 
 /**
- * La cabecera no invita a iniciar sesión: quien entra al sitio es clientela.
- * Con sesión abierta aparece el acceso a la consola, sin sesión el enlace vive
- * discreto en el pie.
+ * La cabecera no invita a iniciar sesión: quien entra al sitio es clientela, y
+ * el acceso del equipo vive discreto en el pie, que cambia de nombre cuando hay
+ * sesión abierta.
  *
  * Las secciones van pegadas al logo y a su nombre, como una barra de sitio: lo
  * que queda a la derecha son las acciones. Los menús flotantes comparten un
@@ -91,11 +91,9 @@ function buildSections(services: Array<Service>, reviews: Array<Review>): Array<
 }
 
 export default function SiteHeader({
-  user,
   services,
   reviews,
 }: {
-  user: SessionUser | null
   services: Array<Service>
   reviews: Array<Review>
 }) {
@@ -157,12 +155,6 @@ export default function SiteHeader({
         <MegaNav className="hidden xl:flex" sections={sections} />
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {user ? (
-            <Button size="sm" variant="outline" render={<Link to="/console" />}>
-              Abrir consola
-            </Button>
-          ) : null}
-
           <Button className="h-10 px-4 sm:h-10" size="lg" render={<Link to="/" hash="contacto" />}>
             Reservar cita
           </Button>

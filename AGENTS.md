@@ -113,16 +113,21 @@ los layouts con `_` inicial. `pnpm lint` lo hace cumplir con la regla
 | `/auth/signin` | `apps/web/src/routes/auth/signin.tsx` |
 | `/auth/signup` | `apps/web/src/routes/auth/signup.tsx` |
 | `/auth/password/recovery` | `apps/web/src/routes/auth/password/recovery.tsx` |
-| `/console` | `apps/web/src/routes/_site/console/index.tsx` |
+| `/console` | `apps/web/src/routes/console/index.tsx` |
 
 La cabecera y el pie son del sitio público y viven en el layout `_site`; las
-rutas de `/auth/*` quedan fuera y se muestran solas, centradas.
+rutas de `/auth/*` y `/console` quedan fuera. Las de auth se muestran solas,
+centradas, y la consola trae su propio armazón: barra lateral, cabecera con la
+miga de pan y el contenido adentro, el del bloque `sidebar-08` de shadcn montado
+sobre los componentes de coss. Por eso no lleva la cabecera ni el pie del sitio.
 
-La landing no invita a iniciar sesión: quien llega es clientela, el acceso del
-equipo vive discreto en el pie y la cabecera solo muestra "Abrir consola" cuando
-hay sesión. La sesión se resuelve en el `beforeLoad` de la ruta raíz para que el
-HTML salga ya con el estado correcto. Sin sesión, `/console` redirige a
-`/auth/signin`; con sesión, `/auth/*` redirige a `/console`.
+La landing no invita a iniciar sesión: quien llega es clientela y el acceso del
+equipo vive discreto en el pie. Ese enlace dice "Acceso del equipo" y va a
+`/auth/signin`; con sesión abierta pasa a decir "Abrir consola" y va a
+`/console`, sin sumar botones a la cabecera. La sesión se resuelve en el
+`beforeLoad` de la ruta raíz para que el HTML salga ya con el estado correcto.
+Sin sesión, `/console` redirige a `/auth/signin`; con sesión, `/auth/*` redirige
+a `/console`.
 
 **La web es un BFF.** El navegador nunca llama a la API ni ve su URL: las
 pantallas usan funciones de servidor (`src/lib/session.ts`) y el puente real está
