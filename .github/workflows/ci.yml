@@ -35,23 +35,34 @@ jobs:
         with:
           filters: |
             api: ['apps/api/**']
+            web: ['apps/web/**']
             shared: ['packages/shared/**', 'packages/config/**']
             db: ['packages/db/**']
             tooling: ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/**']
 
-      # Un cambio en shared, en db o en el tooling puede romper las dos apps.
+      # Un cambio en shared o en el tooling puede romper las dos apps. La base
+      # solo afecta a la api, que es la única que habla con ella.
       - id: scope
         env:
           API: ${{ steps.filter.outputs.api }}
+          WEB: ${{ steps.filter.outputs.web }}
           SHARED: ${{ steps.filter.outputs.shared }}
           DB: ${{ steps.filter.outputs.db }}
           TOOLING: ${{ steps.filter.outputs.tooling }}
         run: |
-          apps=""
+          # Un cambio en shared o en el tooling puede romper las dos apps; la
+          # base solo afecta a la api, que es la única que la usa.
+          apps=()
+
           if [ "$API" = true ] || [ "$SHARED" = true ] || [ "$DB" = true ] || [ "$TOOLING" = true ]; then
-            apps='"api"'
+            apps+=('"api"')
           fi
-          echo "apps=[${apps}]" >> "$GITHUB_OUTPUT"
+
+          if [ "$WEB" = true ] || [ "$SHARED" = true ] || [ "$TOOLING" = true ]; then
+            apps+=('"web"')
+          fi
+
+          echo "apps=[$(IFS=,; echo "${apps[*]}")]" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
