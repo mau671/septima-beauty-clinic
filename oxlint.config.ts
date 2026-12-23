@@ -5,6 +5,13 @@ import { defineConfig } from 'oxlint'
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
+  // El nombre del archivo de ruta es parte de la URL, así que su convención se
+  // revisa con el resto del lint.
+  jsPlugins: ['./tools/oxlint/routes.js'],
+  rules: { 'septima/route-filename': 'error' },
+  // Las reglas con tipos siguen corriendo; los diagnósticos del compilador no,
+  // porque `pnpm typecheck` ya los revisa y no hace falta verlos dos veces.
+  options: { typeAware: true, typeCheck: false },
   ignorePatterns: [
     ...cloudflare.ignorePatterns,
     'docs/**',
