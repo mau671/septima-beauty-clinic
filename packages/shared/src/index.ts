@@ -66,6 +66,44 @@ export type ClientCreate = z.infer<typeof clientCreateSchema>
 export type ClientUpdate = z.infer<typeof clientUpdateSchema>
 
 /**
+ * El nombre de un rol es su identificador y también parte de la URL, así que
+ * sigue la convención de rutas del repo: minúsculas, sin guiones ni puntos.
+ */
+const roleSlug = z
+  .string()
+  .min(2)
+  .max(40)
+  .regex(/^[a-z][a-z0-9]*$/, 'role names are lowercase letters and digits only')
+
+/** Permisos de un rol: un recurso por llave y sus acciones como valores. */
+export const permissionSetSchema = z.record(
+  z.string().min(1).max(40),
+  z.array(z.string().min(1).max(40)),
+)
+
+export type PermissionSet = z.infer<typeof permissionSetSchema>
+
+export const roleCreateSchema = z.object({
+  slug: roleSlug,
+  label: z.string().min(1).max(80),
+  description: z.string().max(500).nullish(),
+  rank: z.number().int().min(0).max(1000).default(0),
+  permissions: permissionSetSchema.default({}),
+})
+
+export const roleUpdateSchema = roleCreateSchema.omit({ slug: true }).partial()
+
+export type RoleCreate = z.infer<typeof roleCreateSchema>
+export type RoleUpdate = z.infer<typeof roleUpdateSchema>
+
+/** Un usuario puede tener varios roles, y el orden no significa jerarquía. */
+export const userUpdateSchema = z.object({
+  role: z.array(roleSlug).min(1).max(10).optional(),
+})
+
+export type UserUpdate = z.infer<typeof userUpdateSchema>
+
+/**
  * Formas de respuesta que la web consume de la API. Se validan al entrar para
  * que un cambio en el backend se note acá y no en la pantalla.
  */
@@ -82,6 +120,30 @@ export type SessionUser = z.infer<typeof sessionUserSchema>
 export const sessionResponseSchema = z.object({
   data: z.object({ user: sessionUserSchema }).nullable(),
 })
+
+export const roleSchema = z.object({
+  slug: z.string(),
+  label: z.string(),
+  description: z.string().nullish(),
+  rank: z.number().int(),
+  isDefault: z.boolean(),
+  permissions: permissionSetSchema,
+})
+
+export type Role = z.infer<typeof roleSchema>
+
+export const roleListSchema = z.object({ data: z.array(roleSchema) })
+
+export const userSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: z.string().nullish(),
+  banned: z.boolean().nullish(),
+  createdAt: z.string(),
+})
+
+export type UserSummary = z.infer<typeof userSummarySchema>
 
 export const serviceSchema = z.object({
   id: z.string(),
