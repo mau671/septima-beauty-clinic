@@ -2,8 +2,11 @@ import { Hono } from 'hono'
 import { resolveSession } from '../../middleware/session'
 import { clients } from './clients'
 import { me } from './me'
+import { permissions } from './permissions'
 import { reviews } from './reviews'
+import { roles } from './roles'
 import { services } from './services'
+import { users } from './users'
 import type { AppEnv } from '../../env'
 
 /**
@@ -23,3 +26,6 @@ v1.route('/services', services)
 v1.route('/reviews', reviews)
 v1.route('/clients', clients)
 v1.route('/me', me)
+v1.route('/roles', roles)
+v1.route('/permissions', permissions)
+v1.route('/users', users)

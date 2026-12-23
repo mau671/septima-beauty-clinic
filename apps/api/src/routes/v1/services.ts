@@ -17,7 +17,7 @@ export const services = new Hono<AppEnv>()
 services.get('/', async (c) => {
   const db = createDb(c.env.DB)
   const { limit, offset } = parsePagination(c)
-  const manages = can(c.get('session')?.user.role, { service: ['update'] })
+  const manages = can(c.get('authz'), c.get('session')?.user.role, { service: ['update'] })
 
   const rows = await db
     .select()
@@ -33,7 +33,7 @@ services.get('/', async (c) => {
 services.get('/:id', async (c) => {
   const db = createDb(c.env.DB)
   const { id } = c.req.param()
-  const manages = can(c.get('session')?.user.role, { service: ['update'] })
+  const manages = can(c.get('authz'), c.get('session')?.user.role, { service: ['update'] })
 
   const [row] = await db
     .select()

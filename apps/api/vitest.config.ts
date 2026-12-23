@@ -1,9 +1,14 @@
-import { cloudflareTest } from '@cloudflare/vitest-plugin'
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
 import { defineConfig } from 'vite-plus'
+
+// Las migraciones de `packages/db` se aplican antes de cada corrida (ver
+// `test/setup.ts`). Es el mismo SQL que aplica `cf d1 migrations apply`.
+const migrations = await readD1Migrations('../../packages/db/migrations')
 
 // El primer request paga el arranque de workerd con los bindings de
 // cloudflare.config.ts, así que el timeout por defecto de 5s no alcanza.
 export default defineConfig({
-  test: { testTimeout: 60_000 },
+  define: { __D1_MIGRATIONS__: JSON.stringify(migrations) },
+  test: { testTimeout: 60_000, setupFiles: ['./test/setup.ts'] },
   plugins: [cloudflareTest({ config: true })],
 })

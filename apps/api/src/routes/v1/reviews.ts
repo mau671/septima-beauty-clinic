@@ -23,7 +23,7 @@ export const reviews = new Hono<AppEnv>()
 reviews.get('/', async (c) => {
   const db = createDb(c.env.DB)
   const { limit, offset } = parsePagination(c)
-  const moderates = can(c.get('session')?.user.role, { review: ['moderate'] })
+  const moderates = can(c.get('authz'), c.get('session')?.user.role, { review: ['moderate'] })
   const requested = parseReviewStatus(c.req.query('status'))
 
   let filter: SQL | undefined
@@ -47,7 +47,7 @@ reviews.get('/', async (c) => {
 
 reviews.get('/:id', async (c) => {
   const db = createDb(c.env.DB)
-  const moderates = can(c.get('session')?.user.role, { review: ['moderate'] })
+  const moderates = can(c.get('authz'), c.get('session')?.user.role, { review: ['moderate'] })
 
   const [row] = await db
     .select()

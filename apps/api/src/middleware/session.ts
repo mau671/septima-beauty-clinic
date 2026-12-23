@@ -30,7 +30,7 @@ export function requirePermission(permission: Permission) {
       return c.json({ error: 'unauthorized' }, 401)
     }
 
-    if (!can(session.user.role, permission)) {
+    if (!can(c.get('authz'), session.user.role, permission)) {
       return c.json({ error: 'forbidden' }, 403)
     }
 
