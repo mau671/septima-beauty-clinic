@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
-    "lint": "oxlint .",
+    "lint": "pnpm --filter @septima/api exec cf workers types && oxlint .",
     "fmt": "oxfmt .",
     "typecheck": "pnpm -r run typecheck",
     "db:generate": "pnpm --filter @septima/db run generate",
