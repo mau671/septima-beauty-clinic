@@ -11,14 +11,45 @@ import type { Review, Service, SessionUser } from '@septima/shared'
  * el cliente.
  */
 
-const LOCAL_API_URL = 'http://localhost:8788'
-
 function apiBaseUrl(): string {
-  return env.API_URL ?? LOCAL_API_URL
+  const url = env.API_URL
+
+  if (!url) {
+    throw new Error(
+      'Falta API_URL: en desarrollo va en .env.development y en el despliegue en el archivo de secretos.',
+    )
+  }
+
+  return url
+}
+
+/**
+ * Better Auth exige un origen de confianza en cada POST que lleve cookie, y
+ * estas llamadas salen del Worker, donde no hay navegador que lo ponga. Se
+ * reenvía el origen de la web tal como lo ve la petición que estamos
+ * atendiendo, así sirve igual en local y en producción. En producción es el
+ * mismo origen que el de la API, porque el sitio llama a `/api/v1`.
+ */
+function webOrigin(): string {
+  const headers = getRequestHeaders()
+  const host = headers.get('host')
+
+  if (!host) {
+    return ''
+  }
+
+  return `${headers.get('x-forwarded-proto') ?? 'http'}://${host}`
 }
 
 async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${apiBaseUrl()}${path}`, init)
+  const headers = new Headers(init.headers)
+  const origin = webOrigin()
+
+  if (origin) {
+    headers.set('origin', origin)
+  }
+
+  return fetch(`${apiBaseUrl()}${path}`, { ...init, headers })
 }
 
 /**
