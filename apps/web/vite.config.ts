@@ -11,7 +11,9 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    // El inspector va en un puerto propio: la API toma el 9229 y las dos apps
+    // arrancan juntas con `pnpm dev`.
+    cloudflare({ viteEnvironment: { name: 'ssr' }, inspectorPort: 9230 }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),
