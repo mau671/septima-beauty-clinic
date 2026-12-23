@@ -138,7 +138,7 @@ Mensajes en inglés y en formato conventional commits: `type(scope): subject`.
 - El subject va en minúscula, en imperativo y sin punto final. El cuerpo, si hace falta, explica el porqué y no el qué.
 - Ejemplos: `feat(api): add session endpoint`, `fix(web): correct booking step counter`, `docs(docs): align objective deadlines`.
 - commitlint revisa el mensaje en el hook `commit-msg` que instala lefthook; si falta, correr `pnpm exec lefthook install`.
-- Sin trailers de coautoría de herramientas ni pies de generación: el commit lo firma quien escribe el cambio. Un `Co-Authored-By:` con una persona sí vale. El mismo hook corre `tools/scripts/check-commit-msg.mjs`, que rechaza el trailer de una IA.
+- Sin trailers de coautoría de herramientas ni pies de generación: el commit lo firma quien escribe el cambio. Un `Co-Authored-By:` con una persona sí vale. El mismo hook corre `tools/scripts/check-commit-msg.mjs`, que rechaza el trailer de una herramienta.
 
 ## Lo que no se hace
 
