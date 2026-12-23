@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { AUTH_PRIMARY_BUTTON, AuthBackdrop } from '#/components/AuthShell.tsx'
 import { Alert, AlertDescription } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from '#/components/ui/card.tsx'
@@ -45,9 +46,10 @@ function RecoveryPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+    <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-6 md:p-10">
+      <AuthBackdrop />
       <div className="w-full max-w-sm">
-        <Card>
+        <Card className="rounded-[2rem] border-0 shadow-[0_30px_80px_-40px] shadow-brand-gold/40">
           <CardHeader>
             <CardTitle>Recuperar contraseña</CardTitle>
             <CardDescription>
@@ -78,7 +80,7 @@ function RecoveryPage() {
                 </Alert>
               ) : null}
 
-              <Button type="submit" loading={pending}>
+              <Button className={AUTH_PRIMARY_BUTTON} type="submit" loading={pending}>
                 Enviar enlace
               </Button>
 

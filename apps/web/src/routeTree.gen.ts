@@ -14,6 +14,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
+import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
 
 const SiteRoute = SiteRouteImport.update({
@@ -40,6 +41,11 @@ const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
   path: '/console/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SiteCatalogoIndexRoute = SiteCatalogoIndexRouteImport.update({
+  id: '/catalogo/',
+  path: '/catalogo/',
+  getParentRoute: () => SiteRoute,
+} as any)
 const AuthPasswordRecoveryRoute = AuthPasswordRecoveryRouteImport.update({
   id: '/auth/password/recovery',
   path: '/auth/password/recovery',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/catalogo/': typeof SiteCatalogoIndexRoute
 }
 export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/catalogo': typeof SiteCatalogoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/_site/catalogo/': typeof SiteCatalogoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/'
     | '/auth/password/recovery'
+    | '/catalogo/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth/signin'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
     | '/'
     | '/console'
     | '/auth/password/recovery'
+    | '/catalogo'
   id:
     | '__root__'
     | '/_site'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
     | '/_site/'
     | '/console/'
     | '/auth/password/recovery'
+    | '/_site/catalogo/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_site/catalogo/': {
+      id: '/_site/catalogo/'
+      path: '/catalogo'
+      fullPath: '/catalogo/'
+      preLoaderRoute: typeof SiteCatalogoIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/auth/password/recovery': {
       id: '/auth/password/recovery'
       path: '/auth/password/recovery'
@@ -151,10 +170,12 @@ declare module '@tanstack/react-router' {
 
 interface SiteRouteChildren {
   SiteIndexRoute: typeof SiteIndexRoute
+  SiteCatalogoIndexRoute: typeof SiteCatalogoIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
   SiteIndexRoute: SiteIndexRoute,
+  SiteCatalogoIndexRoute: SiteCatalogoIndexRoute,
 }
 
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)

@@ -1,28 +1,22 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router'
 import SiteFooter from '#/components/Footer.tsx'
 import SiteHeader from '#/components/Header.tsx'
-import { loadLanding } from '#/lib/session'
+import { loadClinic } from '#/lib/session.ts'
 
-/**
- * La cabecera y el pie son del sitio público, no del documento: las rutas de
- * auth viven fuera de este layout y se muestran solas.
- *
- * El catálogo y las reseñas se cargan acá porque la cabecera los muestra en sus
- * menús; las páginas del sitio los leen de este mismo loader en vez de pedirlos
- * otra vez.
- */
+// Layout sin segmento de URL: auth queda fuera de la cabecera y el pie, y la
+// consola trae su propio armazón.
 export const Route = createFileRoute('/_site')({
-  loader: () => loadLanding(),
+  loader: () => loadClinic(),
+  staleTime: 5 * 60_000,
   component: SiteLayout,
 })
 
 function SiteLayout() {
   const { session } = Route.useRouteContext()
-  const { services, reviews } = Route.useLoaderData()
 
   return (
     <div className="flex min-h-svh flex-col">
-      <SiteHeader reviews={reviews} services={services} />
+      <SiteHeader />
       <main className="flex-1">
         <Outlet />
       </main>

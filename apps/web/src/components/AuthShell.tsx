@@ -6,6 +6,9 @@ import { Field } from '#/components/ui/field.tsx'
 import { Separator } from '#/components/ui/separator.tsx'
 import { cn } from '#/lib/utils.ts'
 
+export const AUTH_PRIMARY_BUTTON =
+  'w-full rounded-full border-transparent bg-brand-gold-light text-brand-ink-strong shadow-[0_8px_24px_-12px] shadow-brand-gold/60 hover:bg-brand-beige'
+
 /**
  * Marco común de las pantallas de auth, tomado del bloque login-04 de shadcn:
  * la tarjeta partida en dos, el formulario a la izquierda y el logo a la
@@ -14,14 +17,15 @@ import { cn } from '#/lib/utils.ts'
  */
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+    <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-6 md:p-10">
+      <AuthBackdrop />
       <div className="w-full max-w-sm md:max-w-4xl">
         <div className="flex flex-col gap-6">
-          <Card className="overflow-hidden p-0">
+          <Card className="overflow-hidden rounded-[2rem] border-0 p-0 shadow-[0_30px_80px_-40px] shadow-brand-gold/40">
             <CardContent className="grid p-0 md:grid-cols-2">
               {children}
-              <div className="relative hidden items-center justify-center p-12 md:flex">
-                <BrandLogo className="w-full max-w-52" />
+              <div className="relative hidden items-center justify-center bg-gradient-to-br from-brand-beige/60 via-brand-blush/50 to-brand-gold-light/60 p-12 md:flex dark:from-brand-gold-dark/25 dark:via-transparent dark:to-brand-gold-dark/15">
+                <BrandLogo className="w-full max-w-60" />
               </div>
             </CardContent>
           </Card>
@@ -78,10 +82,16 @@ export function AuthNote({ children, className }: { children: ReactNode; classNa
   )
 }
 
+export function AuthBackdrop() {
+  return (
+    <div aria-hidden="true" className="auth-glows pointer-events-none absolute inset-0 -z-10" />
+  )
+}
+
 export function AuthGoogleButton({ label }: { label: string }) {
   return (
     <Field>
-      <Button aria-label={label} className="w-full" type="button" variant="outline">
+      <Button aria-label={label} className="w-full rounded-full" type="button" variant="outline">
         Google
       </Button>
     </Field>

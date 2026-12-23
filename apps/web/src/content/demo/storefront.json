@@ -1,0 +1,731 @@
+{
+  "clinic": {
+    "name": "Séptima",
+    "nameRest": "Beauty Clinic",
+    "slogan": "Tratamiento preventivo y correctivo antiedad.",
+    "summary": "Preserva tu juventud con elegancia y tecnología avanzada.",
+    "about": "Un espacio donde el bienestar y la belleza se encuentran. Cada experiencia se diseña a la medida, con tecnología estética, terapias térmicas y atención consciente.",
+    "place": "Los Ángeles, Heredia",
+    "address": "75 m este de la Escuela Cristóbal Colón",
+    "mapsQuery": "Séptima Beauty Clinic",
+    "whatsapp": null,
+    "instagram": "https://www.instagram.com/septima_beauty_clinic",
+    "instagramHandle": "@septima_beauty_clinic",
+    "hours": [
+      {
+        "day": 1,
+        "opens": "11:00",
+        "closes": "19:00"
+      },
+      {
+        "day": 2,
+        "opens": "11:00",
+        "closes": "19:00"
+      },
+      {
+        "day": 3,
+        "opens": "11:00",
+        "closes": "19:00"
+      },
+      {
+        "day": 4,
+        "opens": "11:00",
+        "closes": "19:00"
+      },
+      {
+        "day": 5,
+        "opens": "11:00",
+        "closes": "19:00"
+      },
+      {
+        "day": 6,
+        "opens": "11:00",
+        "closes": "18:00"
+      }
+    ],
+    "hoursNote": "Fuera de este horario, consultá disponibilidad.",
+    "treatmentMinutes": 90
+  },
+  "categories": {
+    "services": [
+      {
+        "slug": "facialespremium",
+        "name": "Faciales premium"
+      },
+      {
+        "slug": "faciales",
+        "name": "Faciales"
+      },
+      {
+        "slug": "masajes",
+        "name": "Masajes"
+      },
+      {
+        "slug": "rituales",
+        "name": "Rituales Séptima"
+      },
+      {
+        "slug": "tratamientos",
+        "name": "Tratamientos"
+      },
+      {
+        "slug": "depilacion",
+        "name": "Depilación"
+      }
+    ],
+    "products": [
+      {
+        "slug": "facial",
+        "name": "Cuidado facial"
+      },
+      {
+        "slug": "corporal",
+        "name": "Cuidado corporal"
+      },
+      {
+        "slug": "kits",
+        "name": "Kits y regalos"
+      }
+    ]
+  },
+  "catalog": [
+    {
+      "id": "tratamiento-1",
+      "kind": "service",
+      "name": "Facial con ADN de salmón",
+      "category": "facialespremium",
+      "description": "Regenera la piel a fondo, hidrata y mejora el tono y la textura.",
+      "benefit": "Suaviza líneas de expresión",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-2",
+      "kind": "service",
+      "name": "Facial con exosomas",
+      "category": "facialespremium",
+      "description": "Regeneración profunda que mejora el tono y la textura de la piel.",
+      "benefit": "Repara signos de envejecimiento",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-3",
+      "kind": "service",
+      "name": "Masaje facial neurosedante",
+      "category": "faciales",
+      "description": "Técnica sedativa que relaja el sistema nervioso.",
+      "benefit": "Calma profunda",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-4",
+      "kind": "service",
+      "name": "Facial básico",
+      "category": "faciales",
+      "description": "Elimina las impurezas de la piel causadas por los radicales libres.",
+      "benefit": "Piel limpia",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-5",
+      "kind": "service",
+      "name": "Facial hidratante",
+      "category": "faciales",
+      "description": "Hidrata, mejora la elasticidad y aporta luminosidad.",
+      "benefit": "Luminosidad",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-6",
+      "kind": "service",
+      "name": "Facial para piel sensible",
+      "category": "faciales",
+      "description": "Fortalece y protege las pieles delicadas. Calma e hidrata.",
+      "benefit": "Mejora la barrera cutánea",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-7",
+      "kind": "service",
+      "name": "Facial con vitamina C",
+      "category": "faciales",
+      "description": "Antioxidante que revitaliza y aporta luminosidad.",
+      "benefit": "Reduce manchas",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-8",
+      "kind": "service",
+      "name": "Facial con retinol",
+      "category": "faciales",
+      "description": "Rejuvenece y renueva la piel con el poder regenerador del retinol.",
+      "benefit": "Renovación celular",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-9",
+      "kind": "service",
+      "name": "Facial con ácido hialurónico",
+      "category": "faciales",
+      "description": "Hidrata intensamente y mejora la elasticidad.",
+      "benefit": "Reduce líneas de expresión",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-10",
+      "kind": "service",
+      "name": "Facial con punta de diamante",
+      "category": "faciales",
+      "description": "Exfoliación con punta de diamante y limpieza profunda.",
+      "benefit": "Atenúa imperfecciones",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-11",
+      "kind": "service",
+      "name": "Facial con oxígeno",
+      "category": "faciales",
+      "description": "Exfoliación, oxigenación y nutrición profunda.",
+      "benefit": "Piel revitalizada",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-12",
+      "kind": "service",
+      "name": "Hidrofacial",
+      "category": "faciales",
+      "description": "Limpieza, exfoliación, extracción y nutrición en un solo paso.",
+      "benefit": "Limpieza profunda",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-13",
+      "kind": "service",
+      "name": "Facial para piel acnéica",
+      "category": "faciales",
+      "description": "Limpia a profundidad y regula el sebo en pieles propensas al acné.",
+      "benefit": "Menos inflamación",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-14",
+      "kind": "service",
+      "name": "Masaje relajante",
+      "category": "masajes",
+      "description": "Libera tensiones físicas y emocionales.",
+      "benefit": "Mejor descanso",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-15",
+      "kind": "service",
+      "name": "Masaje de tejido profundo",
+      "category": "masajes",
+      "description": "Libera la tensión muscular acumulada.",
+      "benefit": "Alivia el dolor crónico",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-16",
+      "kind": "service",
+      "name": "Masaje deportivo",
+      "category": "masajes",
+      "description": "Mejora el rango de movimiento y previene lesiones.",
+      "benefit": "Recuperación muscular",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-17",
+      "kind": "service",
+      "name": "Masaje con piedras calientes",
+      "category": "masajes",
+      "description": "Masaje terapéutico con piedras calientes.",
+      "benefit": "Equilibrio y relajación",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-18",
+      "kind": "service",
+      "name": "Masaje de cuello, hombros y espalda",
+      "category": "masajes",
+      "description": "Alivia la tensión y mejora la circulación.",
+      "benefit": "Alivio localizado",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-19",
+      "kind": "service",
+      "name": "Masaje reductivo",
+      "category": "masajes",
+      "description": "Ayuda a reducir la grasa acumulada en distintas zonas.",
+      "benefit": "Contorno corporal",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-20",
+      "kind": "service",
+      "name": "Masaje con bambuterapia",
+      "category": "masajes",
+      "description": "Tonifica, reduce celulitis y estimula el colágeno.",
+      "benefit": "Tonificación",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-21",
+      "kind": "service",
+      "name": "Masaje lomi lomi",
+      "category": "masajes",
+      "description": "Movimientos largos y fluidos que conectan mente y cuerpo.",
+      "benefit": "Bienestar emocional",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-22",
+      "kind": "service",
+      "name": "Masaje para pies cansados",
+      "category": "masajes",
+      "description": "Alivia tensiones y molestias en los pies.",
+      "benefit": "Pies descansados",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-23",
+      "kind": "service",
+      "name": "Mesoterapia",
+      "category": "masajes",
+      "description": "Microinyecciones para grasa localizada y mejor aspecto de la piel.",
+      "benefit": "No invasiva",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-24",
+      "kind": "service",
+      "name": "Levantamiento de glúteos con aparatología",
+      "category": "masajes",
+      "description": "Reafirma y tonifica con equipos especializados.",
+      "benefit": "Firmeza y contorno",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-25",
+      "kind": "service",
+      "name": "Ritual Séptima Renewal",
+      "category": "rituales",
+      "description": "Exfoliación, envoltura y masaje con coco.",
+      "benefit": "Purifica, hidrata y relaja",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-26",
+      "kind": "service",
+      "name": "Ritual Black Chocolate & Coffee",
+      "category": "rituales",
+      "description": "Exfoliación de café y miel, envoltura de chocolate y masaje.",
+      "benefit": "Nutre la piel",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-27",
+      "kind": "service",
+      "name": "Bótox",
+      "category": "tratamientos",
+      "description": "Reafirma la piel y suaviza las líneas de expresión.",
+      "benefit": null,
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-28",
+      "kind": "service",
+      "name": "C-Elixir",
+      "category": "tratamientos",
+      "description": "Infusión intravenosa de vitamina C.",
+      "benefit": "Revitaliza la piel",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-29",
+      "kind": "service",
+      "name": "Tratamiento capilar",
+      "category": "tratamientos",
+      "description": "Fortalece la fibra capilar.",
+      "benefit": "Menos caída del cabello",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-30",
+      "kind": "service",
+      "name": "Hyaluron Pen",
+      "category": "tratamientos",
+      "description": "Hidrata los labios y suaviza líneas sin agujas.",
+      "benefit": "Sin agujas",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-31",
+      "kind": "service",
+      "name": "Microneedling (Dermapen)",
+      "category": "tratamientos",
+      "description": "Estimula colágeno y elastina.",
+      "benefit": "Atenúa manchas y cicatrices",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-32",
+      "kind": "service",
+      "name": "Lifting de pestañas",
+      "category": "tratamientos",
+      "description": "Eleva tus pestañas naturales, sin extensiones.",
+      "benefit": "Curvatura y volumen",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-33",
+      "kind": "service",
+      "name": "Diseño de cejas",
+      "category": "tratamientos",
+      "description": "Equilibra la forma natural de tus cejas.",
+      "benefit": "Armoniza el rostro",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-34",
+      "kind": "service",
+      "name": "Laminado de cejas con henna",
+      "category": "tratamientos",
+      "description": "Cejas más definidas, densas y estilizadas.",
+      "benefit": "Definición",
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-35",
+      "kind": "service",
+      "name": "Depilación de axilas",
+      "category": "depilacion",
+      "description": "Depilación con cera.",
+      "benefit": null,
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-36",
+      "kind": "service",
+      "name": "Depilación de cejas",
+      "category": "depilacion",
+      "description": "Depilación con cera.",
+      "benefit": null,
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-37",
+      "kind": "service",
+      "name": "Depilación de rostro",
+      "category": "depilacion",
+      "description": "Depilación con cera.",
+      "benefit": null,
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-38",
+      "kind": "service",
+      "name": "Depilación de piernas completas",
+      "category": "depilacion",
+      "description": "Depilación con cera.",
+      "benefit": null,
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "tratamiento-39",
+      "kind": "service",
+      "name": "Depilación de zona de bikini",
+      "category": "depilacion",
+      "description": "Depilación con cera.",
+      "benefit": null,
+      "price": null,
+      "durationMinutes": 90,
+      "image": null
+    },
+    {
+      "id": "producto-1",
+      "kind": "product",
+      "name": "Sérum de vitamina C",
+      "category": "facial",
+      "description": "Antioxidante de uso diario, 30 ml.",
+      "benefit": "Ilumina el tono y ayuda a atenuar manchas",
+      "price": 18500,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-2",
+      "kind": "product",
+      "name": "Crema hidratante con ácido hialurónico",
+      "category": "facial",
+      "description": "Para todo tipo de piel, 50 ml.",
+      "benefit": "Hidrata todo el día y rellena líneas finas",
+      "price": 16000,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-3",
+      "kind": "product",
+      "name": "Protector solar FPS 50",
+      "category": "facial",
+      "description": "Textura ligera, sin color, 60 ml.",
+      "benefit": "Protege del sol y previene el envejecimiento",
+      "price": 14500,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-4",
+      "kind": "product",
+      "name": "Limpiador facial suave",
+      "category": "facial",
+      "description": "Gel espumoso para piel sensible, 150 ml.",
+      "benefit": "Limpia sin resecar ni irritar",
+      "price": 11000,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-5",
+      "kind": "product",
+      "name": "Aceite corporal de coco",
+      "category": "corporal",
+      "description": "Hidratación profunda después del baño, 100 ml.",
+      "benefit": "Deja la piel suave y nutrida",
+      "price": 9500,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-6",
+      "kind": "product",
+      "name": "Exfoliante de café",
+      "category": "corporal",
+      "description": "Exfoliante corporal con café y miel, 200 g.",
+      "benefit": "Renueva la piel y activa la circulación",
+      "price": 8500,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-7",
+      "kind": "product",
+      "name": "Kit rutina facial",
+      "category": "kits",
+      "description": "Limpiador, sérum y crema en tamaño viaje.",
+      "benefit": "Todo lo de tu rutina diaria en un solo paquete",
+      "price": 32000,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-8",
+      "kind": "product",
+      "name": "Tarjeta de regalo",
+      "category": "kits",
+      "description": "Válida para cualquier tratamiento.",
+      "benefit": "Un detalle para que alguien se consienta",
+      "price": 25000,
+      "durationMinutes": null,
+      "image": null
+    },
+    {
+      "id": "producto-9",
+      "kind": "product",
+      "name": "Crema reafirmante",
+      "category": "corporal",
+      "description": "Con cafeína y colágeno, 200 ml.",
+      "benefit": "Mejora la firmeza y la textura de la piel",
+      "price": 15000,
+      "durationMinutes": null,
+      "image": null
+    }
+  ],
+  "promotions": [
+    {
+      "id": "p1",
+      "title": "Martes de faciales",
+      "description": "Facial hidratante con 15 % de descuento.",
+      "day": "Martes",
+      "image": null
+    },
+    {
+      "id": "p2",
+      "title": "Miércoles de masajes",
+      "description": "Masaje relajante con piedras calientes incluidas.",
+      "day": "Miércoles",
+      "image": null
+    },
+    {
+      "id": "p3",
+      "title": "Jueves de cejas",
+      "description": "Diseño de cejas más laminado con henna a precio especial.",
+      "day": "Jueves",
+      "image": null
+    },
+    {
+      "id": "p4",
+      "title": "Viernes de rituales",
+      "description": "Ritual Séptima Renewal con aromaterapia de regalo.",
+      "day": "Viernes",
+      "image": null
+    }
+  ],
+  "reviews": [
+    {
+      "id": "s1",
+      "authorName": "Andrea M.",
+      "rating": 5,
+      "body": "El hidrofacial me dejó la piel increíble. Muy profesional y con un trato cálido.",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "s2",
+      "authorName": "Laura C.",
+      "rating": 5,
+      "body": "Me explicaron todo antes de empezar. El lugar es tranquilo y muy limpio.",
+      "date": "2026-11-20"
+    },
+    {
+      "id": "s3",
+      "authorName": "Sofía R.",
+      "rating": 4,
+      "body": "Excelente masaje relajante. Salí renovada.",
+      "date": "2026-11-12"
+    },
+    {
+      "id": "s4",
+      "authorName": "Mariela V.",
+      "rating": 5,
+      "body": "El ritual de chocolate y café es una experiencia completa. Volveré.",
+      "date": "2026-10-30"
+    },
+    {
+      "id": "s5",
+      "authorName": "Daniela P.",
+      "rating": 5,
+      "body": "Puntuales y atentas. Se nota la experiencia.",
+      "date": "2026-10-18"
+    },
+    {
+      "id": "s6",
+      "authorName": "Karla S.",
+      "rating": 5,
+      "body": "El lifting de pestañas quedó natural, justo como lo quería.",
+      "date": "2026-10-05"
+    },
+    {
+      "id": "s7",
+      "authorName": "Valeria G.",
+      "rating": 4,
+      "body": "Muy buena atención y resultados visibles desde la primera sesión.",
+      "date": "2026-09-22"
+    },
+    {
+      "id": "s8",
+      "authorName": "Natalia F.",
+      "rating": 5,
+      "body": "Me encantó el facial con vitamina C. Mi piel se ve más luminosa.",
+      "date": "2026-09-10"
+    }
+  ],
+  "owner": {
+    "name": "Dunia Rojas Reyes",
+    "role": "Fundadora de Séptima",
+    "bio": "Detrás de cada tratamiento hay una persona que te escucha, te explica y te acompaña. Séptima nace de esa forma de atender.",
+    "photo": null,
+    "yearsOfExperience": 10,
+    "credentials": ["Certificado en estética facial", "Certificado en masaje terapéutico"]
+  },
+  "heroSlides": [
+    {
+      "label": "Faciales",
+      "image": "https://picsum.photos/seed/septima-faciales/1200/1400"
+    },
+    {
+      "label": "Masajes",
+      "image": "https://picsum.photos/seed/septima-masajes/1200/1400"
+    },
+    {
+      "label": "Rituales Séptima",
+      "image": "https://picsum.photos/seed/septima-rituales/1200/1400"
+    }
+  ]
+}

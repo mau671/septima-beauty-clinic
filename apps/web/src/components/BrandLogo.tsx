@@ -1,7 +1,7 @@
 import { cn } from '#/lib/utils.ts'
 
-const LOGO_WIDTH = 945
-const LOGO_HEIGHT = 984
+const LOGO_WIDTH = 512
+const LOGO_HEIGHT = 533
 
 /**
  * El logo viene en dos versiones, una para fondo claro y otra para fondo
@@ -12,18 +12,23 @@ const LOGO_HEIGHT = 984
 export default function BrandLogo({ className }: { className?: string }) {
   return (
     <>
+      {/* Con `lazy`, la versión oculta del otro tema no se descarga. */}
       <img
-        src="/brand/logo-on-light.png"
+        src="/brand/logo-on-light.webp"
         alt=""
         width={LOGO_WIDTH}
         height={LOGO_HEIGHT}
+        loading="lazy"
+        decoding="async"
         className={cn(className, 'dark:hidden')}
       />
       <img
-        src="/brand/logo-on-dark.png"
+        src="/brand/logo-on-dark.webp"
         alt=""
         width={LOGO_WIDTH}
         height={LOGO_HEIGHT}
+        loading="lazy"
+        decoding="async"
         className={cn(className, 'hidden dark:block')}
       />
     </>

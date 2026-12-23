@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, createFileRoute, redirect, useNavigate, useRouter } from '@tanstack/react-router'
 import AuthShell, {
+  AUTH_PRIMARY_BUTTON,
   AuthFieldGroup,
   AuthFieldSeparator,
   AuthGoogleButton,
@@ -63,7 +64,9 @@ function SignInPage() {
       >
         <AuthFieldGroup>
           <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="font-bold text-2xl">Hola de nuevo</h1>
+            <h1 className="font-heading font-semibold text-3xl text-brand-ink-strong tracking-tight dark:text-foreground">
+              Hola de nuevo
+            </h1>
             <p className="text-balance text-muted-foreground">
               Entra a tu cuenta de Séptima Beauty Clinic
             </p>
@@ -107,7 +110,7 @@ function SignInPage() {
           ) : null}
 
           <Field>
-            <Button className="w-full" type="submit" loading={pending}>
+            <Button className={AUTH_PRIMARY_BUTTON} type="submit" loading={pending}>
               Iniciar sesión
             </Button>
           </Field>
