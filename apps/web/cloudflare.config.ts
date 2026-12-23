@@ -11,7 +11,13 @@ export default defineConfig({
   worker: {
     name: 'septima-web',
     compatibilityDate: '2026-12-20',
-    compatibilityFlags: ['nodejs_compat'],
+    compatibilityFlags: [
+      'nodejs_compat',
+      // La web llama a la API por el mismo hostname, y ese destino vive en una
+      // ruta de la zona: sin este flag el subrequest vuelve como error 1042 y
+      // ninguna llamada a la API llega.
+      'global_fetch_strictly_public',
+    ],
     entrypoint: '@tanstack/react-start/server-entry',
     domains: ['septima.maugp.com'],
     env: {

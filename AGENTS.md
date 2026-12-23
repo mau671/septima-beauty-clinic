@@ -184,6 +184,11 @@ origen y la cookie es del mismo sitio que la API que la firma. El hostname y la
 zona están escritos en los `cloudflare.config.ts` porque son el nombre del
 producto, no valores de entorno. No hay comodines de host ni orígenes por patrón.
 
+La web llama a la API por ese mismo hostname y el destino vive en una ruta de la
+zona, así que el Worker de la web carga `global_fetch_strictly_public`: sin ese
+flag el subrequest vuelve como error 1042, la sesión nunca se lee y ninguna
+pantalla recibe datos. No lo quites, y no lo reemplaces por una URL pública.
+
 **Recursos.** La base y el bucket se crean una vez, con `cf d1 create --name
 septima-db` y `cf r2 buckets create --name septima-media`, y no hay identificadores
 en variables. D1 lleva `id` y `name`: el id es la identidad que comparten el
