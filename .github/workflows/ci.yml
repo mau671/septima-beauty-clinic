@@ -1,0 +1,126 @@
+name: CI
+
+# Las revisiones corren en paralelo y sin credenciales de Cloudflare: el build
+# se valida con `cf deploy --dry-run`, que compila y corre los chequeos sin
+# subir nada, así que también sirve en pull requests de forks.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un push nuevo cancela la corrida anterior de la misma rama o PR.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Cambios
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lista los archivos del PR por la API
+    outputs:
+      apps: ${{ steps.scope.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            api: ['apps/api/**']
+            shared: ['packages/shared/**', 'packages/config/**']
+            db: ['packages/db/**']
+            tooling: ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/**']
+
+      # Un cambio en shared, en db o en el tooling puede romper las dos apps.
+      - id: scope
+        env:
+          API: ${{ steps.filter.outputs.api }}
+          SHARED: ${{ steps.filter.outputs.shared }}
+          DB: ${{ steps.filter.outputs.db }}
+          TOOLING: ${{ steps.filter.outputs.tooling }}
+        run: |
+          apps=""
+          if [ "$API" = true ] || [ "$SHARED" = true ] || [ "$DB" = true ] || [ "$TOOLING" = true ]; then
+            apps='"api"'
+          fi
+          echo "apps=[${apps}]" >> "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+
+  typecheck:
+    name: Tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  test:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm -r --if-present run test
+
+  # El SQL de las migraciones se genera y se commitea; si alguien cambió el
+  # esquema y se olvidó del SQL, acá se ve antes de tocar una base.
+  migrations:
+    name: Migraciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - run: pnpm db:generate
+
+      - name: Fallar si quedó SQL sin commitear
+        run: |
+          if [ -n "$(git status --porcelain -- packages/db/migrations)" ]; then
+            git --no-pager diff -- packages/db/migrations
+            echo "::error::El esquema cambió sin migración commiteada. Corré pnpm db:generate y commiteá el SQL."
+            exit 1
+          fi
+
+      # D1 mantiene las claves foráneas siempre activas: un rebuild de tabla
+      # arrastra los borrados en cascada y se lleva filas sin avisar.
+      - name: Rechazar rebuilds de tabla
+        run: |
+          if grep -rlE 'PRAGMA foreign_keys *= *OFF|DROP TABLE' packages/db/migrations/*.sql; then
+            echo "::error::Una migración reconstruye una tabla. D1 no desactiva las claves foráneas: parti el cambio en migraciones aditivas."
+            exit 1
+          fi
+
+  # Compila las apps afectadas sin credenciales. En forks es lo único que corre.
+  build:
+    name: Build ${{ matrix.app }}
+    needs: changes
+    if: needs.changes.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.changes.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @septima/${{ matrix.app }} exec cf deploy --dry-run

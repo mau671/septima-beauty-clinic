@@ -1,0 +1,19 @@
+name: Setup
+
+description: Instala pnpm, Node y las dependencias del workspace.
+
+# Los tres pasos se repiten en cada job; acá viven una sola vez. El orden
+# importa: setup-node consulta el store de pnpm, así que pnpm va primero.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+      # Sin `version`: lee `packageManager` de package.json (pnpm 12).
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
