@@ -10,5 +10,17 @@ const migrations = await readD1Migrations('../../packages/db/migrations')
 export default defineConfig({
   define: { __D1_MIGRATIONS__: JSON.stringify(migrations) },
   test: { testTimeout: 60_000, setupFiles: ['./test/setup.ts'] },
-  plugins: [cloudflareTest({ config: true })],
+  // Los bindings que el Worker resuelve desde un archivo sin versionar se
+  // declaran acá, para que las pruebas corran igual en CI que en una laptop.
+  plugins: [
+    cloudflareTest({
+      config: true,
+      miniflare: {
+        bindings: {
+          BETTER_AUTH_SECRET: 'secreto-de-pruebas',
+          WEB_ORIGIN: 'http://localhost:3000',
+        },
+      },
+    }),
+  ],
 })

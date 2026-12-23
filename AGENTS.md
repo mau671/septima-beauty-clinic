@@ -134,8 +134,9 @@ validan con los esquemas de `@septima/shared`.
 **Entorno local.** Los bindings salen de un `.env.development` por app, que no se
 versiona; cada app tiene su `.env.example` como plantilla. En `apps/api` van
 `BETTER_AUTH_SECRET` y `WEB_ORIGIN` en `http://localhost:3000`; en `apps/web`,
-`API_URL` en `http://localhost:8788`. Las pruebas corren en el modo `test`, así
-que la API necesita además un `.env.test` con esos dos valores.
+`API_URL` en `http://localhost:8788`. Los valores que usan las pruebas están
+declarados en `apps/api/vitest.config.ts`, así que corren sin ningún archivo sin
+versionar.
 
 En una máquina nueva: Node 22.18 o 24 (`.node-version`), `pnpm install`, copiar
 los dos `.env.example` a `.env.development`, `pnpm db:migrate` y `pnpm dev`. No
