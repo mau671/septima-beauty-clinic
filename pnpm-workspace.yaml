@@ -23,6 +23,10 @@ allowBuilds:
   workerd: true
 
 permissions:
+  # La tabla no trae skills: sus guías quedan en node_modules y no se copian al
+  # repo, igual que cualquier otra dependencia de la web.
+  '@tanstack/react-table':
+    skills: false
   '@cloudflare/oxlint-config':
     skills: true
   '@tanstack/devtools-vite':
