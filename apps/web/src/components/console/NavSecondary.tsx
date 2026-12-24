@@ -13,13 +13,19 @@ import {
  * sitio público, que es lo único que la consola puede ofrecer hoy al margen
  * de sus módulos.
  */
-export default function NavSecondary({ ...props }: React.ComponentProps<typeof SidebarGroup>) {
+export default function NavSecondary({
+  onNavigate,
+  ...props
+}: React.ComponentProps<typeof SidebarGroup> & {
+  /** Se llama al seguir el enlace, para cerrar el panel de móvil. */
+  onNavigate?: () => void
+}) {
   return (
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="sm" render={<Link to="/" />}>
+            <SidebarMenuButton onClick={onNavigate} size="sm" render={<Link to="/" />}>
               <ArrowLeftIcon />
               <span>Volver al sitio</span>
             </SidebarMenuButton>

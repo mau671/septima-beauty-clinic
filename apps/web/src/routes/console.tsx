@@ -49,8 +49,10 @@ function ConsoleShell() {
           />
           <SidebarInset>
             {/* La barra de gestos se dibuja sobre la página, así que el
-                contenido deja libre su alto en vez de terminar debajo. */}
-            <div className="flex flex-1 flex-col pb-[env(safe-area-inset-bottom,0px)]">
+                contenido deja libre su alto en vez de terminar debajo. En
+                móvil deja además el sitio del botón de navegación, que flota
+                sobre el borde inferior. */}
+            <div className="flex flex-1 flex-col pb-[env(safe-area-inset-bottom,0px)] max-[800px]:pb-[calc(--spacing(14)+env(safe-area-inset-bottom,0px))]">
               <Outlet />
             </div>
           </SidebarInset>

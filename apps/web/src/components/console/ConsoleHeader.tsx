@@ -34,8 +34,13 @@ export default function ConsoleHeader({
   return (
     <header className="flex flex-col gap-6 px-4 pt-[env(safe-area-inset-top,0px)] pb-6">
       <div className="flex h-16 items-center gap-2">
-        <SidebarTrigger aria-label="Alternar la barra lateral" className="-ml-1" />
-        <Separator className="mr-2 h-4" orientation="vertical" />
+        {/* Sin barra lateral en móvil no hay nada que disparar: ahí la
+            navegación es el botón del borde inferior. */}
+        <SidebarTrigger
+          aria-label="Alternar la barra lateral"
+          className="-ml-1 max-[800px]:hidden"
+        />
+        <Separator className="mr-2 h-4 max-[800px]:hidden" orientation="vertical" />
         <Breadcrumb>
           <BreadcrumbList>
             {crumbs.map((crumb, index) => {

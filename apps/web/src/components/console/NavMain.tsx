@@ -18,9 +18,12 @@ type ConsolePath = '/console' | '/console/users' | '/console/roles'
 export default function NavMain({
   label,
   items,
+  onNavigate,
 }: {
   label?: string
   items: ReadonlyArray<{ title: string; icon: LucideIcon; to: ConsolePath }>
+  /** Se llama al seguir un enlace, para cerrar el panel de móvil. */
+  onNavigate?: () => void
 }) {
   const pathname = useLocation({ select: (location) => location.pathname })
 
@@ -32,6 +35,7 @@ export default function NavMain({
           <SidebarMenuItem key={item.title}>
             <SidebarMenuButton
               isActive={pathname === item.to || pathname === `${item.to}/`}
+              onClick={onNavigate}
               tooltip={item.title}
               render={<Link to={item.to} />}
             >
