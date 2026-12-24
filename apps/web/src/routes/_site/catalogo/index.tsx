@@ -30,7 +30,7 @@ function CatalogPage() {
   return (
     <CatalogView
       title="Servicios y catálogo"
-      intro="Este es el inventario de servicios y productos que tenemos en Séptima, para que consultés el precio de tu pedido. Agregalos al carrito y descargá una cotización para la hora de tu cita."
+      intro="Sumá servicios y productos y descargá la cotización para tu cita."
       catalog={catalog}
       groups={groups}
       search={search}

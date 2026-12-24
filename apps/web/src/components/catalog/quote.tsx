@@ -9,6 +9,8 @@ export interface QuoteLine {
   price: number | null
   durationMinutes: number | null
   quantity: number
+  // Cuántos se pueden pedir. Las líneas viejas no lo traen: valen por uno.
+  maxQuantity?: number
 }
 
 const STORAGE_KEY = 'septima-quote'
@@ -82,6 +84,7 @@ function add(item: CatalogItem): void {
             price: item.price,
             durationMinutes: item.durationMinutes,
             quantity: 1,
+            maxQuantity: item.maxQuantity,
           },
         ],
   )

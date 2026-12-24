@@ -13,5 +13,5 @@ export function formatDuration(minutes: number): string {
   const rest = minutes % 60
   const parts = [hours ? `${hours} h` : '', rest ? `${rest} min` : ''].filter(Boolean)
 
-  return `${parts.join(' ')} aprox.`
+  return parts.join(' ')
 }

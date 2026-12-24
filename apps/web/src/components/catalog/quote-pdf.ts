@@ -4,8 +4,7 @@ import { formatDuration, formatPrice } from '#/lib/format.ts'
 import { quoteTotal } from './quote'
 import type { QuoteLine } from './quote'
 
-export const QUOTE_NOTE =
-  'Cualquier cancelación o pago se maneja directamente a la hora de la cita.'
+export const QUOTE_NOTE = 'El pago y las cancelaciones se manejan en la cita.'
 
 const LOGO_URL = '/brand/logo-on-light.webp'
 const PDF_LOGO_PX = 240
@@ -16,8 +15,9 @@ function toPdfText(text: string): string {
   return text.replaceAll('₡', '¢').replaceAll('\u202f', ' ')
 }
 
-function totalText(total: number): string {
-  return total > 0 ? formatPrice(total) : 'Por confirmar'
+// Con un solo ítem sin precio el total no se puede dar: mostrarlo sería mentir.
+function totalText(total: number, hasUnknownPrice: boolean): string {
+  return hasUnknownPrice ? 'A confirmar' : formatPrice(total)
 }
 
 // `splitTextToSize` devuelve `any`.
@@ -102,7 +102,9 @@ export async function downloadQuotePdf(lines: Array<QuoteLine>, clinic: Clinic):
   y += 8
   doc.setFont('helvetica', 'bold').setFontSize(12)
   doc.text('Total estimado', left, y)
-  doc.text(toPdfText(totalText(quoteTotal(lines))), right, y, { align: 'right' })
+  const unknown = lines.some((line) => line.price === null)
+
+  doc.text(toPdfText(totalText(quoteTotal(lines), unknown)), right, y, { align: 'right' })
 
   y += 12
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60)
