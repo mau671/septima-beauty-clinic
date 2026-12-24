@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import BrandLogo from '#/components/BrandLogo.tsx'
-import { Icon } from '#/components/Icon.tsx'
 import type { SessionUser } from '@septima/shared'
 import { hoursSummary, useClinic } from '#/lib/clinic.ts'
 
@@ -9,9 +8,8 @@ const FOOTER_LINKS = [
   { label: 'Promociones', to: '/', hash: 'promociones' },
   { label: 'Reseñas', to: '/', hash: 'resenas' },
   { label: 'Nosotros', to: '/', hash: 'nosotros' },
+  { label: 'Contacto', to: '/', hash: 'contacto' },
 ] as const
-
-const CURRENT_YEAR = new Date().getFullYear()
 
 const ACCESS_LINK = 'underline-offset-4 hover:text-foreground hover:underline'
 
@@ -24,10 +22,12 @@ export default function SiteFooter({ user }: { user: SessionUser | null }) {
   const clinic = useClinic()
 
   return (
-    <footer className="relative bg-gradient-to-b from-transparent to-brand-beige/35 px-6 pt-20 pb-8 print:hidden dark:mt-10 dark:rounded-t-[3rem] dark:bg-none dark:bg-card dark:shadow-[0_-30px_80px_-50px] dark:shadow-brand-gold/40">
+    <footer className="relative bg-gradient-to-b from-transparent to-brand-beige/35 px-6 pt-20 pb-8 print:hidden mt-10 rounded-t-[3rem] dark:bg-none dark:bg-card dark:shadow-[0_-30px_80px_-50px] dark:shadow-brand-gold/40">
+      {/* El filo dorado separa el pie del contenido en los dos temas: en claro
+          el oro oscuro se lee sobre el beige, en oscuro el claro sobre la card. */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 mx-auto hidden h-px max-w-3xl bg-gradient-to-r from-transparent via-brand-gold/80 to-transparent dark:block"
+        className="absolute inset-x-0 top-0 mx-auto h-px max-w-3xl bg-gradient-to-r from-transparent via-brand-gold-dark/45 to-transparent dark:via-brand-gold/80"
       />
       <div className="mx-auto grid w-full max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
         <div>
@@ -65,20 +65,10 @@ export default function SiteFooter({ user }: { user: SessionUser | null }) {
               </div>
             ))}
           </dl>
-          <a
-            href={clinic.instagram}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-flex items-center gap-1.5 text-muted-foreground text-sm hover:text-foreground"
-          >
-            <Icon name="instagram" className="size-4" />
-            {clinic.instagramHandle}
-          </a>
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex w-full max-w-6xl flex-col items-center justify-between gap-3 pt-6 text-muted-foreground text-xs sm:flex-row">
-        <p>&copy; {CURRENT_YEAR} Séptima Beauty Clinic</p>
+      <div className="mx-auto mt-12 flex w-full max-w-6xl items-center gap-3 pt-6 text-muted-foreground text-xs sm:justify-end">
         {user ? (
           <Link to="/console" className={ACCESS_LINK}>
             Abrir consola
