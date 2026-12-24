@@ -8,11 +8,24 @@ import { SectionHeading } from './SectionHeading'
 
 const dateFormatter = new Intl.DateTimeFormat('es-CR', { month: 'long', year: 'numeric' })
 
+/**
+ * Reparte las reseñas en páginas del mismo tamaño en vez de llenar la primera y
+ * dejar la última a medias. Una última página corta deja un hueco a la derecha
+ * que, al dar la vuelta al carrusel, se lee como un espacio enorme entre la
+ * última página y la primera.
+ */
 function chunk<T>(items: Array<T>, size: number): Array<Array<T>> {
+  const count = Math.max(1, Math.ceil(items.length / size))
+  const base = Math.floor(items.length / count)
+  const extra = items.length % count
   const pages: Array<Array<T>> = []
+  let cursor = 0
 
-  for (let index = 0; index < items.length; index += size) {
-    pages.push(items.slice(index, index + size))
+  for (let index = 0; index < count; index += 1) {
+    const take = base + (index < extra ? 1 : 0)
+
+    pages.push(items.slice(cursor, cursor + take))
+    cursor += take
   }
 
   return pages
@@ -27,11 +40,7 @@ export function Reviews({ reviews }: { reviews: Array<PublicReview> }) {
   return (
     <section id="resenas" aria-labelledby="resenas-title" className="scroll-mt-20 py-16 md:py-28">
       <Reveal>
-        <SectionHeading
-          id="resenas-title"
-          title="Reseñas"
-          description="Lo que cuentan quienes ya nos visitaron."
-        />
+        <SectionHeading id="resenas-title" title="Reseñas" />
 
         {reviews.length === 0 ? (
           <p className="mx-auto mt-8 w-full max-w-6xl px-6 text-muted-foreground">
@@ -46,7 +55,14 @@ export function Reviews({ reviews }: { reviews: Array<PublicReview> }) {
               getKey={(_, index) => `pagina-${index}`}
               itemClassName="w-full"
               renderItem={(page) => (
-                <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul
+                  className={cn(
+                    'grid auto-rows-fr gap-5 sm:grid-cols-2',
+                    // Con cuatro o dos reseñas la página se llena en dos
+                    // columnas; con tres o seis entra una tercera.
+                    page.length === 3 || page.length === 6 ? 'lg:grid-cols-3' : null,
+                  )}
+                >
                   {page.map((review) => (
                     <ReviewCard key={review.id} review={review} />
                   ))}

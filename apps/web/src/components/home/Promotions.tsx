@@ -20,11 +20,7 @@ export function Promotions({ promotions }: { promotions: Array<Promotion> }) {
       className="scroll-mt-20 py-16 md:py-28"
     >
       <Reveal>
-        <SectionHeading
-          id="promociones-title"
-          title="Promociones"
-          description="Una promoción distinta cada día de la semana."
-        />
+        <SectionHeading id="promociones-title" title="Promociones" />
 
         <div className="mt-8">
           <EdgeCarousel
@@ -41,10 +37,9 @@ export function Promotions({ promotions }: { promotions: Array<Promotion> }) {
                   className="aspect-[3/4] w-2/5 shrink-0 rounded-[1.5rem_1.5rem_1.5rem_4rem]"
                 />
                 <div className="flex min-w-0 flex-1 flex-col py-2 pr-2">
-                  <p className="font-medium text-brand-gold-dark text-sm dark:text-brand-gold-light">
-                    Solo los {promotion.day.toLowerCase()}
-                  </p>
-                  <h3 className="mt-2 font-semibold text-xl tracking-tight">{promotion.title}</h3>
+                  <h3 className="font-semibold text-xl tracking-tight">
+                    <DayLead day={promotion.day} title={promotion.title} />
+                  </h3>
                   <p className="mt-2 text-pretty text-muted-foreground text-sm leading-relaxed">
                     {promotion.description}
                   </p>
@@ -64,5 +59,25 @@ export function Promotions({ promotions }: { promotions: Array<Promotion> }) {
         </div>
       </Reveal>
     </section>
+  )
+}
+
+/**
+ * El día ya está en el título ("Martes de faciales"), así que en vez de
+ * repetirlo arriba con la línea "Solo los martes" se pinta en el dorado de la
+ * marca. Si el título no arranca con el día, se muestra tal cual.
+ */
+function DayLead({ title, day }: { title: string; day: string }) {
+  if (!day || !title.toLowerCase().startsWith(day.toLowerCase())) {
+    return <>{title}</>
+  }
+
+  return (
+    <>
+      <span className="text-brand-gold-dark underline decoration-2 underline-offset-4 dark:text-brand-gold-light">
+        {title.slice(0, day.length)}
+      </span>
+      {title.slice(day.length)}
+    </>
   )
 }

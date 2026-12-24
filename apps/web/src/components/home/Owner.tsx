@@ -37,12 +37,12 @@ export function Owner({ owner }: { owner: OwnerData }) {
         <Reveal delay={150}>
           <h2
             id="nosotros-title"
-            className="font-heading font-semibold text-4xl text-brand-ink-strong tracking-tight sm:text-5xl dark:text-foreground"
+            className="font-display text-4xl text-brand-ink-strong tracking-tight sm:text-5xl dark:text-foreground"
           >
             Conocé a {firstName}
           </h2>
           <p className="mt-3 font-medium text-brand-gold-dark text-sm dark:text-brand-gold-light">
-            {owner.name} · {owner.role}
+            {owner.role}
           </p>
           <p className="mt-8 max-w-lg text-pretty text-xl leading-relaxed">{owner.bio}</p>
 

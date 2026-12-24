@@ -5,7 +5,14 @@ const SCROLL_SETTLE_MS = 140
 // Con `loop` el riel trae tres copias y al detenerse salta a la del medio.
 export function useScrollTrack<T extends HTMLElement>({ loop = 0 }: { loop?: number } = {}) {
   const ref = useRef<T>(null)
-  const [state, setState] = useState({ canPrevious: false, canNext: false, index: 0 })
+  const [state, setState] = useState({
+    canPrevious: false,
+    canNext: false,
+    index: 0,
+    // Copias del loop que tocan el riel. Solo esas reciben puntero: las de
+    // afuera van `inert` para no duplicar enlaces en el orden de tabulación.
+    visible: loop > 1 ? [1] : [0],
+  })
 
   const step = useCallback((node: HTMLElement): number => {
     const [first, second] = node.children
@@ -41,12 +48,19 @@ export function useScrollTrack<T extends HTMLElement>({ loop = 0 }: { loop?: num
 
     const max = node.scrollWidth - node.clientWidth
     const raw = Math.round(node.scrollLeft / step(node))
+    const span = loop * step(node)
+    const left = node.scrollLeft
+    const right = left + node.clientWidth
 
     markVisible(node)
     setState({
       canPrevious: loop > 1 || node.scrollLeft > 4,
       canNext: loop > 1 || node.scrollLeft < max - 4,
       index: loop > 1 ? ((raw % loop) + loop) % loop : raw,
+      visible:
+        loop > 1
+          ? [0, 1, 2].filter((copy) => copy * span < right && (copy + 1) * span > left)
+          : [0],
     })
   }, [loop, markVisible, step])
 

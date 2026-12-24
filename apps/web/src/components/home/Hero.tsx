@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import BrandLogo from '#/components/BrandLogo.tsx'
 import { Icon } from '#/components/Icon.tsx'
 import { ImageSlot } from '#/components/ImageSlot.tsx'
 import type { Category, HeroSlide } from '@septima/shared'
@@ -25,19 +24,16 @@ export function Hero({
 
       <div className="relative mx-auto flex w-full max-w-6xl px-6 pt-4 pb-16 md:min-h-[min(88svh,52rem)] md:items-center md:pt-16 md:pb-24">
         <div className="max-w-xl md:w-1/2">
-          <h1 className="font-heading text-brand-ink-strong dark:text-foreground">
-            <span className="block font-bold text-[clamp(4rem,10vw,8rem)] leading-[0.9] tracking-tight">
+          <h1 className="font-display text-brand-ink-strong dark:text-foreground">
+            <span className="block text-[clamp(4rem,10vw,8rem)] leading-[0.95] tracking-tight">
               {clinic.name}
             </span>
-            <span className="mt-4 block font-semibold text-[clamp(1.75rem,3.6vw,2.75rem)] leading-none tracking-tight">
+            <span className="mt-4 block text-[clamp(1.75rem,3.6vw,2.75rem)] leading-none tracking-tight">
               {clinic.nameRest}
             </span>
           </h1>
 
           <p className="mt-12 max-w-md text-pretty text-xl leading-relaxed">{clinic.slogan}</p>
-          <p className="mt-3 max-w-md text-pretty text-muted-foreground leading-relaxed">
-            {clinic.summary}
-          </p>
 
           <ul className="mt-10 flex max-w-lg flex-wrap gap-2.5">
             {categories.map((category) => (
@@ -54,14 +50,11 @@ export function Hero({
           </ul>
 
           <div className="mt-12">
-            <p className="font-medium text-brand-gold-dark text-sm dark:text-brand-gold-light">
-              Ubicados en
-            </p>
             <a
               href={mapsUrl(clinic)}
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-flex items-start gap-2 text-pretty underline-offset-4 hover:underline"
+              className="inline-flex items-start gap-2 text-pretty underline-offset-4 hover:underline"
             >
               <Icon name="location" className="mt-0.5 size-4 shrink-0 text-brand-gold" />
               {clinic.address}, {clinic.place}
@@ -118,10 +111,6 @@ function HeroCarousel({ slides }: { slides: Array<HeroSlide> }) {
             )}
           />
         ))}
-      </div>
-
-      <div className="absolute top-1/2 left-1/2 z-10 size-[clamp(9rem,17vw,15rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-background/70 p-3 shadow-[0_20px_60px_-30px] shadow-brand-gold/50 backdrop-blur-sm md:left-[22%]">
-        <BrandLogo className="size-full object-contain" />
       </div>
 
       {slides.length > 1 ? (

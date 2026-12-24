@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Contact } from '#/components/home/Contact.tsx'
 import { Hero } from '#/components/home/Hero.tsx'
 import { Owner } from '#/components/home/Owner.tsx'
 import { Promotions } from '#/components/home/Promotions.tsx'
@@ -25,6 +26,7 @@ function LandingPage() {
       <Reviews reviews={storefront.reviews} />
       <Owner owner={storefront.owner} />
       <Visit />
+      <Contact />
     </div>
   )
 }

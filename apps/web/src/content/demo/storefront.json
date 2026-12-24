@@ -8,9 +8,12 @@
     "place": "Los Ángeles, Heredia",
     "address": "75 m este de la Escuela Cristóbal Colón",
     "mapsQuery": "Séptima Beauty Clinic",
-    "whatsapp": null,
+    "whatsapp": "50600000000",
+    "email": "hola@septima.example",
     "instagram": "https://www.instagram.com/septima_beauty_clinic",
     "instagramHandle": "@septima_beauty_clinic",
+    "facebook": "https://www.facebook.com/septima.example",
+    "facebookHandle": "@septima.example",
     "hours": [
       {
         "day": 1,
@@ -712,7 +715,10 @@
     "bio": "Detrás de cada tratamiento hay una persona que te escucha, te explica y te acompaña. Séptima nace de esa forma de atender.",
     "photo": null,
     "yearsOfExperience": 10,
-    "credentials": ["Certificado en estética facial", "Certificado en masaje terapéutico"]
+    "credentials": [
+      "Certificado en estética facial",
+      "Certificado en masaje terapéutico"
+    ]
   },
   "heroSlides": [
     {

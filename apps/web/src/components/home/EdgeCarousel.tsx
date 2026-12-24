@@ -22,23 +22,31 @@ export function EdgeCarousel<T>({
 
   return (
     <div className="relative">
+      {/* El riel recorta a la altura de su padding vertical: con 24 px la sombra
+          de las tarjetas se cortaba en seco abajo. Con 40 px se desvanece
+          dentro. */}
       <ul
         ref={track.ref}
         aria-label={label}
-        className="edge-track scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto py-6"
+        className="edge-track scrollbar-none flex snap-x snap-mandatory gap-6 overflow-x-auto py-10"
       >
-        {copies.map((copy) =>
-          items.map((item, index) => (
+        {copies.map((copy) => {
+          // Las copias que tocan el riel quedan activas; las demás van `inert`
+          // para no repetir enlaces. Si solo la del medio lo estuviera, al
+          // llegar al borde el vecino visible quedaría sin clic ni cursor.
+          const interactive = !loop || track.visible.includes(copy)
+
+          return items.map((item, index) => (
             <li
               key={`${copy}-${getKey(item, index)}`}
-              aria-hidden={copy === 1 ? undefined : true}
-              inert={copy !== 1}
+              aria-hidden={interactive ? undefined : true}
+              inert={!interactive}
               className={cn('edge-item shrink-0 snap-start', itemClassName)}
             >
               {renderItem(item, index)}
             </li>
-          )),
-        )}
+          ))
+        })}
       </ul>
 
       <SideArrow

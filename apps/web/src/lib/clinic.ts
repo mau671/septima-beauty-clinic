@@ -1,5 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
-import type { Clinic, OpeningHours } from '@septima/shared'
+import type { Clinic, OpeningHours, Storefront } from '@septima/shared'
 
 export const TIME_ZONE = 'America/Costa_Rica'
 
@@ -77,6 +77,8 @@ export function hoursSummary(
       group.first === group.last
         ? (DAY_NAMES[group.first] ?? '')
         : `${DAY_NAMES[group.first]} a ${DAY_NAMES[group.last]?.toLowerCase()}`,
-    time: `${formatTime(group.opens)} – ${formatTime(group.closes)}`,
+    // La "a" en vez de un guion: se lee como se dice y hace juego con la
+    // columna de los días, que también une con "a".
+    time: `${formatTime(group.opens)} a ${formatTime(group.closes)}`,
   }))
 }
