@@ -118,7 +118,14 @@ export const sessionUserSchema = z.object({
 export type SessionUser = z.infer<typeof sessionUserSchema>
 
 export const sessionResponseSchema = z.object({
-  data: z.object({ user: sessionUserSchema }).nullable(),
+  data: z
+    .object({
+      user: sessionUserSchema,
+      // Permisos efectivos como `recurso:acción`, resueltos por el rol. La
+      // consola arma el menú con esto en vez de repetir la tabla de roles.
+      permissions: z.array(z.string()).default([]),
+    })
+    .nullable(),
 })
 
 export const roleSchema = z.object({
@@ -144,6 +151,46 @@ export const userSummarySchema = z.object({
 })
 
 export type UserSummary = z.infer<typeof userSummarySchema>
+
+export const userListSchema = z.object({
+  data: z.array(userSummarySchema),
+  total: z.number().int(),
+  limit: z.number().int(),
+  offset: z.number().int(),
+})
+
+export type UserList = z.infer<typeof userListSchema>
+
+/**
+ * El alta la resuelve el plugin de admin de Better Auth, que pide nombre,
+ * correo y contraseña. El rol es un nombre del catálogo, no una lista: quien
+ * se crea desde el panel entra con uno y se ajusta después.
+ */
+export const userCreateSchema = z.object({
+  name: z.string().min(1).max(120),
+  email: z.email(),
+  password: z.string().min(8).max(128),
+  role: roleSlug,
+})
+
+export type UserCreate = z.infer<typeof userCreateSchema>
+
+/** El catálogo de permisos como matriz: cada recurso con sus acciones. */
+export const permissionCatalogSchema = z.array(
+  z.object({
+    resource: z.string(),
+    actions: z.array(
+      z.object({
+        action: z.string(),
+        requires: z.array(z.string()),
+      }),
+    ),
+  }),
+)
+
+export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>
+
+export const permissionCatalogResponseSchema = z.object({ data: permissionCatalogSchema })
 
 export const serviceSchema = z.object({
   id: z.string(),
