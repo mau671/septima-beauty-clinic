@@ -18,7 +18,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { Role } from '@septima/shared'
 import { MoreHorizontalIcon } from 'lucide-react'
 import { TableHeadCell, TableHeadRow, TableRangeFooter } from '#/components/console/TableChrome.tsx'
-import { Badge } from '#/components/ui/badge.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Checkbox } from '#/components/ui/checkbox.tsx'
 import { Frame } from '#/components/ui/frame.tsx'
@@ -92,13 +91,7 @@ export default function RolesTable({
         accessorKey: 'label',
         header: 'Rol',
         size: 240,
-        cell: ({ row }) => (
-          <div className="flex items-center gap-2">
-            <span className="font-medium">{row.original.label}</span>
-            <span className="font-mono text-muted-foreground text-xs">{row.original.slug}</span>
-            {row.original.isDefault ? <Badge variant="secondary">Por defecto</Badge> : null}
-          </div>
-        ),
+        cell: ({ row }) => <div className="font-medium">{row.original.label}</div>,
       },
       {
         accessorKey: 'description',
