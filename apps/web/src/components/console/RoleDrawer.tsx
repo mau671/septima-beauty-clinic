@@ -18,6 +18,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import { Textarea } from '#/components/ui/textarea.tsx'
+import { useIsMobile } from '#/hooks/use-media-query.ts'
 import { actionLabel, errorCopy, resourceLabel } from '#/lib/console-copy.ts'
 import type { ConsoleResult } from '#/lib/console.ts'
 
@@ -28,6 +29,10 @@ import type { ConsoleResult } from '#/lib/console.ts'
  *
  * Los permisos van como `recurso:acción` en un solo grupo de casillas, y al
  * guardar se vuelven a agrupar por recurso, que es la forma que espera la API.
+ *
+ * En móvil entra desde abajo, como una hoja con su barra para arrastrarla; en
+ * escritorio es un panel flotante a la derecha. Es el mismo cajón con otra
+ * posición: el contenido no cambia, y el formulario sigue siendo el mismo.
  */
 
 /** El conjunto de permisos como la lista plana que usa el grupo de casillas. */
@@ -79,6 +84,7 @@ export default function RoleDrawer({
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  const isMobile = useIsMobile()
   const editing = role !== null
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -118,35 +124,37 @@ export default function RoleDrawer({
   }
 
   return (
-    <Drawer open onOpenChange={onOpenChange} position="right">
-      <DrawerPopup variant="inset">
+    <Drawer onOpenChange={onOpenChange} open position={isMobile ? 'bottom' : 'right'}>
+      <DrawerPopup showBar={isMobile} variant={isMobile ? 'default' : 'inset'}>
+        <DrawerHeader className="relative">
+          <DrawerTitle>{editing ? `Editar ${role.label}` : 'Crear rol'}</DrawerTitle>
+          <DrawerDescription>
+            {editing
+              ? 'Los cambios aplican apenas se guardan.'
+              : 'Un rol nuevo no le da acceso a nadie hasta que se lo asignes a una cuenta.'}
+          </DrawerDescription>
+          <DrawerClose
+            aria-label="Cerrar"
+            render={
+              <Button
+                className="absolute end-3 top-3 rounded-full"
+                size="icon-sm"
+                variant="ghost"
+              />
+            }
+          >
+            <XIcon />
+          </DrawerClose>
+        </DrawerHeader>
+
+        {/* `contents` deja que la cabecera, el panel y el pie sigan siendo las
+            secciones del cajón aunque el formulario las envuelva. */}
         <form
-          className="flex min-h-0 flex-col"
+          className="contents"
           onSubmit={(event) => {
             void handleSubmit(event)
           }}
         >
-          <DrawerHeader className="relative">
-            <DrawerTitle>{editing ? `Editar ${role.label}` : 'Crear rol'}</DrawerTitle>
-            <DrawerDescription>
-              {editing
-                ? 'Los cambios aplican apenas se guardan.'
-                : 'Un rol nuevo no le da acceso a nadie hasta que se lo asignes a una cuenta.'}
-            </DrawerDescription>
-            <DrawerClose
-              aria-label="Cerrar"
-              render={
-                <Button
-                  className="absolute end-3 top-3 rounded-full"
-                  size="icon-sm"
-                  variant="ghost"
-                />
-              }
-            >
-              <XIcon />
-            </DrawerClose>
-          </DrawerHeader>
-
           <DrawerPanel className="grid gap-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
@@ -219,10 +227,7 @@ export default function RoleDrawer({
                     </span>
                     <div className="flex flex-wrap gap-x-4 gap-y-2">
                       {entry.actions.map((entryAction) => (
-                        <label
-                          className="flex items-center gap-2 text-sm"
-                          key={entryAction.action}
-                        >
+                        <label className="flex items-center gap-2 text-sm" key={entryAction.action}>
                           <Checkbox
                             aria-label={`${resourceLabel(entry.resource)}: ${actionLabel(entryAction.action)}`}
                             value={`${entry.resource}:${entryAction.action}`}
