@@ -1,3 +1,4 @@
+import { Link, useLocation } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import {
   SidebarGroup,
@@ -7,29 +8,33 @@ import {
   SidebarMenuItem,
 } from '#/components/ui/sidebar.tsx'
 
+type ConsolePath = '/console' | '/console/users' | '/console/roles'
+
 /**
- * Las secciones del panel. Salen del bloque `sidebar-08`, sin submenús: los
- * módulos todavía no tienen rutas propias, así que cada botón queda inerte y
- * el estado activo se marca cuando exista la página.
+ * Las pantallas del panel. Salen del bloque `sidebar-08`, sin submenús: cada
+ * fila es un enlace y marca dónde está parada la sesión. El rótulo del grupo es
+ * opcional porque un solo grupo ya se lee como un bloque.
  */
 export default function NavMain({
   label,
   items,
 }: {
-  label: string
-  items: Array<{
-    title: string
-    icon: LucideIcon
-    isActive?: boolean
-  }>
+  label?: string
+  items: ReadonlyArray<{ title: string; icon: LucideIcon; to: ConsolePath }>
 }) {
+  const pathname = useLocation({ select: (location) => location.pathname })
+
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
-            <SidebarMenuButton isActive={item.isActive} tooltip={item.title}>
+            <SidebarMenuButton
+              isActive={pathname === item.to || pathname === `${item.to}/`}
+              tooltip={item.title}
+              render={<Link to={item.to} />}
+            >
               <item.icon />
               <span>{item.title}</span>
             </SidebarMenuButton>

@@ -1,126 +1,132 @@
-import { Link, createFileRoute, redirect, useNavigate, useRouter } from '@tanstack/react-router'
-import AppSidebar from '#/components/console/AppSidebar.tsx'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { ArrowRightIcon } from 'lucide-react'
+import AccountAvatar from '#/components/console/AccountAvatar.tsx'
+import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
 import { Badge } from '#/components/ui/badge.tsx'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '#/components/ui/breadcrumb.tsx'
-import { Card, CardDescription, CardHeader, CardPanel, CardTitle } from '#/components/ui/card.tsx'
-import { Separator } from '#/components/ui/separator.tsx'
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '#/components/ui/sidebar.tsx'
-import { signOut } from '#/lib/session'
+import { roleLabel, roleNames } from '#/lib/console-copy.ts'
+import { loadOverview } from '#/lib/console.ts'
 
 export const Route = createFileRoute('/console/')({
-  beforeLoad: ({ context }) => {
-    if (!context.session) {
-      throw redirect({ to: '/auth/signin' })
-    }
-  },
   head: () => ({ meta: [{ title: 'Consola · Séptima Beauty Clinic' }] }),
-  component: ConsolePage,
+  loader: async () => ({ overview: await loadOverview() }),
+  component: ConsoleHomePage,
 })
 
-const ROLE_LABELS: Record<string, string> = {
-  owner: 'Propietaria',
-  staff: 'Colaboradora',
-  client: 'Clienta',
-}
-
-const MODULES = [
-  { name: 'Agenda', detail: 'Citas del día, disponibilidad y confirmaciones.' },
-  { name: 'Clientas', detail: 'Ficha de cada clienta con su historial.' },
-  { name: 'Servicios', detail: 'Catálogo con duración, precio y publicación en el sitio.' },
-  { name: 'Reseñas', detail: 'Moderación de lo que se publica en la landing.' },
-] as const
-
 /**
- * La consola es un armazón propio, el del bloque `sidebar-08`: barra lateral
- * fija, cabecera con el disparador y la miga de pan, y el contenido adentro.
- * Por eso vive fuera del layout `_site`, que trae la cabecera y el pie del
- * sitio público.
+ * La portada del panel. Lleva a las pantallas que existen y muestra la cuenta
+ * de la sesión con lo que su rol deja hacer. No anuncia módulos que todavía no
+ * tienen pantalla: una promesa que no se puede abrir no orienta a nadie.
  */
-function ConsolePage() {
-  const router = useRouter()
-  const navigate = useNavigate()
+function ConsoleHomePage() {
   const { session } = Route.useRouteContext()
-  const user = session?.user
+  const { overview } = Route.useLoaderData()
 
-  async function handleSignOut() {
-    await signOut()
-    await router.invalidate()
-    await navigate({ to: '/' })
-  }
-
-  if (!user) {
+  if (!session) {
     return null
   }
 
-  const roleLabel = ROLE_LABELS[user.role ?? ''] ?? 'Sin rol asignado'
+  const { user, permissions } = session
+  const canListUsers = permissions.includes('user:list')
+  const canReadRoles = permissions.includes('role:read')
+  const roles = overview.roles ?? []
+  const userRoles = roleNames(user.role)
+
+  const screens = [
+    canListUsers
+      ? {
+          title: 'Usuarios',
+          detail: 'Quién entra al panel y con qué rol.',
+          count: overview.users,
+          noun: overview.users === 1 ? 'cuenta' : 'cuentas',
+          to: '/console/users' as const,
+        }
+      : null,
+    canReadRoles
+      ? {
+          title: 'Roles',
+          detail: 'Qué puede hacer cada rol del sistema.',
+          count: overview.roles?.length ?? null,
+          noun: overview.roles?.length === 1 ? 'rol' : 'roles',
+          to: '/console/roles' as const,
+        }
+      : null,
+  ].filter((screen) => screen !== null)
 
   return (
-    <SidebarProvider>
-      <AppSidebar
-        onSignOut={() => {
-          void handleSignOut()
-        }}
-        user={user}
+    <>
+      <ConsoleHeader
+        crumbs={[
+          { label: 'Séptima Beauty Clinic', to: '/' },
+          { label: 'Consola' },
+        ]}
+        description="El panel del centro de estética."
+        title="Consola"
       />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator className="mr-2 h-4" orientation="vertical" />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink render={<Link to="/" />}>Séptima Beauty Clinic</BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Consola</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="font-heading font-semibold text-2xl tracking-tight">
-                Hola, {user.name}
-              </h1>
-              <p className="mt-1 text-muted-foreground text-sm">{user.email}</p>
+
+      <div className="grid flex-1 gap-10 px-4 pb-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
+        <section className="flex flex-col gap-3">
+          <h2 className="font-medium text-sm">Pantallas</h2>
+          {screens.length > 0 ? (
+            <ul className="flex list-none flex-col p-0">
+              {screens.map((screen) => (
+                <li key={screen.title}>
+                  <Link
+                    className="group flex items-center gap-4 border-border border-t py-4 transition-colors hover:bg-accent/40"
+                    to={screen.to}
+                  >
+                    <span className="grid flex-1 gap-0.5">
+                      <span className="font-medium">{screen.title}</span>
+                      <span className="text-muted-foreground text-sm">{screen.detail}</span>
+                    </span>
+                    <span className="text-muted-foreground text-sm tabular-nums">
+                      {screen.count === null ? '—' : `${screen.count} ${screen.noun}`}
+                    </span>
+                    <ArrowRightIcon
+                      aria-hidden="true"
+                      className="size-4 text-muted-foreground transition-[translate] group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="border-border border-t py-4 text-muted-foreground text-sm">
+              Tu rol todavía no abre ninguna pantalla de administración. Pídele a la propietaria que
+              sume permisos a tu rol desde Roles.
+            </p>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="font-medium text-sm">Tu cuenta</h2>
+          <div className="flex items-center gap-3 border-border border-t pt-4">
+            <AccountAvatar name={user.name} size={44} />
+            <div className="grid gap-0.5">
+              <span className="font-medium leading-tight">{user.name}</span>
+              <span className="text-muted-foreground text-sm">{user.email}</span>
             </div>
-            <Badge variant="secondary">{roleLabel}</Badge>
           </div>
+          <div className="grid gap-1.5">
+            <span className="text-muted-foreground text-sm">Rol</span>
+            <div className="flex flex-wrap items-center gap-1">
+              {userRoles.length > 0 ? (
+                userRoles.map((name) => (
+                  <Badge key={name} variant="outline">
+                    {roleLabel(roles, name)}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-sm">Sin rol asignado</span>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
 
-          <p className="max-w-xl text-muted-foreground text-sm">
-            Este es el punto de partida del panel. Los módulos de abajo son los que siguen y se
-            habilitan según el rol de la sesión, no por ruta: la API decide qué se puede hacer en
-            cada uno.
-          </p>
-
-          <ul className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
-            {MODULES.map((module) => (
-              <li key={module.name}>
-                <Card className="h-full">
-                  <CardHeader>
-                    <CardTitle className="text-base">{module.name}</CardTitle>
-                    <CardDescription>{module.detail}</CardDescription>
-                  </CardHeader>
-                  <CardPanel>
-                    <Badge variant="outline">Próximamente</Badge>
-                  </CardPanel>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+      <p className="px-4 pb-8 text-muted-foreground text-sm">
+        La agenda, los servicios y las reseñas todavía no tienen pantalla en el panel. Cuando la
+        tengan, aparecen en esta lista.
+      </p>
+    </>
   )
 }

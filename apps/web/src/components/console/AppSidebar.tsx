@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { SessionUser } from '@septima/shared'
-import { CalendarDaysIcon, ScissorsIcon, StarIcon, UsersIcon } from 'lucide-react'
+import { LayoutPanelLeftIcon, ShieldCheckIcon, UsersIcon } from 'lucide-react'
 import BrandLogo from '#/components/BrandLogo.tsx'
 import NavMain from '#/components/console/NavMain.tsx'
 import NavSecondary from '#/components/console/NavSecondary.tsx'
@@ -17,25 +17,34 @@ import {
 
 /**
  * La barra lateral de la consola, tomada del bloque `sidebar-08`: la marca
- * arriba, los módulos del panel en el medio, el camino de vuelta al sitio y la
- * cuenta al pie.
+ * arriba, las pantallas del panel en el medio, el camino de vuelta al sitio y
+ * la cuenta al pie.
+ *
+ * Solo se dibuja lo que existe y lo que el rol de la sesión puede abrir. Un
+ * módulo que todavía no tiene pantalla no va acá: una fila que no lleva a
+ * ninguna parte se lee como un error.
  */
 
 const MODULES = [
-  { title: 'Agenda', icon: CalendarDaysIcon },
-  { title: 'Clientas', icon: UsersIcon },
-  { title: 'Servicios', icon: ScissorsIcon },
-  { title: 'Reseñas', icon: StarIcon },
-]
+  { title: 'Consola', icon: LayoutPanelLeftIcon, to: '/console', permission: null },
+  { title: 'Usuarios', icon: UsersIcon, to: '/console/users', permission: 'user:list' },
+  { title: 'Roles', icon: ShieldCheckIcon, to: '/console/roles', permission: 'role:read' },
+] as const
 
 export default function AppSidebar({
   user,
+  permissions,
   onSignOut,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: SessionUser
+  permissions: Array<string>
   onSignOut: () => void
 }) {
+  const items = MODULES.filter(
+    (module) => module.permission === null || permissions.includes(module.permission),
+  )
+
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -52,7 +61,7 @@ export default function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={MODULES} label="Panel" />
+        <NavMain items={items} />
         <NavSecondary className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
