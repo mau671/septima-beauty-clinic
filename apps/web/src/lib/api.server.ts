@@ -1,7 +1,24 @@
 import { env } from 'cloudflare:workers'
 import { appendResponseHeader, getRequestHeaders } from '@tanstack/react-start/server'
-import { reviewListSchema, serviceListSchema, sessionResponseSchema } from '@septima/shared'
-import type { Review, Service, SessionUser } from '@septima/shared'
+import {
+  permissionCatalogResponseSchema,
+  reviewListSchema,
+  roleListSchema,
+  serviceListSchema,
+  sessionResponseSchema,
+  userListSchema,
+} from '@septima/shared'
+import type {
+  PermissionCatalog,
+  Review,
+  Role,
+  RoleCreate,
+  RoleUpdate,
+  Service,
+  SessionUser,
+  UserCreate,
+  UserSummary,
+} from '@septima/shared'
 
 /**
  * Puente con el Worker de la API. La web es un BFF: el navegador nunca ve la
@@ -75,7 +92,61 @@ function readCookie(): string | undefined {
   return getRequestHeaders().get('cookie') ?? undefined
 }
 
-export async function readSession(): Promise<{ user: SessionUser } | null> {
+/**
+ * Lo que devuelve una llamada del panel. El código de error viaja tal cual lo
+ * escribe la API; la pantalla decide qué decir con él y acá no se traduce
+ * nada, porque este archivo no habla con quien usa el panel.
+ */
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string }
+
+/** Reenvía la cookie de la sesión, que es lo que autentica cada llamada del panel. */
+function withSession(init: RequestInit = {}): RequestInit {
+  const cookie = readCookie()
+  const headers = new Headers(init.headers)
+
+  if (cookie) {
+    headers.set('cookie', cookie)
+  }
+
+  return { ...init, headers }
+}
+
+/** Igual que `withSession`, con cuerpo JSON y el método que pida la ruta. */
+function withSessionJson(method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): RequestInit {
+  return withSession({
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
+/** El `error` del cuerpo de la API, o un código de reemplazo si no vino ninguno. */
+async function readError(response: Response | null): Promise<{ ok: false; error: string }> {
+  if (!response) {
+    return { ok: false, error: 'offline' }
+  }
+
+  try {
+    const body: unknown = await response.json()
+
+    if (body && typeof body === 'object') {
+      if ('error' in body && typeof body.error === 'string') {
+        return { ok: false, error: body.error }
+      }
+
+      // Better Auth responde `{ code, message }` con el código en mayúsculas.
+      if ('code' in body && typeof body.code === 'string') {
+        return { ok: false, error: body.code.toLowerCase() }
+      }
+    }
+  } catch {
+    // Sin cuerpo legible queda el estado de la respuesta.
+  }
+
+  return { ok: false, error: response.status === 403 ? 'forbidden' : 'unexpected' }
+}
+
+export async function readSession(): Promise<{ user: SessionUser; permissions: Array<string> } | null> {
   const cookie = readCookie()
 
   if (!cookie) {
@@ -94,7 +165,7 @@ export async function readSession(): Promise<{ user: SessionUser } | null> {
     return null
   }
 
-  return { user: parsed.data.data.user }
+  return { user: parsed.data.data.user, permissions: parsed.data.data.permissions }
 }
 
 export type AuthResult = { ok: true } | { ok: false; message: string }
@@ -185,4 +256,134 @@ export async function listReviews(): Promise<Array<Review>> {
   const parsed = reviewListSchema.safeParse(await response.json())
 
   return parsed.success ? parsed.data.data : []
+}
+
+// Consola: cuentas y roles. Todo pasa por la API, que es la que decide con el
+// rol de la sesión; estas funciones solo reenvían la cookie y validan la
+// respuesta.
+
+/**
+ * El panel administra un equipo chico, así que pide la lista de una vez con el
+ * tope de la API y pagina en la tabla. Cuando el equipo pase de 100 cuentas,
+ * esto se cambia por paginación del servidor.
+ */
+export async function listUsers(): Promise<ApiResult<Array<UserSummary>>> {
+  const response = await apiFetchSafe('/api/v1/users?limit=100', withSession())
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  const parsed = userListSchema.safeParse(await response.json())
+
+  return parsed.success
+    ? { ok: true, data: parsed.data.data }
+    : { ok: false, error: 'unexpected' }
+}
+
+export async function createUser(input: UserCreate): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    '/api/v1/auth/admin/create-user',
+    withSessionJson('POST', input),
+  )
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  return { ok: true, data: null }
+}
+
+export async function updateUserRole(input: {
+  id: string
+  role: Array<string>
+}): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    `/api/v1/users/${input.id}`,
+    withSessionJson('PATCH', { role: input.role }),
+  )
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  return { ok: true, data: null }
+}
+
+export async function removeUser(id: string): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    '/api/v1/auth/admin/remove-user',
+    withSessionJson('POST', { userId: id }),
+  )
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  return { ok: true, data: null }
+}
+
+export async function listRoles(): Promise<ApiResult<Array<Role>>> {
+  const response = await apiFetchSafe('/api/v1/roles', withSession())
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  const parsed = roleListSchema.safeParse(await response.json())
+
+  return parsed.success
+    ? { ok: true, data: parsed.data.data }
+    : { ok: false, error: 'unexpected' }
+}
+
+export async function createRole(input: RoleCreate): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe('/api/v1/roles', withSessionJson('POST', input))
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  return { ok: true, data: null }
+}
+
+export async function updateRole(input: {
+  slug: string
+  changes: RoleUpdate
+}): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    `/api/v1/roles/${input.slug}`,
+    withSessionJson('PATCH', input.changes),
+  )
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  return { ok: true, data: null }
+}
+
+export async function deleteRole(slug: string): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(`/api/v1/roles/${slug}`, withSessionJson('DELETE'))
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  return { ok: true, data: null }
+}
+
+/** La matriz de permisos, con lo que arrastra cada acción. */
+export async function readPermissionCatalog(): Promise<ApiResult<PermissionCatalog>> {
+  const response = await apiFetchSafe('/api/v1/permissions', withSession())
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  const parsed = permissionCatalogResponseSchema.safeParse(await response.json())
+
+  return parsed.success
+    ? { ok: true, data: parsed.data.data }
+    : { ok: false, error: 'unexpected' }
 }

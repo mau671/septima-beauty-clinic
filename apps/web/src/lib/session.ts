@@ -9,7 +9,7 @@ import type { CatalogData, LandingData } from './storefront.server.ts'
  */
 
 export const getSession = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<{ user: SessionUser } | null> => {
+  async (): Promise<{ user: SessionUser; permissions: Array<string> } | null> => {
     const server = await import('./api.server.ts')
 
     return server.readSession()
