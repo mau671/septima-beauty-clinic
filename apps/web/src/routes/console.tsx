@@ -48,7 +48,11 @@ function ConsoleShell() {
             user={session.user}
           />
           <SidebarInset>
-            <Outlet />
+            {/* La barra de gestos se dibuja sobre la página, así que el
+                contenido deja libre su alto en vez de terminar debajo. */}
+            <div className="flex flex-1 flex-col pb-[env(safe-area-inset-bottom,0px)]">
+              <Outlet />
+            </div>
           </SidebarInset>
         </SidebarProvider>
       </AnchoredToastProvider>

@@ -22,7 +22,7 @@ export default function SiteFooter({ user }: { user: SessionUser | null }) {
   const clinic = useClinic()
 
   return (
-    <footer className="relative bg-gradient-to-b from-transparent to-brand-beige/35 px-6 pt-20 pb-8 print:hidden mt-10 rounded-t-[3rem] dark:bg-none dark:bg-card dark:shadow-[0_-30px_80px_-50px] dark:shadow-brand-gold/40">
+    <footer className="relative bg-gradient-to-b from-transparent to-brand-beige/35 px-6 pt-20 pb-[calc(--spacing(8)+env(safe-area-inset-bottom,0px))] print:hidden mt-10 rounded-t-[3rem] dark:bg-none dark:bg-card dark:shadow-[0_-30px_80px_-50px] dark:shadow-brand-gold/40">
       {/* El filo dorado separa el pie del contenido en los dos temas: en claro
           el oro oscuro se lee sobre el beige, en oscuro el claro sobre la card. */}
       <div

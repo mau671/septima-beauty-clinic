@@ -99,8 +99,10 @@ export default function SiteHeader() {
       className={cn(
         // Al flotar se pinta la franja de arriba, que si no deja ver el
         // contenido rebanado; abajo no hay franja: la barra termina donde
-        // empieza la sombra, así el corte no queda a la vista.
-        'sticky top-0 z-50 px-3 pt-2 sm:px-4 print:hidden',
+        // empieza la sombra, así el corte no queda a la vista. El relleno de
+        // arriba suma la altura de la barra de estado, que con `viewport-fit`
+        // en `cover` se dibuja sobre la página.
+        'sticky top-0 z-50 px-3 pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] sm:px-4 print:hidden',
         scrolled && 'bg-background',
       )}
     >

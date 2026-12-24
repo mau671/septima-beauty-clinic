@@ -32,7 +32,7 @@ export default function ConsoleHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <header className="flex flex-col gap-6 px-4 pb-6">
+    <header className="flex flex-col gap-6 px-4 pt-[env(safe-area-inset-top,0px)] pb-6">
       <div className="flex h-16 items-center gap-2">
         <SidebarTrigger aria-label="Alternar la barra lateral" className="-ml-1" />
         <Separator className="mr-2 h-4" orientation="vertical" />

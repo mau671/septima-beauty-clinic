@@ -47,7 +47,9 @@ export default function AppSidebar({
 
   return (
     <Sidebar variant="inset" {...props}>
-      <SidebarHeader>
+      {/* En móvil la barra entra como un panel de pantalla completa, así que
+          sus extremos dejan libre el alto de la barra de estado y la de gestos. */}
+      <SidebarHeader className="pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))]">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" tooltip="Ir al sitio" render={<Link to="/" />}>
@@ -64,7 +66,7 @@ export default function AppSidebar({
         <NavMain items={items} />
         <NavSecondary className="mt-auto" />
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="pb-[calc(--spacing(2)+env(safe-area-inset-bottom,0px))]">
         <NavUser onSignOut={onSignOut} user={user} />
       </SidebarFooter>
     </Sidebar>

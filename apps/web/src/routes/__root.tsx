@@ -20,8 +20,11 @@ export const Route = createRootRoute({
         charSet: 'utf8',
       },
       {
+        // `viewport-fit=cover` deja que la página pinte también detrás de la
+        // barra de estado y la de gestos. A cambio, cada superficie que llega
+        // al borde lleva el relleno de `env(safe-area-inset-*)`.
         name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
+        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       {
         title: 'Séptima Beauty Clinic',

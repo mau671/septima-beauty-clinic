@@ -18,7 +18,7 @@ export const AUTH_PRIMARY_BUTTON =
  */
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-6 md:p-10">
+    <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden p-6 pb-[calc(--spacing(6)+env(safe-area-inset-bottom,0px))] md:p-10">
       <AuthBackdrop />
       <div className="w-full max-w-sm md:max-w-4xl">
         <div className="flex flex-col gap-6">
