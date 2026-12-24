@@ -1,10 +1,12 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import PageScrollbar from '#/components/PageScrollbar.tsx'
 import { getSession } from '../lib/session'
 
 import appCss from '../styles.css?url'
-import instrumentSansLatin from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+import geistSansLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import geistSerifLatin from '@fontsource/geist-serif/files/geist-serif-latin-400-normal.woff2?url'
 
 /**
  * La sesión se resuelve en el servidor en cada navegación, así la cabecera ya
@@ -39,7 +41,16 @@ export const Route = createRootRoute({
         // El cuerpo de texto usa solo el subconjunto latino, así que se pide
         // junto con el HTML y no cuando el CSS ya se parseó.
         rel: 'preload',
-        href: instrumentSansLatin,
+        href: geistSansLatin,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
+      {
+        // El titular del hero es el elemento más grande de la landing y va en
+        // Geist Serif, así que también se pide con el HTML.
+        rel: 'preload',
+        href: geistSerifLatin,
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
@@ -65,11 +76,13 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    // `data-overlayscrollbars-initialize` es lo que apaga la barra nativa antes
+    // de que OverlayScrollbars monte la suya, así no hay parpadeo ni corrimiento.
+    <html data-overlayscrollbars-initialize lang="es" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body className="bg-background text-foreground antialiased">
+      <body className="bg-background text-foreground antialiased" data-overlayscrollbars-initialize>
         {children}
         <Scripts />
       </body>
@@ -81,6 +94,7 @@ function RootLayout() {
   return (
     <>
       <Outlet />
+      <PageScrollbar />
       <TanStackDevtools
         config={{
           position: 'bottom-right',

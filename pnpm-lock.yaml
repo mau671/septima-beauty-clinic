@@ -273,12 +273,15 @@ importers:
       '@daypicker/react':
         specifier: ^10.0.3
         version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
-      '@fontsource-variable/instrument-sans':
+      '@fontsource-variable/geist':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/jost':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/geist-serif':
+        specifier: ^5.2.2
+        version: 5.2.2
       '@hugeicons/core-free-icons':
         specifier: ^4.5.0
         version: 4.5.0
@@ -318,6 +321,12 @@ importers:
       morphicons:
         specifier: ^2.0.2
         version: 2.0.2(react@19.3.1)
+      overlayscrollbars:
+        specifier: 2.17.1
+        version: 2.17.1
+      overlayscrollbars-react:
+        specifier: 0.5.8
+        version: 0.5.8(overlayscrollbars@2.17.1)(react@19.3.1)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -1238,11 +1247,14 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/instrument-sans@5.3.1':
-    resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
   '@fontsource-variable/jost@5.3.1':
     resolution: {integrity: sha512-G0jKj36J7k8vSCp+akdgGceSJBe8bRifYdB620zScwvh9YU1hdlFa3CSRVQ8LmMhdsCy+MRZWB3X8eyf+wvCaw==}
+
+  '@fontsource/geist-serif@5.2.2':
+    resolution: {integrity: sha512-6aIajsuamG9cqs7kGnjzpsZO0LSiN2MaVyDcVq2BMFDrQoulDTcTfvOk616wxTnPS3zwNpFmBKw6FK831u9iAw==}
 
   '@hugeicons/core-free-icons@4.5.0':
     resolution: {integrity: sha512-rtYzoqplxsB+pY9FRMkSb3CC8wCQkI8yNcBv4b1323SyYbQHpghK4hn4Mg7RxvA8hPtDka0aPXnyz/iZRzCn9w==}
@@ -3786,6 +3798,15 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
+  overlayscrollbars-react@0.5.8:
+    resolution: {integrity: sha512-/O4yRQdLnagaN38klq9bK4QAVMjl9oipDstrSNtxZNU1ce54PO3+LARNYnfqikFJ/IgW5/WoYpSWMVWF13Zecw==}
+    peerDependencies:
+      overlayscrollbars: ^2.0.0
+      react: '>=16.8.0'
+
+  overlayscrollbars@2.17.1:
+    resolution: {integrity: sha512-EVBOsCB/BhvdP4WMLvIej8jHikJtGCxrWRBC8qX8xj3QmvSuY+PJgOr02du9Y2ad9dn9T8c7vp4MiMDQNWT9RQ==}
+
   oxc-parser@0.120.0:
     resolution: {integrity: sha512-WyPWZlcIm+Fkte63FGfgFB8mAAk33aH9h5N9lphXVOHSXEBFFsmYdOBedVKly363aWABjZdaj/m9lBfEY4wt+w==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5044,9 +5065,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/instrument-sans@5.3.1': {}
+  '@fontsource-variable/geist@5.3.1': {}
 
   '@fontsource-variable/jost@5.3.1': {}
+
+  '@fontsource/geist-serif@5.2.2': {}
 
   '@hugeicons/core-free-icons@4.5.0': {}
 
@@ -6999,6 +7022,13 @@ snapshots:
   node-releases@2.0.70: {}
 
   obug@3.0.0: {}
+
+  overlayscrollbars-react@0.5.8(overlayscrollbars@2.17.1)(react@19.3.1):
+    dependencies:
+      overlayscrollbars: 2.17.1
+      react: 19.3.1
+
+  overlayscrollbars@2.17.1: {}
 
   oxc-parser@0.120.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3):
     dependencies:
