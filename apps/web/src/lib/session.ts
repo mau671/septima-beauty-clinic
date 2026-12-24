@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import type { Clinic, SessionUser } from '@septima/shared'
+import type { Clinic, SessionUser, Storefront } from '@septima/shared'
 import type { CatalogData, LandingData } from './storefront.server.ts'
 
 /**
@@ -51,6 +51,14 @@ export const loadClinic = createServerFn({ method: 'GET' }).handler(async (): Pr
 
   return server.readClinic()
 })
+
+export const loadCategories = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<Storefront['categories']> => {
+    const server = await import('./storefront.server.ts')
+
+    return server.readCategories()
+  },
+)
 
 export const loadLanding = createServerFn({ method: 'GET' }).handler(
   async (): Promise<LandingData> => {

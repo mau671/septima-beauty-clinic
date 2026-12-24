@@ -17,7 +17,11 @@ export interface MegaNavLink {
   label: string
   description?: string
   meta?: string
-  hash: string
+  /** Ancla de la portada. Es el destino cuando no hay `to`. */
+  hash?: string
+  /** Página a la que lleva el enlace, con su búsqueda, si no es la portada. */
+  to?: '/catalogo'
+  search?: { categoria: Array<string> }
 }
 
 export interface MegaNavGroup {
@@ -29,7 +33,9 @@ export interface MegaNavFeature {
   title: string
   description?: string
   cta: string
-  hash: string
+  hash?: string
+  to?: '/catalogo'
+  search?: { categoria: Array<string> }
 }
 
 export interface MegaNavSection {
@@ -90,6 +96,47 @@ function FeatureArt() {
 }
 
 /**
+ * Tarjeta destacada del panel: lleva a una página con su búsqueda, como el
+ * catálogo filtrado, o a un ancla de la portada.
+ */
+function FeatureLink({
+  feature,
+  onNavigate,
+}: {
+  feature: MegaNavFeature
+  onNavigate?: () => void
+}) {
+  const featureClass =
+    'group/feature flex w-[13.5rem] flex-[0_1_13.5rem] flex-col gap-1 self-start rounded-[18px] bg-muted p-3.5 transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none'
+  const body = (
+    <>
+      <FeatureArt />
+      <span className="font-medium text-pretty">{feature.title}</span>
+      {feature.description ? (
+        <span className="text-pretty text-muted-foreground text-xs">{feature.description}</span>
+      ) : null}
+      <span className="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-xs">
+        {feature.cta}
+        <ArrowRightIcon
+          aria-hidden="true"
+          className="size-3 transition-transform duration-300 group-hover/feature:translate-x-0.5 motion-reduce:transition-none"
+        />
+      </span>
+    </>
+  )
+
+  return feature.to ? (
+    <Link to={feature.to} search={feature.search} className={featureClass} onClick={onNavigate}>
+      {body}
+    </Link>
+  ) : (
+    <Link to="/" hash={feature.hash} className={featureClass} onClick={onNavigate}>
+      {body}
+    </Link>
+  )
+}
+
+/**
  * Contenido de una sección. Lo usan tanto el panel del escritorio como la hoja
  * de pantallas angostas, para que las dos muestren lo mismo.
  */
@@ -120,14 +167,11 @@ export function MegaNavContent({
               <p className="px-3 pt-1.5 pb-1 text-muted-foreground text-xs">{group.title}</p>
             ) : null}
             <ul className="grid list-none gap-px p-0">
-              {group.links.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to="/"
-                    hash={link.hash}
-                    className="block rounded-2xl px-3 py-2.5 transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-                    onClick={onNavigate}
-                  >
+              {group.links.map((link) => {
+                const itemClass =
+                  'block rounded-2xl px-3 py-2.5 transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none'
+                const body = (
+                  <>
                     <span className="flex items-center justify-between gap-3">
                       <span className="truncate font-medium">{link.label}</span>
                       {link.meta ? (
@@ -141,36 +185,33 @@ export function MegaNavContent({
                         {link.description}
                       </span>
                     ) : null}
-                  </Link>
-                </li>
-              ))}
+                  </>
+                )
+
+                return (
+                  <li key={link.label}>
+                    {link.to ? (
+                      <Link
+                        to={link.to}
+                        search={link.search}
+                        className={itemClass}
+                        onClick={onNavigate}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <Link to="/" hash={link.hash} className={itemClass} onClick={onNavigate}>
+                        {body}
+                      </Link>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </div>
         ))}
 
-        {section.feature ? (
-          <Link
-            to="/"
-            hash={section.feature.hash}
-            className="group/feature flex w-[13.5rem] flex-[0_1_13.5rem] flex-col gap-1 rounded-[18px] bg-muted p-3.5 transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
-            onClick={onNavigate}
-          >
-            <FeatureArt />
-            <span className="font-medium text-pretty">{section.feature.title}</span>
-            {section.feature.description ? (
-              <span className="text-pretty text-muted-foreground text-xs">
-                {section.feature.description}
-              </span>
-            ) : null}
-            <span className="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-xs">
-              {section.feature.cta}
-              <ArrowRightIcon
-                aria-hidden="true"
-                className="size-3 transition-transform duration-300 group-hover/feature:translate-x-0.5 motion-reduce:transition-none"
-              />
-            </span>
-          </Link>
-        ) : null}
+        {section.feature ? <FeatureLink feature={section.feature} onNavigate={onNavigate} /> : null}
       </div>
 
       {section.footer ? (

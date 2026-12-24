@@ -9,7 +9,12 @@ const siteRoute = getRouteApi('/_site')
 
 // Los datos de la clínica los carga el layout del sitio una sola vez.
 export function useClinic(): Clinic {
-  return siteRoute.useLoaderData()
+  return siteRoute.useLoaderData().clinic
+}
+
+// Las categorías del catálogo, para el menú de la cabecera.
+export function useCategories(): Storefront['categories'] {
+  return siteRoute.useLoaderData().categories
 }
 
 export function mapsUrl(clinic: Clinic): string {

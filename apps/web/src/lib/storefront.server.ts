@@ -40,6 +40,11 @@ export async function readClinic(): Promise<Clinic> {
   return DEMO.clinic
 }
 
+// Las categorías del catálogo: la cabecera las usa para el menú.
+export function readCategories(): Storefront['categories'] {
+  return DEMO.categories
+}
+
 // Lo publicado en la API manda; lo que falte sale de la demo.
 export async function readLanding(): Promise<LandingData> {
   const reviews = await listReviews()
