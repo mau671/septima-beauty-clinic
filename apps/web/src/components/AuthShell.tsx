@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import BrandLogo from '#/components/BrandLogo.tsx'
+import { Google } from '#/components/ui/svgs/google.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Card, CardContent } from '#/components/ui/card.tsx'
 import { Field } from '#/components/ui/field.tsx'
@@ -92,6 +93,7 @@ export function AuthGoogleButton({ label }: { label: string }) {
   return (
     <Field>
       <Button aria-label={label} className="w-full rounded-full" type="button" variant="outline">
+        <Google aria-hidden="true" className="size-4" />
         Google
       </Button>
     </Field>

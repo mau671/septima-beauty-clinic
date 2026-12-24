@@ -7,8 +7,8 @@ import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon'
 import Clock01Icon from '@hugeicons/core-free-icons/Clock01Icon'
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon'
 import Download01Icon from '@hugeicons/core-free-icons/Download01Icon'
-import InstagramIcon from '@hugeicons/core-free-icons/InstagramIcon'
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon'
+import Mail01Icon from '@hugeicons/core-free-icons/Mail01Icon'
 import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon'
 import MinusSignIcon from '@hugeicons/core-free-icons/MinusSignIcon'
 import Moon02Icon from '@hugeicons/core-free-icons/Moon02Icon'
@@ -35,8 +35,8 @@ const ICONS = {
   close: Cancel01Icon,
   delete: Delete02Icon,
   download: Download01Icon,
-  instagram: InstagramIcon,
   location: Location01Icon,
+  mail: Mail01Icon,
   menu: Menu01Icon,
   minus: MinusSignIcon,
   moon: Moon02Icon,
