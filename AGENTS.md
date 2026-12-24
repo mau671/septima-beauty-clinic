@@ -228,6 +228,14 @@ Comillas simples, sin punto y coma, dos espacios, imports ordenados por el prese
 Los componentes de interfaz salen de coss ui con `shadcn add @coss/<item>`; no se
 editan a mano salvo que se sepa que se pierde al actualizar.
 
+**Marcas.** Los logos de redes y de proveedores salen del registro de svgl con
+`shadcn add @svgl/<marca>` y quedan en `src/components/ui/svgs`. El registro los
+entrega con los ids del SVG original (`a`, `b`, `c`), que chocan entre sí cuando
+dos marcas comparten página porque `url(#a)` resuelve al primero del documento:
+se les antepone un prefijo por archivo (`ig-`, `fb-`, `gg-`) y eso se pierde si
+se vuelven a generar. Los iconos de la interfaz son de Hugeicons y se piden por
+nombre desde `src/components/Icon.tsx`.
+
 **Skills.** Viven en `.agents/skills/`. Las de registry se instalan con `pnpm dlx
 skills@latest add <owner/repo> --skill <nombre>` y quedan anotadas en
 `skills-lock.json` con su commit, así que se actualizan desde su origen. Las
@@ -240,10 +248,16 @@ par para fondo oscuro, y `logo-black.png` y `logo-white.png` son los monocromos.
 `favicon.png` y `apple-touch-icon.png` se derivan de `logo-on-light.png` con
 ImageMagick, no se dibujan a mano.
 
-La tipografía es **Instrument Sans Variable**, auto-hospedada con Fontsource. El
-subconjunto latino se precarga desde `__root.tsx` y hay un `@font-face` de respaldo
-con las métricas corregidas. Cambiar de familia son tres cosas: el import, el token
-`--font-sans` y la ruta del precargado.
+La tipografía es de la familia **Geist**, auto-hospedada con Fontsource: **Geist
+Variable** para la interfaz y el texto (`--font-sans` y `--font-heading`) y **Geist
+Serif** para los titulares de la landing (`--font-display`). La serif viene en un
+solo peso, así que la jerarquía de esos títulos sale del tamaño y del color, no del
+grosor, y por eso `--font-heading` se queda en la sans: es la que usan las tarjetas
+y los diálogos de coss. El wordmark de la cabecera va en **Jost Variable**
+(`--font-logo`), que es la letra del logo. Los dos subconjuntos latinos se precargan
+desde `__root.tsx` y hay un `@font-face` de respaldo con las métricas corregidas,
+compartido por la sans y la serif porque la familia usa las mismas. Cambiar de
+familia son tres cosas: el import, el token y la ruta del precargado.
 
 La lámina de `docs/brand/color-palette.jpeg` manda, sin agregados: carbón
 `#3d3d3d` texto principal, carbón oscuro `#303030` menú y botones, blanco
