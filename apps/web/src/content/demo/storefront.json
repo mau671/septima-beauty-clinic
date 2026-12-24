@@ -530,7 +530,8 @@
       "benefit": "Ilumina el tono y ayuda a atenuar manchas",
       "price": 18500,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     },
     {
       "id": "producto-2",
@@ -541,7 +542,8 @@
       "benefit": "Hidrata todo el día y rellena líneas finas",
       "price": 16000,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     },
     {
       "id": "producto-3",
@@ -552,7 +554,8 @@
       "benefit": "Protege del sol y previene el envejecimiento",
       "price": 14500,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     },
     {
       "id": "producto-4",
@@ -563,7 +566,8 @@
       "benefit": "Limpia sin resecar ni irritar",
       "price": 11000,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     },
     {
       "id": "producto-5",
@@ -574,7 +578,8 @@
       "benefit": "Deja la piel suave y nutrida",
       "price": 9500,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     },
     {
       "id": "producto-6",
@@ -585,7 +590,8 @@
       "benefit": "Renueva la piel y activa la circulación",
       "price": 8500,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     },
     {
       "id": "producto-7",
@@ -596,7 +602,8 @@
       "benefit": "Todo lo de tu rutina diaria en un solo paquete",
       "price": 32000,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 6
     },
     {
       "id": "producto-8",
@@ -607,7 +614,8 @@
       "benefit": "Un detalle para que alguien se consienta",
       "price": 25000,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 10
     },
     {
       "id": "producto-9",
@@ -618,7 +626,8 @@
       "benefit": "Mejora la firmeza y la textura de la piel",
       "price": 15000,
       "durationMinutes": null,
-      "image": null
+      "image": null,
+      "maxQuantity": 4
     }
   ],
   "promotions": [

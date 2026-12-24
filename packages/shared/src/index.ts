@@ -194,6 +194,8 @@ export const catalogItemSchema = z.object({
   price: z.number().int().nonnegative().nullable(),
   // Solo los servicios tienen duración.
   durationMinutes: z.number().int().positive().nullable(),
+  // Cuántos se pueden pedir de una vez. Un servicio es uno por cita.
+  maxQuantity: z.number().int().min(1).default(1),
   image: z.string().nullable(),
 })
 
@@ -254,8 +256,11 @@ export const clinicSchema = z.object({
   mapsQuery: z.string(),
   // Con código de país, sin espacios ni +.
   whatsapp: z.string().regex(/^\d+$/).nullable(),
+  email: z.email().nullable(),
   instagram: z.url(),
   instagramHandle: z.string(),
+  facebook: z.url().nullable(),
+  facebookHandle: z.string().nullable(),
   hours: z.array(openingHoursSchema),
   hoursNote: z.string(),
   treatmentMinutes: z.number().int().positive(),

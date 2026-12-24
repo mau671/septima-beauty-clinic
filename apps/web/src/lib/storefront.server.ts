@@ -24,6 +24,7 @@ function serviceToItem(service: Service): CatalogItem {
     benefit: null,
     price: Math.round(service.priceCents / 100),
     durationMinutes: service.durationMinutes || DEMO.clinic.treatmentMinutes,
+    maxQuantity: 1,
     image: null,
   }
 }
