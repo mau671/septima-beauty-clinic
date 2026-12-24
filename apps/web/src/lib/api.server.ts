@@ -228,7 +228,7 @@ export async function requestPasswordReset(input: { email: string }): Promise<Au
   })
 
   if (!response.ok) {
-    return { ok: false, message: 'No pudimos enviar el correo. Probá de nuevo en unos minutos.' }
+    return { ok: false, message: 'No pudimos enviar el correo. Prueba de nuevo en unos minutos.' }
   }
 
   return { ok: true }

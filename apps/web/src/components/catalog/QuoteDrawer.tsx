@@ -91,7 +91,7 @@ export function QuoteDrawer() {
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <Icon name="bag" className="size-6 text-muted-foreground/60" />
               <p className="max-w-[15rem] text-pretty text-muted-foreground text-sm">
-                Todavía no agregaste nada. Usá el + de cada servicio o producto.
+                Todavía no agregaste nada. Usa el + de cada servicio o producto.
               </p>
             </div>
           ) : (

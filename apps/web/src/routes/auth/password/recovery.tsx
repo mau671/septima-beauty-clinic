@@ -53,7 +53,7 @@ function RecoveryPage() {
           <CardHeader>
             <CardTitle>Recuperar contraseña</CardTitle>
             <CardDescription>
-              Escribí tu correo y te mandamos un enlace para definir una nueva.
+              Escribe tu correo y te enviamos un enlace para definir una nueva.
             </CardDescription>
           </CardHeader>
           <CardPanel>
