@@ -23,7 +23,7 @@ function applyThemeMode(mode: ThemeMode) {
   root.style.colorScheme = mode
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ size = 'icon-sm' }: { size?: 'icon-sm' | 'icon' }) {
   const [mode, setMode] = useState<ThemeMode>('light')
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function ThemeToggle() {
   const label = mode === 'dark' ? 'Tema oscuro. Cambiar a claro.' : 'Tema claro. Cambiar a oscuro.'
 
   return (
-    <Button variant="ghost" size="icon-sm" onClick={toggleMode} aria-label={label}>
+    <Button variant="ghost" size={size} onClick={toggleMode} aria-label={label}>
       <Icon name={mode === 'dark' ? 'moon' : 'sun'} />
     </Button>
   )

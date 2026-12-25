@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import BrandLogo from '#/components/BrandLogo.tsx'
+import ThemeToggle from '#/components/ThemeToggle.tsx'
 import type { SessionUser } from '@septima/shared'
 import { hoursSummary, useClinic } from '#/lib/clinic.ts'
 
@@ -68,7 +69,8 @@ export default function SiteFooter({ user }: { user: SessionUser | null }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex w-full max-w-6xl items-center gap-3 pt-6 text-muted-foreground text-xs sm:justify-end">
+      <div className="mx-auto mt-12 flex w-full max-w-6xl items-center justify-between gap-3 pt-6 text-muted-foreground text-xs">
+        <ThemeToggle size="icon" />
         {user ? (
           <Link to="/console" className={ACCESS_LINK}>
             Abrir consola
