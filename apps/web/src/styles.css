@@ -313,8 +313,10 @@
   code, kbd, samp, pre {
     font-family: var(--font-mono);
   }
+  /* El root es el viewport de OverlayScrollbars y el lienzo que asoma cuando se
+     pasa del final del scroll: sin fondo propio se ve el blanco del motor. */
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
     scroll-behavior: smooth;
   }
 }
