@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import type { CatalogItem, Category } from '@septima/shared'
 import { Icon } from '#/components/Icon.tsx'
 import { ImageSlot } from '#/components/ImageSlot.tsx'
-import { QuoteDrawer } from '#/components/catalog/QuoteDrawer.tsx'
+import { QuoteCart, QuotePanel } from '#/components/catalog/QuoteCart.tsx'
 import { useQuote } from '#/components/catalog/quote.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '#/components/ui/input-group.tsx'
@@ -111,15 +111,13 @@ export function CatalogView({
       </h1>
       <p className="mt-4 max-w-xl text-pretty text-muted-foreground">{intro}</p>
 
-      <div className="mt-12 grid gap-10 md:grid-cols-[15rem_1fr] md:gap-12">
+      <div className="mt-12 grid gap-10 md:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_18rem] xl:gap-8">
         <aside className="md:sticky md:top-24 md:self-start">
-          <QuoteDrawer />
-
           <label htmlFor="catalog-search" className="sr-only">
             Buscar
           </label>
           {/* InputGroup de coss: el icono y la X van como addons del campo. */}
-          <InputGroup className="mt-6">
+          <InputGroup>
             <InputGroupInput
               id="catalog-search"
               type="search"
@@ -204,21 +202,19 @@ export function CatalogView({
         </aside>
 
         <div className="min-w-0">
-          {filtered.length === catalog.length ? null : (
-            <p className="text-right text-muted-foreground text-sm tabular-nums" aria-live="polite">
-              {filtered.length} de {catalog.length}
-            </p>
-          )}
-
           {filtered.length === 0 ? (
-            <p className="mt-8 max-w-sm text-pretty text-muted-foreground">
+            <p className="max-w-sm text-pretty text-muted-foreground">
               {search.q ? `No hay nada con “${search.q}”.` : 'No hay nada en esa categoría.'}
             </p>
           ) : (
             <CatalogList key={`${selected.join(',')}|${search.q ?? ''}`} items={filtered} />
           )}
         </div>
+
+        <QuotePanel />
       </div>
+
+      <QuoteCart />
     </div>
   )
 }
@@ -249,7 +245,7 @@ function CatalogList({ items }: { items: Array<CatalogItem> }) {
   }, [hasMore])
 
   return (
-    <ul className="mt-3 divide-y divide-border/70 border-border/70 border-t">
+    <ul className="divide-y divide-border/70">
       {items.slice(0, shown).map((item, index) => (
         <CatalogRow key={item.id} item={item} tone={index % 2 === 0 ? 'beige' : 'blush'} />
       ))}
@@ -266,11 +262,9 @@ function CatalogRow({ item, tone }: { item: CatalogItem; tone: 'beige' | 'blush'
   const quote = useQuote()
   const line = quote.lines.find((entry) => entry.id === item.id)
   const quantity = line?.quantity ?? 0
-  // Los productos que el administrador deja pedir de a varios muestran contador.
-  const many = item.maxQuantity > 1
 
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 transition-colors hover:bg-muted/40">
+    <li className="flex flex-wrap items-start gap-x-4 gap-y-3 py-4 transition-colors hover:bg-muted/40">
       <ImageSlot
         src={item.image}
         alt={item.name}
@@ -297,41 +291,17 @@ function CatalogRow({ item, tone }: { item: CatalogItem; tone: 'beige' | 'blush'
           </p>
         ) : null}
 
-        {quantity > 0 && many ? (
-          <div className="flex items-center gap-1 rounded-full border bg-popover pr-1 pl-1">
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              className="rounded-full"
-              aria-label={`Quitar uno de ${item.name}`}
-              onClick={() => quote.setQuantity(item.id, quantity - 1)}
-            >
-              <Icon name="minus" />
-            </Button>
-            <span className="w-4 text-center text-sm tabular-nums">{quantity}</span>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              className="rounded-full"
-              aria-label={`Agregar uno de ${item.name}`}
-              disabled={quantity >= item.maxQuantity}
-              onClick={() => quote.setQuantity(item.id, quantity + 1)}
-            >
-              <Icon name="add" />
-            </Button>
-          </div>
-        ) : (
-          <Button
-            size="icon"
-            variant={quantity > 0 ? 'secondary' : 'outline'}
-            className="rounded-full"
-            aria-pressed={quantity > 0}
-            aria-label={quantity > 0 ? `Quitar ${item.name}` : `Agregar ${item.name}`}
-            onClick={() => (quantity > 0 ? quote.remove(item.id) : quote.add(item))}
-          >
-            <Icon name={quantity > 0 ? 'minus' : 'add'} />
-          </Button>
-        )}
+        {/* La lista solo agrega: la cantidad se cambia desde el pedido. */}
+        <Button
+          size="icon"
+          variant="outline"
+          className="rounded-full"
+          disabled={quantity > 0}
+          aria-label={quantity > 0 ? `${item.name} ya está en tu pedido` : `Agregar ${item.name}`}
+          onClick={() => quote.add(item)}
+        >
+          <Icon name="add" />
+        </Button>
       </div>
     </li>
   )
