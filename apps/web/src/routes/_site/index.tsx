@@ -21,7 +21,7 @@ function LandingPage() {
   return (
     <div className="relative isolate">
       <SoftBackdrop />
-      <Hero categories={storefront.categories.services} slides={storefront.heroSlides} />
+      <Hero slides={storefront.heroSlides} />
       <Promotions promotions={storefront.promotions} />
       <Reviews reviews={storefront.reviews} />
       <Owner owner={storefront.owner} />

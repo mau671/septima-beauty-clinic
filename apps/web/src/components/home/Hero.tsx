@@ -2,20 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Icon } from '#/components/Icon.tsx'
 import { ImageSlot } from '#/components/ImageSlot.tsx'
-import type { Category, HeroSlide } from '@septima/shared'
+import type { HeroSlide } from '@septima/shared'
 import { bookingUrl, mapsUrl, useClinic } from '#/lib/clinic.ts'
 import { cn } from '#/lib/utils.ts'
 import { PillLink, pillClass } from './PillLink'
 
 const SLIDE_MS = 6500
 
-export function Hero({
-  categories,
-  slides,
-}: {
-  categories: Array<Category>
-  slides: Array<HeroSlide>
-}) {
+export function Hero({ slides }: { slides: Array<HeroSlide> }) {
   const clinic = useClinic()
 
   return (
@@ -33,23 +27,11 @@ export function Hero({
             </span>
           </h1>
 
-          <p className="mt-12 max-w-md text-pretty text-xl leading-relaxed">{clinic.slogan}</p>
+          {/* Una sola línea de posicionamiento: las categorías viven en el menú
+              de la cabecera y el párrafo largo, en el pie. */}
+          <p className="mt-10 max-w-lg text-pretty text-2xl leading-snug">{clinic.slogan}</p>
 
-          <ul className="mt-10 flex max-w-lg flex-wrap gap-2.5">
-            {categories.map((category) => (
-              <li key={category.slug}>
-                <Link
-                  to="/catalogo"
-                  search={{ categoria: [category.slug] }}
-                  className="inline-flex h-9 items-center rounded-full bg-brand-beige/45 px-4 text-sm transition-colors duration-500 hover:bg-brand-beige dark:bg-accent dark:hover:bg-secondary"
-                >
-                  {category.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-12">
+          <div className="mt-10">
             <a
               href={mapsUrl(clinic)}
               target="_blank"
@@ -61,7 +43,7 @@ export function Hero({
             </a>
           </div>
 
-          <div className="mt-12 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3">
             <PillLink href={bookingUrl(clinic)}>Reservar cita</PillLink>
             <Link to="/catalogo" className={pillClass('soft')}>
               Ver servicios
