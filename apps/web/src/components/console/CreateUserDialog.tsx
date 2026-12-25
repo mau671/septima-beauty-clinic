@@ -13,6 +13,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from '#/components/ui/dialog.tsx'
+import { PasswordInput } from '#/components/PasswordInput.tsx'
 import { Field, FieldDescription, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import {
@@ -126,13 +127,12 @@ export default function CreateUserDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="user-password">Contraseña</FieldLabel>
-              <Input
+              <PasswordInput
                 autoComplete="new-password"
                 id="user-password"
                 minLength={8}
                 onChange={(event) => setPassword(event.target.value)}
                 required
-                type="password"
                 value={password}
               />
               <FieldDescription>

@@ -10,6 +10,7 @@ import AuthShell, {
 import { Alert, AlertDescription } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Field, FieldDescription, FieldLabel } from '#/components/ui/field.tsx'
+import { PasswordInput } from '#/components/PasswordInput.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import { signUp } from '#/lib/session'
 
@@ -97,10 +98,9 @@ function SignUpPage() {
             <Field className="grid grid-cols-2 gap-4">
               <Field>
                 <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-                <Input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   autoComplete="new-password"
                   minLength={8}
                   required
@@ -108,10 +108,9 @@ function SignUpPage() {
               </Field>
               <Field>
                 <FieldLabel htmlFor="confirm-password">Confirmar contraseña</FieldLabel>
-                <Input
+                <PasswordInput
                   id="confirm-password"
                   name="confirm-password"
-                  type="password"
                   autoComplete="new-password"
                   minLength={8}
                   required

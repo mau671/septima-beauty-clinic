@@ -9,6 +9,7 @@ import AuthShell, {
 } from '#/components/AuthShell.tsx'
 import { Alert, AlertDescription } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
+import { PasswordInput } from '#/components/PasswordInput.tsx'
 import { Field, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import { signIn } from '#/lib/session'
@@ -94,10 +95,9 @@ function SignInPage() {
                 ¿Olvidaste tu contraseña?
               </Link>
             </div>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
             />
