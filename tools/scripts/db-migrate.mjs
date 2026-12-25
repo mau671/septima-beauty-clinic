@@ -26,9 +26,19 @@ if (!id) {
 }
 
 // Desde la carpeta de la app: `cf` busca el config en el directorio actual.
+// Se corre con Node y no desde `.bin`, porque en Windows ese ejecutable tiene otro nombre.
 const result = spawnSync(
-  resolve(APP, 'node_modules/.bin/cf'),
-  ['d1', 'migrations', 'apply', id, '--local', '--dir', MIGRATIONS],
+  process.execPath,
+  [
+    resolve(APP, 'node_modules/cf/bin/cf'),
+    'd1',
+    'migrations',
+    'apply',
+    id,
+    '--local',
+    '--dir',
+    MIGRATIONS,
+  ],
   { cwd: APP, stdio: 'inherit' },
 )
 
