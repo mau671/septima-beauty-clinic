@@ -170,12 +170,23 @@ export async function readSession(): Promise<{ user: SessionUser; permissions: A
 
 export type AuthResult = { ok: true } | { ok: false; message: string }
 
+/**
+ * Con la API caída el `fetch` del Worker rechaza con un error de red. Las
+ * pantallas muestran `message`, así que el aviso viaja como resultado y no como
+ * promesa rechazada: nadie la atraparía y quedaría en la consola.
+ */
+const OFFLINE_MESSAGE = 'No pudimos conectarnos con el servidor. Prueba de nuevo en un momento.'
+
 export async function signIn(input: { email: string; password: string }): Promise<AuthResult> {
-  const response = await apiFetch('/api/v1/auth/sign-in/email', {
+  const response = await apiFetchSafe('/api/v1/auth/sign-in/email', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(input),
   })
+
+  if (!response) {
+    return { ok: false, message: OFFLINE_MESSAGE }
+  }
 
   if (!response.ok) {
     return { ok: false, message: 'El correo o la contraseña no coinciden.' }
@@ -191,11 +202,15 @@ export async function signIn(input: { email: string; password: string }): Promis
  * así que la cuenta nace con la parte del correo anterior a la arroba.
  */
 export async function signUp(input: { email: string; password: string }): Promise<AuthResult> {
-  const response = await apiFetch('/api/v1/auth/sign-up/email', {
+  const response = await apiFetchSafe('/api/v1/auth/sign-up/email', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...input, name: input.email.split('@')[0] }),
   })
+
+  if (!response) {
+    return { ok: false, message: OFFLINE_MESSAGE }
+  }
 
   if (!response.ok) {
     return {
@@ -212,20 +227,26 @@ export async function signUp(input: { email: string; password: string }): Promis
 export async function signOut(): Promise<void> {
   const cookie = readCookie()
 
-  const response = await apiFetch('/api/v1/auth/sign-out', {
+  const response = await apiFetchSafe('/api/v1/auth/sign-out', {
     method: 'POST',
     headers: cookie ? { cookie } : {},
   })
 
-  forwardCookies(response)
+  if (response) {
+    forwardCookies(response)
+  }
 }
 
 export async function requestPasswordReset(input: { email: string }): Promise<AuthResult> {
-  const response = await apiFetch('/api/v1/auth/request-password-reset', {
+  const response = await apiFetchSafe('/api/v1/auth/request-password-reset', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(input),
   })
+
+  if (!response) {
+    return { ok: false, message: OFFLINE_MESSAGE }
+  }
 
   if (!response.ok) {
     return { ok: false, message: 'No pudimos enviar el correo. Prueba de nuevo en unos minutos.' }
