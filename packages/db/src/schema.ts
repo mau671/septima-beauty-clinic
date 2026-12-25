@@ -105,9 +105,11 @@ export const review = sqliteTable('review', {
   sqliteTable('client', {
     id: text('id').primaryKey(),
     fullName: text('fullName').notNull(),
-    email: text('email'),
-    phone: text('phone'),
+    email: text('email').unique(),
+    phone: text('phone').unique(),
     notes: text('notes'),
+    consentAt: integer('consentAt', { mode: 'timestamp' }),
+    anonymizedAt: integer('anonymizedAt', { mode: 'timestamp' }),
     createdAt: integer('createdAt', { mode: 'timestamp' })
       .notNull()
       .$defaultFn(() => new Date()),

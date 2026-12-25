@@ -24,6 +24,8 @@ const ERRORS: Record<string, string> = {
   invalid_email: 'Escribe un correo completo, como nombre@correo.com.',
   password_too_short: 'La contraseña necesita al menos 8 caracteres.',
   invalid_body: 'Revisa los datos del formulario y vuelve a guardar.',
+  duplicate_client: 'Ya hay una ficha con ese teléfono o correo.',
+  consent_required: 'Marca el consentimiento de la clienta. Sin él no se puede guardar la ficha.',
   not_found: 'Ese registro ya no existe. Recarga la página.',
   unexpected: 'No pudimos guardar el cambio. Vuelve a intentar en un momento.',
 }

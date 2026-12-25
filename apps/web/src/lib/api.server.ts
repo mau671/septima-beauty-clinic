@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { appendResponseHeader, getRequestHeaders } from '@tanstack/react-start/server'
 import {
+  clientDuplicateSchema,
+  clientListSchema,
   permissionCatalogResponseSchema,
   reviewListSchema,
   roleListSchema,
@@ -9,6 +11,8 @@ import {
   userListSchema,
 } from '@septima/shared'
 import type {
+  ClientCreate,
+  ClientUpdate,
   PermissionCatalog,
   Review,
   Role,
@@ -19,6 +23,8 @@ import type {
   UserCreate,
   UserSummary,
 } from '@septima/shared'
+import { CLIENTS_PAGE_SIZE } from './console.ts'
+import type { ClientPage, ClientQuery, ClientSaveResult } from './console.ts'
 
 /**
  * Puente con el Worker de la API. La web es un BFF: el navegador nunca ve la
@@ -146,7 +152,10 @@ async function readError(response: Response | null): Promise<{ ok: false; error:
   return { ok: false, error: response.status === 403 ? 'forbidden' : 'unexpected' }
 }
 
-export async function readSession(): Promise<{ user: SessionUser; permissions: Array<string> } | null> {
+export async function readSession(): Promise<{
+  user: SessionUser
+  permissions: Array<string>
+} | null> {
   const cookie = readCookie()
 
   if (!cookie) {
@@ -297,9 +306,7 @@ export async function listUsers(): Promise<ApiResult<Array<UserSummary>>> {
 
   const parsed = userListSchema.safeParse(await response.json())
 
-  return parsed.success
-    ? { ok: true, data: parsed.data.data }
-    : { ok: false, error: 'unexpected' }
+  return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
 }
 
 export async function createUser(input: UserCreate): Promise<ApiResult<null>> {
@@ -353,9 +360,7 @@ export async function listRoles(): Promise<ApiResult<Array<Role>>> {
 
   const parsed = roleListSchema.safeParse(await response.json())
 
-  return parsed.success
-    ? { ok: true, data: parsed.data.data }
-    : { ok: false, error: 'unexpected' }
+  return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
 }
 
 export async function createRole(input: RoleCreate): Promise<ApiResult<null>> {
@@ -404,7 +409,57 @@ export async function readPermissionCatalog(): Promise<ApiResult<PermissionCatal
 
   const parsed = permissionCatalogResponseSchema.safeParse(await response.json())
 
+  return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
+}
+
+export async function listClients({
+  q = '',
+  page = 1,
+}: ClientQuery): Promise<ApiResult<ClientPage>> {
+  const params = new URLSearchParams({
+    q,
+    limit: String(CLIENTS_PAGE_SIZE),
+    offset: String((page - 1) * CLIENTS_PAGE_SIZE),
+  })
+  const response = await apiFetchSafe(`/api/v1/clients?${params.toString()}`, withSession())
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  const parsed = clientListSchema.safeParse(await response.json())
+
   return parsed.success
-    ? { ok: true, data: parsed.data.data }
+    ? { ok: true, data: { clients: parsed.data.data, total: parsed.data.total } }
     : { ok: false, error: 'unexpected' }
+}
+
+async function saveClient(path: string, init: RequestInit): Promise<ClientSaveResult> {
+  const response = await apiFetchSafe(path, init)
+
+  if (response?.status === 409) {
+    const parsed = clientDuplicateSchema.safeParse(await response.json())
+
+    return {
+      ok: false,
+      error: 'duplicate_client',
+      duplicate: parsed.success ? parsed.data.data : undefined,
+    }
+  }
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export function createClient(input: ClientCreate): Promise<ClientSaveResult> {
+  return saveClient('/api/v1/clients', withSessionJson('POST', input))
+}
+
+export function updateClient(id: string, fields: ClientUpdate): Promise<ClientSaveResult> {
+  return saveClient(`/api/v1/clients/${id}`, withSessionJson('PATCH', fields))
+}
+
+export async function anonymizeClient(id: string): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(`/api/v1/clients/${id}`, withSessionJson('DELETE'))
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
 }

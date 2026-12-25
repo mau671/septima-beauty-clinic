@@ -53,14 +53,24 @@ export const profileUpdateSchema = z.object({
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>
 
+// Quita separadores y el código 506, para que un mismo número se guarde siempre igual.
+export function normalizePhone(phone: string): string {
+  return phone.replaceAll(/[\s().-]/g, '').replace(/^(?:\+|00)?506(?=\d{8}$)/, '')
+}
+
 export const clientCreateSchema = z.object({
-  fullName: z.string().min(1).max(120),
-  email: z.email().nullish(),
-  phone: z.string().max(40).nullish(),
+  fullName: z.string().trim().min(1).max(120),
+  email: z.email().toLowerCase().nullish(),
+  phone: z
+    .string()
+    .max(40)
+    .transform((phone) => normalizePhone(phone) || null)
+    .nullish(),
   notes: z.string().max(2000).nullish(),
+  consent: z.literal(true),
 })
 
-export const clientUpdateSchema = clientCreateSchema.partial()
+export const clientUpdateSchema = clientCreateSchema.omit({ consent: true }).partial()
 
 export type ClientCreate = z.infer<typeof clientCreateSchema>
 export type ClientUpdate = z.infer<typeof clientUpdateSchema>
@@ -191,6 +201,24 @@ export const permissionCatalogSchema = z.array(
 export type PermissionCatalog = z.infer<typeof permissionCatalogSchema>
 
 export const permissionCatalogResponseSchema = z.object({ data: permissionCatalogSchema })
+
+export const clientSchema = z.object({
+  id: z.string(),
+  fullName: z.string(),
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
+  notes: z.string().nullable(),
+  consentAt: z.string().nullable(),
+})
+
+export type Client = z.infer<typeof clientSchema>
+
+export const clientListSchema = z.object({
+  data: z.array(clientSchema),
+  total: z.number().int(),
+})
+
+export const clientDuplicateSchema = z.object({ data: clientSchema })
 
 export const serviceSchema = z.object({
   id: z.string(),

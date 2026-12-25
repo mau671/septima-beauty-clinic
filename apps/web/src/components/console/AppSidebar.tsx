@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { SessionUser } from '@septima/shared'
-import { LayoutPanelLeftIcon, MenuIcon, ShieldCheckIcon, UsersIcon } from 'lucide-react'
+import {
+  ContactIcon,
+  LayoutPanelLeftIcon,
+  MenuIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+} from 'lucide-react'
 import BrandLogo from '#/components/BrandLogo.tsx'
 import NavMain from '#/components/console/NavMain.tsx'
 import NavSecondary from '#/components/console/NavSecondary.tsx'
@@ -42,6 +48,7 @@ import { useIsMobile } from '#/hooks/use-media-query.ts'
 
 const MODULES = [
   { title: 'Consola', icon: LayoutPanelLeftIcon, to: '/console', permission: null },
+  { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
   { title: 'Usuarios', icon: UsersIcon, to: '/console/users', permission: 'user:list' },
   { title: 'Roles', icon: ShieldCheckIcon, to: '/console/roles', permission: 'role:read' },
 ] as const

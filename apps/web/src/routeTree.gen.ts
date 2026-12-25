@@ -15,6 +15,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
+import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
 import { Route as ConsoleRolesRouteImport } from './routes/console/roles'
 import { Route as ConsoleUsersRouteImport } from './routes/console/users'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
@@ -49,6 +50,11 @@ const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ConsoleRoute,
 } as any)
+const ConsoleClientsRoute = ConsoleClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => ConsoleRoute,
+} as any)
 const ConsoleRolesRoute = ConsoleRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/console': typeof ConsoleRouteWithChildren
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/clients': typeof ConsoleClientsRoute
   '/console/roles': typeof ConsoleRolesRoute
   '/console/users': typeof ConsoleUsersRoute
   '/console/': typeof ConsoleIndexRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/clients': typeof ConsoleClientsRoute
   '/console/roles': typeof ConsoleRolesRoute
   '/console/users': typeof ConsoleUsersRoute
   '/': typeof SiteIndexRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/console': typeof ConsoleRouteWithChildren
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/clients': typeof ConsoleClientsRoute
   '/console/roles': typeof ConsoleRolesRoute
   '/console/users': typeof ConsoleUsersRoute
   '/_site/': typeof SiteIndexRoute
@@ -111,6 +120,7 @@ export interface FileRouteTypes {
     | '/console'
     | '/auth/signin'
     | '/auth/signup'
+    | '/console/clients'
     | '/console/roles'
     | '/console/users'
     | '/console/'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
   to:
     | '/auth/signin'
     | '/auth/signup'
+    | '/console/clients'
     | '/console/roles'
     | '/console/users'
     | '/'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/console'
     | '/auth/signin'
     | '/auth/signup'
+    | '/console/clients'
     | '/console/roles'
     | '/console/users'
     | '/_site/'
@@ -192,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleIndexRouteImport
       parentRoute: typeof ConsoleRoute
     }
+    '/console/clients': {
+      id: '/console/clients'
+      path: '/clients'
+      fullPath: '/console/clients'
+      preLoaderRoute: typeof ConsoleClientsRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/console/roles': {
       id: '/console/roles'
       path: '/roles'
@@ -236,12 +255,14 @@ const SiteRouteChildren: SiteRouteChildren = {
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 interface ConsoleRouteChildren {
+  ConsoleClientsRoute: typeof ConsoleClientsRoute
   ConsoleRolesRoute: typeof ConsoleRolesRoute
   ConsoleUsersRoute: typeof ConsoleUsersRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
 }
 
 const ConsoleRouteChildren: ConsoleRouteChildren = {
+  ConsoleClientsRoute: ConsoleClientsRoute,
   ConsoleRolesRoute: ConsoleRolesRoute,
   ConsoleUsersRoute: ConsoleUsersRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,

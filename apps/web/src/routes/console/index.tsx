@@ -26,12 +26,22 @@ function ConsoleHomePage() {
   }
 
   const { user, permissions } = session
+  const canReadClients = permissions.includes('client:read')
   const canListUsers = permissions.includes('user:list')
   const canReadRoles = permissions.includes('role:read')
   const roles = overview.roles ?? []
   const userRoles = roleNames(user.role)
 
   const screens = [
+    canReadClients
+      ? {
+          title: 'Clientas',
+          detail: 'Las fichas con sus datos de contacto y su consentimiento.',
+          count: overview.clients,
+          noun: overview.clients === 1 ? 'clienta' : 'clientas',
+          to: '/console/clients' as const,
+        }
+      : null,
     canListUsers
       ? {
           title: 'Usuarios',
@@ -55,10 +65,7 @@ function ConsoleHomePage() {
   return (
     <>
       <ConsoleHeader
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola' },
-        ]}
+        crumbs={[{ label: 'Séptima Beauty Clinic', to: '/' }, { label: 'Consola' }]}
         description="El panel del centro de estética."
         title="Consola"
       />

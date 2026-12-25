@@ -1,5 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import type {
+  Client,
+  ClientCreate,
+  ClientUpdate,
   PermissionCatalog,
   Role,
   RoleCreate,
@@ -19,19 +22,33 @@ import type {
 
 export type ConsoleResult<T> = { ok: true; data: T } | { ok: false; error: string }
 
+export const CLIENTS_PAGE_SIZE = 10
+
+export type ClientQuery = { q?: string; page?: number }
+export type ClientPage = { clients: Array<Client>; total: number }
+export type ClientSaveResult =
+  | { ok: true; data: null }
+  | { ok: false; error: string; duplicate?: Client }
+
 /** Cuántas cuentas hay y qué roles existen, o null si el rol no deja verlos. */
 export type ConsoleOverview = {
   users: number | null
+  clients: number | null
   roles: Array<Role> | null
 }
 
 export const loadOverview = createServerFn({ method: 'GET' }).handler(
   async (): Promise<ConsoleOverview> => {
     const server = await import('./api.server.ts')
-    const [users, roles] = await Promise.all([server.listUsers(), server.listRoles()])
+    const [users, clients, roles] = await Promise.all([
+      server.listUsers(),
+      server.listClients({}),
+      server.listRoles(),
+    ])
 
     return {
       users: users.ok ? users.data.length : null,
+      clients: clients.ok ? clients.data.total : null,
       roles: roles.ok ? roles.data : null,
     }
   },
@@ -115,4 +132,36 @@ export const deleteRole = createServerFn({ method: 'POST' })
     const server = await import('./api.server.ts')
 
     return server.deleteRole(data.slug)
+  })
+
+export const loadClients = createServerFn({ method: 'GET' })
+  .validator((input: ClientQuery) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<ClientPage>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listClients(data)
+  })
+
+export const createClient = createServerFn({ method: 'POST' })
+  .validator((input: ClientCreate) => input)
+  .handler(async ({ data }): Promise<ClientSaveResult> => {
+    const server = await import('./api.server.ts')
+
+    return server.createClient(data)
+  })
+
+export const updateClient = createServerFn({ method: 'POST' })
+  .validator((input: { id: string; fields: ClientUpdate }) => input)
+  .handler(async ({ data }): Promise<ClientSaveResult> => {
+    const server = await import('./api.server.ts')
+
+    return server.updateClient(data.id, data.fields)
+  })
+
+export const anonymizeClient = createServerFn({ method: 'POST' })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.anonymizeClient(data.id)
   })
