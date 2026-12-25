@@ -60,6 +60,14 @@ export const loadCategories = createServerFn({ method: 'GET' }).handler(
   },
 )
 
+export const loadPromotions = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<Storefront['promotions']> => {
+    const server = await import('./storefront.server.ts')
+
+    return server.readPromotions()
+  },
+)
+
 export const loadLanding = createServerFn({ method: 'GET' }).handler(
   async (): Promise<LandingData> => {
     const server = await import('./storefront.server.ts')

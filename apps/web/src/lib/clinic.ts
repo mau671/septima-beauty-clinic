@@ -17,6 +17,11 @@ export function useCategories(): Storefront['categories'] {
   return siteRoute.useLoaderData().categories
 }
 
+// Las promociones, para el panel de la cabecera.
+export function usePromotions(): Storefront['promotions'] {
+  return siteRoute.useLoaderData().promotions
+}
+
 export function mapsUrl(clinic: Clinic): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.mapsQuery)}`
 }

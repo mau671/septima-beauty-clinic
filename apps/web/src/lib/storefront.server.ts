@@ -46,6 +46,11 @@ export function readCategories(): Storefront['categories'] {
   return DEMO.categories
 }
 
+// Las promociones de la portada: la cabecera las lista en su panel.
+export function readPromotions(): Storefront['promotions'] {
+  return DEMO.promotions
+}
+
 // Lo publicado en la API manda; lo que falte sale de la demo.
 export async function readLanding(): Promise<LandingData> {
   const reviews = await listReviews()

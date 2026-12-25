@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRightIcon, ChevronDownIcon } from 'lucide-react'
+import { ImageSlot } from '#/components/ImageSlot.tsx'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { cn } from '#/lib/utils.ts'
 
@@ -17,6 +18,8 @@ export interface MegaNavLink {
   label: string
   description?: string
   meta?: string
+  /** Imagen de la vista previa, si la sección es de ese tipo. */
+  image?: string | null
   /** Ancla de la portada. Es el destino cuando no hay `to`. */
   hash?: string
   /** Página a la que lleva el enlace, con su búsqueda, si no es la portada. */
@@ -44,6 +47,11 @@ export interface MegaNavSection {
   /** Destino de la sección cuando no tiene menú. */
   hash?: string
   groups?: Array<MegaNavGroup>
+  /**
+   * Dibuja la lista con una vista previa al costado: el enlace que tiene el
+   * puntero o el foco muestra ahí su imagen y su texto.
+   */
+  preview?: boolean
   /** Texto que ocupa el lugar de los enlaces cuando no hay nada publicado. */
   empty?: string
   feature?: MegaNavFeature
@@ -137,17 +145,85 @@ function FeatureLink({
 }
 
 /**
- * Contenido de una sección. Lo usan tanto el panel del escritorio como la hoja
- * de pantallas angostas, para que las dos muestren lo mismo.
+ * Sección con vista previa: la lista a la izquierda y, a la derecha, la imagen
+ * y el texto del enlace que tiene el puntero. El alto se mantiene estable para
+ * que el panel no se reajuste mientras se recorre la lista.
  */
-export function MegaNavContent({
+function PreviewContent({
   section,
   onNavigate,
 }: {
   section: MegaNavSection
   onNavigate?: () => void
 }) {
+  const links = section.groups?.flatMap((group) => group.links) ?? []
+  const [active, setActive] = useState(0)
+  const current = links[Math.min(active, links.length - 1)]
+
+  return (
+    <div className="flex items-stretch gap-2 p-3">
+      <ul className="grid list-none content-start gap-px p-0">
+        {links.map((link, index) => (
+          <li key={link.label}>
+            <Link
+              to="/"
+              hash={link.hash}
+              className={cn(
+                'flex min-w-[15rem] items-center justify-between gap-3 rounded-2xl px-3 py-2.5 transition-colors focus-visible:outline-none',
+                index === active ? 'bg-accent' : 'hover:bg-accent/60 focus-visible:bg-accent/60',
+              )}
+              onClick={onNavigate}
+              onFocus={() => setActive(index)}
+              onPointerEnter={() => setActive(index)}
+            >
+              <span className="truncate font-medium">{link.label}</span>
+              {link.meta ? (
+                <span className="shrink-0 text-muted-foreground text-xs">{link.meta}</span>
+              ) : null}
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {current ? (
+        <div
+          aria-hidden="true"
+          className="flex w-[15rem] shrink-0 flex-col gap-2.5 self-start rounded-[18px] bg-muted p-3.5"
+        >
+          <ImageSlot
+            src={current.image ?? null}
+            alt={current.label}
+            tone="blush"
+            className="h-[8.5rem] w-full rounded-xl"
+          />
+          <p className="line-clamp-3 min-h-[3.75rem] text-pretty text-muted-foreground text-xs leading-relaxed">
+            {current.description}
+          </p>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * Contenido de una sección. Lo usan tanto el panel del escritorio como la hoja
+ * de pantallas angostas, para que las dos muestren lo mismo.
+ */
+export function MegaNavContent({
+  section,
+  onNavigate,
+  mode = 'panel',
+}: {
+  section: MegaNavSection
+  onNavigate?: () => void
+  /** La hoja de móvil no tiene puntero: ahí la vista previa va como lista. */
+  mode?: 'panel' | 'sheet'
+}) {
   const groups = section.groups?.filter((group) => group.links.length > 0) ?? []
+
+  if (section.preview && mode === 'panel' && groups.length > 0) {
+    return <PreviewContent onNavigate={onNavigate} section={section} />
+  }
 
   return (
     <>

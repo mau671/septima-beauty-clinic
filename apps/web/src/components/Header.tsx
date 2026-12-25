@@ -6,9 +6,8 @@ import { MegaNav, MegaNavContent } from '#/components/MegaNav.tsx'
 import type { MegaNavSection } from '#/components/MegaNav.tsx'
 import { pillClass } from '#/components/home/PillLink.tsx'
 import { Button } from '#/components/ui/button.tsx'
-import { bookingUrl, isExternal, useCategories, useClinic } from '#/lib/clinic.ts'
+import { bookingUrl, isExternal, useCategories, useClinic, usePromotions } from '#/lib/clinic.ts'
 import { cn } from '#/lib/utils.ts'
-import ThemeToggle from './ThemeToggle'
 
 /**
  * La cabecera no invita a iniciar sesión: quien entra al sitio es clientela, y
@@ -20,19 +19,20 @@ import ThemeToggle from './ThemeToggle'
  * bajar se despega, se encoge y queda flotando sobre el contenido.
  */
 
+/** Las anclas de la portada. Promociones y catálogo arman su propio panel. */
 const SECTIONS = [
-  { value: 'promociones', label: 'Promociones', hash: 'promociones' },
   { value: 'resenas', label: 'Reseñas', hash: 'resenas' },
   { value: 'nosotros', label: 'Nosotros', hash: 'nosotros' },
   { value: 'visitanos', label: 'Visitanos', hash: 'visitanos' },
 ] as const
 
-/** El catálogo abre un panel con sus categorías; el resto son anclas. */
+const PROMOTIONS_VALUE = 'promociones'
 const CATALOG_VALUE = 'catalogo'
 
 export default function SiteHeader() {
   const clinic = useClinic()
   const categories = useCategories()
+  const promotions = usePromotions()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
@@ -55,9 +55,34 @@ export default function SiteHeader() {
     return () => window.removeEventListener('scroll', update)
   }, [])
 
-  // Una sola identidad por categorías: el menú mide sus paneles con esto.
+  /**
+   * Una sola identidad por sección: el menú mide sus paneles con esto. Las
+   * promociones abren la lista con su vista previa; sin nada publicado quedan
+   * como el ancla de siempre.
+   */
   const sections = useMemo<Array<MegaNavSection>>(
     () => [
+      promotions.length === 0
+        ? { value: PROMOTIONS_VALUE, label: 'Promociones', hash: 'promociones' }
+        : {
+            value: PROMOTIONS_VALUE,
+            label: 'Promociones',
+            preview: true,
+            groups: [
+              {
+                links: promotions.map((promotion) => ({
+                  label: promotion.title,
+                  description: promotion.description,
+                  // El día ya va en el título de casi todas: no se repite.
+                  meta: promotion.title.toLowerCase().startsWith(promotion.day.toLowerCase())
+                    ? undefined
+                    : promotion.day,
+                  image: promotion.image,
+                  hash: 'promociones',
+                })),
+              },
+            ],
+          },
       ...SECTIONS,
       {
         value: CATALOG_VALUE,
@@ -89,7 +114,7 @@ export default function SiteHeader() {
         },
       },
     ],
-    [categories],
+    [categories, promotions],
   )
 
   const booking = bookingUrl(clinic)
@@ -97,33 +122,31 @@ export default function SiteHeader() {
   return (
     <header
       className={cn(
-        // Al flotar se pinta la franja de arriba, que si no deja ver el
-        // contenido rebanado; abajo no hay franja: la barra termina donde
-        // empieza la sombra, así el corte no queda a la vista. El relleno de
-        // arriba suma la altura de la barra de estado, que con `viewport-fit`
-        // en `cover` se dibuja sobre la página.
-        'sticky top-0 z-50 px-3 pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] sm:px-4 print:hidden',
-        scrolled && 'bg-background',
+        // La cabecera no pinta nada: solo la cápsula de adentro es opaca, así
+        // el contenido pasa por detrás y asoma por arriba y por los costados en
+        // vez de quedar rebanado contra una franja. El relleno de arriba suma
+        // la altura de la barra de estado, que con `viewport-fit` en `cover` se
+        // dibuja sobre la página, y el marco queda transparente al tacto para
+        // que lo que se ve en los márgenes también se pueda tocar.
+        'pointer-events-none sticky top-0 z-50 px-3 pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] sm:px-4 print:hidden',
       )}
     >
       {/*
         La fila de contenido tiene medidas fijas y no se mueve nunca. La cáscara
-        de atrás es siempre opaca y del color de la página: arriba de todo no se
-        distingue, así que la barra se lee como una navbar normal, y al
-        scrollear solo se le agregan borde y sombra. Como la caja es la misma en
-        los dos estados, ningún texto ni botón se corre de lugar y el encabezado
-        tampoco cambia de alto en el flujo. El radio `full` es el mismo del botón
-        de reservar y el aire es igual arriba, abajo y a los costados, así las
+        de atrás es siempre opaca y del color de la página: la cápsula flota
+        sobre el contenido en los dos estados y al scrollear solo se le agregan
+        borde y sombra. Como la caja es la misma en los dos estados, ningún
+        texto ni botón se corre de lugar y el encabezado tampoco cambia de alto
+        en el flujo. El radio `full` es el mismo del botón de reservar, así las
         esquinas quedan concéntricas.
       */}
-      <div className="relative mx-auto w-full max-w-6xl">
+      <div className="pointer-events-auto relative mx-auto w-full max-w-6xl">
         <div
           aria-hidden="true"
           className={cn(
-            // Siempre opaca: arriba de todo el fondo de atrás es el de la
-            // página, así que no se nota, y al scrollear el contenido ya está
-            // tapado desde el primer píxel. Si el fondo dependiera del scroll,
-            // entre el evento y el render quedaría un instante a la vista.
+            // Siempre opaca: la cápsula tapa el contenido que pasa por detrás
+            // desde el primer píxel. Si el fondo dependiera del scroll, entre
+            // el evento y el render quedaría un instante a la vista.
             'pointer-events-none absolute inset-0 rounded-full border bg-background transition-shadow duration-200 motion-reduce:transition-none',
             scrolled ? 'border-border shadow-lg/10' : 'border-transparent',
           )}
@@ -141,8 +164,6 @@ export default function SiteHeader() {
           <MegaNav className="hidden lg:flex" sections={sections} />
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeToggle />
-
             <a
               href={booking}
               {...(isExternal(booking) ? { target: '_blank', rel: 'noreferrer' } : {})}
@@ -170,7 +191,7 @@ export default function SiteHeader() {
         <div
           id="site-sheet"
           className={cn(
-            'mx-auto mt-2 max-h-[calc(100dvh-5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl border border-border bg-background shadow-lg lg:hidden',
+            'pointer-events-auto mx-auto mt-2 max-h-[calc(100dvh-5rem)] w-full max-w-6xl overflow-y-auto rounded-2xl border border-border bg-background shadow-lg lg:hidden',
           )}
         >
           <ul className="mx-auto grid w-full max-w-6xl list-none p-0">
@@ -199,7 +220,11 @@ export default function SiteHeader() {
                     )}
                   >
                     <div className="overflow-hidden" inert={expanded !== section.value}>
-                      <MegaNavContent section={section} onNavigate={() => setSheetOpen(false)} />
+                      <MegaNavContent
+                        mode="sheet"
+                        section={section}
+                        onNavigate={() => setSheetOpen(false)}
+                      />
                     </div>
                   </div>
                 </li>
