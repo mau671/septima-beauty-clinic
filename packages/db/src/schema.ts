@@ -67,6 +67,7 @@ export const service = sqliteTable('service', {
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
   description: text('description'),
+  category: text('category'),
   durationMinutes: integer('durationMinutes').notNull(),
   priceCents: integer('priceCents').notNull(),
   status: text('status', { enum: [...CONTENT_STATUS] })
@@ -81,6 +82,20 @@ export const service = sqliteTable('service', {
     .notNull()
     .$defaultFn(() => new Date()),
 })
+
+/** Profesionales habilitadas para atender cada servicio. */
+export const serviceProfessional = sqliteTable(
+  'serviceProfessional',
+  {
+    serviceId: text('serviceId')
+      .notNull()
+      .references(() => service.id, { onDelete: 'cascade' }),
+    userId: text('userId')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (table) => [primaryKey({ columns: [table.serviceId, table.userId] })],
+)
 
 /** Reseña de una clienta. Se publica solo después de la moderación. */
 export const review = sqliteTable('review', {
@@ -174,6 +189,7 @@ export const schema = {
   account,
   verification,
   service,
+  serviceProfessional,
   review,
   client,
   role,

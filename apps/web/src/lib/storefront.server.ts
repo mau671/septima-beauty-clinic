@@ -1,4 +1,4 @@
-import { storefrontSchema } from '@septima/shared'
+import { serviceCategorySlug, storefrontSchema } from '@septima/shared'
 import type {
   CatalogItem,
   Clinic,
@@ -18,8 +18,7 @@ function serviceToItem(service: Service): CatalogItem {
     id: service.id,
     kind: 'service',
     name: service.name,
-    // La API todavía no tiene categorías: el servicio queda sin filtrar.
-    category: null,
+    category: service.category ? serviceCategorySlug(service.category) : null,
     description: service.description ?? null,
     benefit: null,
     price: Math.round(service.priceCents / 100),
@@ -34,7 +33,9 @@ function reviewToPublic(review: Review): PublicReview {
 }
 
 export type LandingData = Omit<Storefront, 'catalog' | 'clinic'>
-export type CatalogData = Pick<Storefront, 'catalog' | 'categories'>
+export type CatalogData = Pick<Storefront, 'catalog' | 'categories'> & {
+  servicesUnavailable: boolean
+}
 
 // La API todavía no guarda estos datos: salen de la demo.
 export async function readClinic(): Promise<Clinic> {
@@ -42,8 +43,19 @@ export async function readClinic(): Promise<Clinic> {
 }
 
 // Las categorías del catálogo: la cabecera las usa para el menú.
-export function readCategories(): Storefront['categories'] {
-  return DEMO.categories
+function categoriesFor(services: Array<Service>): Storefront['categories'] {
+  const names = [...new Set(services.flatMap((item) => (item.category ? [item.category] : [])))]
+  return {
+    products: DEMO.categories.products,
+    services: names
+      .sort((a, b) => a.localeCompare(b, 'es'))
+      .map((name) => ({ name, slug: serviceCategorySlug(name) })),
+  }
+}
+
+export async function readCategories(): Promise<Storefront['categories']> {
+  const services = await listServices()
+  return categoriesFor(services.ok ? services.data : [])
 }
 
 // Las promociones de la portada: la cabecera las lista en su panel.
@@ -64,7 +76,8 @@ export async function readCatalog(): Promise<CatalogData> {
   const products = DEMO.catalog.filter((item) => item.kind === 'product')
 
   return {
-    categories: DEMO.categories,
-    catalog: services.length > 0 ? [...services.map(serviceToItem), ...products] : DEMO.catalog,
+    categories: categoriesFor(services.ok ? services.data : []),
+    catalog: [...(services.ok ? services.data.map(serviceToItem) : []), ...products],
+    servicesUnavailable: !services.ok,
   }
 }

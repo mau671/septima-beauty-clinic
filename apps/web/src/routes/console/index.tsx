@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowRightIcon } from 'lucide-react'
+import { SERVICE_ADMIN_PERMISSIONS } from '@septima/shared'
 import AccountAvatar from '#/components/console/AccountAvatar.tsx'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
 import { Badge } from '#/components/ui/badge.tsx'
@@ -32,7 +33,19 @@ function ConsoleHomePage() {
   const roles = overview.roles ?? []
   const userRoles = roleNames(user.role)
 
+  const canManageServices = SERVICE_ADMIN_PERMISSIONS.some((permission) =>
+    permissions.includes(permission),
+  )
   const screens = [
+    canManageServices
+      ? {
+          title: 'Servicios',
+          detail: 'El catálogo de tratamientos, precios y personal habilitado.',
+          count: null,
+          noun: 'servicios',
+          to: '/console/services' as const,
+        }
+      : null,
     canReadClients
       ? {
           title: 'Clientas',
@@ -131,8 +144,7 @@ function ConsoleHomePage() {
       </div>
 
       <p className="px-4 pb-8 text-muted-foreground text-sm">
-        La agenda, los servicios y las reseñas todavía no tienen pantalla en el panel. Cuando la
-        tengan, aparecen en esta lista.
+        Las pantallas disponibles dependen de los permisos de tu cuenta.
       </p>
     </>
   )

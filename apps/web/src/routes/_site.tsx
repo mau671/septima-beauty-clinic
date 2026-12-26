@@ -16,7 +16,7 @@ export const Route = createFileRoute('/_site')({
 
     return { clinic, categories, promotions }
   },
-  staleTime: 5 * 60_000,
+  staleTime: 0,
   component: SiteLayout,
 })
 

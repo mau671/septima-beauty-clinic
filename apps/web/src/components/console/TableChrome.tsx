@@ -1,11 +1,7 @@
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from 'lucide-react'
 import { Button } from '#/components/ui/button.tsx'
 import { FrameFooter } from '#/components/ui/frame.tsx'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-} from '#/components/ui/pagination.tsx'
+import { Pagination, PaginationContent, PaginationItem } from '#/components/ui/pagination.tsx'
 import {
   Select,
   SelectItem,
@@ -13,11 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select.tsx'
-import {
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '#/components/ui/table.tsx'
+import { TableHead, TableHeader, TableRow } from '#/components/ui/table.tsx'
 
 /**
  * Las dos piezas que comparten las tablas del panel, sacadas del particle
@@ -113,11 +105,11 @@ export function TableRangeFooter({
   onPrevious: () => void
   onNext: () => void
 }) {
-  const ranges = Array.from({ length: pageCount }, (_, index) => {
+  const ranges = Array.from({ length: Math.max(pageCount, 1) }, (_, index) => {
     const start = index * pageSize + 1
     const end = Math.min((index + 1) * pageSize, rowCount)
 
-    return { label: `${start}-${end}`, value: index + 1 }
+    return { label: rowCount === 0 ? '0' : `${start}-${end}`, value: index + 1 }
   })
 
   const nounLabel = rowCount === 1 ? noun.one : noun.other
@@ -129,12 +121,13 @@ export function TableRangeFooter({
           <p className="text-muted-foreground text-sm">Mostrando</p>
           <Select
             items={ranges}
+            disabled={rowCount === 0}
             onValueChange={(value) => {
               if (typeof value === 'number') {
                 onPageChange(value - 1)
               }
             }}
-            value={pageIndex + 1}
+            value={rowCount === 0 ? 1 : pageIndex + 1}
           >
             <SelectTrigger aria-label="Elegir el tramo" className="w-fit min-w-none" size="sm">
               <SelectValue />
@@ -148,8 +141,7 @@ export function TableRangeFooter({
             </SelectPopup>
           </Select>
           <p className="text-muted-foreground text-sm">
-            de{' '}
-            <strong className="font-medium text-foreground tabular-nums">{rowCount}</strong>{' '}
+            de <strong className="font-medium text-foreground tabular-nums">{rowCount}</strong>{' '}
             {nounLabel}
           </p>
           {selection ? (
@@ -166,14 +158,19 @@ export function TableRangeFooter({
         <Pagination className="justify-end">
           <PaginationContent>
             <PaginationItem>
-              <Button disabled={pageIndex === 0} onClick={onPrevious} size="sm" variant="outline">
+              <Button
+                disabled={rowCount === 0 || pageIndex === 0}
+                onClick={onPrevious}
+                size="sm"
+                variant="outline"
+              >
                 <ChevronLeftIcon />
                 <span className="max-sm:hidden">Anterior</span>
               </Button>
             </PaginationItem>
             <PaginationItem>
               <Button
-                disabled={pageIndex >= pageCount - 1}
+                disabled={rowCount === 0 || pageIndex >= pageCount - 1}
                 onClick={onNext}
                 size="sm"
                 variant="outline"
