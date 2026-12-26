@@ -1,6 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
 import type {
   Client,
+  ContentStatus,
+  Service,
+  ServiceCreate,
+  ServiceUpdate,
+  ServiceProfessional,
   ClientCreate,
   ClientUpdate,
   PermissionCatalog,
@@ -165,3 +170,41 @@ export const anonymizeClient = createServerFn({ method: 'POST' })
 
     return server.anonymizeClient(data.id)
   })
+
+export type ServiceQuery = { q?: string; category?: string; status?: ContentStatus; page?: number }
+export type ServicePage = { services: Array<Service>; total: number }
+
+export const loadServices = createServerFn({ method: 'GET' })
+  .validator((input: ServiceQuery) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<ServicePage>> => {
+    const server = await import('./api.server.ts')
+    return server.listConsoleServices(data)
+  })
+
+export const loadServiceProfessionals = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<Array<ServiceProfessional>>> => {
+    const server = await import('./api.server.ts')
+    return server.listServiceProfessionals()
+  },
+)
+
+export const saveService = createServerFn({ method: 'POST' })
+  .validator((input: { id: string | null; fields: ServiceCreate | ServiceUpdate }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+    return server.saveService(data.id, data.fields)
+  })
+
+export const archiveService = createServerFn({ method: 'POST' })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+    return server.archiveService(data.id)
+  })
+
+export const loadServiceCategories = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<Array<string>>> => {
+    const server = await import('./api.server.ts')
+    return server.listServiceCategories()
+  },
+)

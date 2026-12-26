@@ -7,6 +7,8 @@ import {
   reviewListSchema,
   roleListSchema,
   serviceListSchema,
+  serviceCategoryListSchema,
+  serviceProfessionalListSchema,
   sessionResponseSchema,
   userListSchema,
 } from '@septima/shared'
@@ -19,12 +21,21 @@ import type {
   RoleCreate,
   RoleUpdate,
   Service,
+  ServiceCreate,
+  ServiceUpdate,
+  ServiceProfessional,
   SessionUser,
   UserCreate,
   UserSummary,
 } from '@septima/shared'
 import { CLIENTS_PAGE_SIZE } from './console.ts'
-import type { ClientPage, ClientQuery, ClientSaveResult } from './console.ts'
+import type {
+  ClientPage,
+  ClientQuery,
+  ClientSaveResult,
+  ServiceQuery,
+  ServicePage,
+} from './console.ts'
 
 /**
  * Puente con el Worker de la API. La web es un BFF: el navegador nunca ve la
@@ -264,16 +275,27 @@ export async function requestPasswordReset(input: { email: string }): Promise<Au
   return { ok: true }
 }
 
-export async function listServices(): Promise<Array<Service>> {
-  const response = await apiFetchSafe('/api/v1/services')
-
-  if (!response?.ok) {
-    return []
-  }
-
-  const parsed = serviceListSchema.safeParse(await response.json())
-
-  return parsed.success ? parsed.data.data : []
+export async function listServices(): Promise<ApiResult<Array<Service>>> {
+  const rows: Array<Service> = []
+  let total: number
+  do {
+    const response = await apiFetchSafe(
+      `/api/v1/services?status=published&limit=100&offset=${rows.length}`,
+    )
+    if (!response?.ok) {
+      return readError(response)
+    }
+    const parsed = serviceListSchema.safeParse(await response.json())
+    if (!parsed.success) {
+      return { ok: false, error: 'unexpected' }
+    }
+    rows.push(...parsed.data.data)
+    total = parsed.data.total
+    if (parsed.data.data.length === 0) {
+      break
+    }
+  } while (rows.length < total)
+  return { ok: true, data: rows }
 }
 
 export async function listReviews(): Promise<Array<Review>> {
@@ -462,4 +484,59 @@ export async function anonymizeClient(id: string): Promise<ApiResult<null>> {
   const response = await apiFetchSafe(`/api/v1/clients/${id}`, withSessionJson('DELETE'))
 
   return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function listConsoleServices(query: ServiceQuery): Promise<ApiResult<ServicePage>> {
+  const params = new URLSearchParams({
+    q: query.q ?? '',
+    category: query.category ?? '',
+    status: query.status ?? '',
+    limit: '10',
+    offset: String(((query.page ?? 1) - 1) * 10),
+  })
+  const response = await apiFetchSafe(`/api/v1/services?${params}`, withSession())
+  if (!response?.ok) {
+    return readError(response)
+  }
+  const parsed = serviceListSchema.safeParse(await response.json())
+  return parsed.success
+    ? { ok: true, data: { services: parsed.data.data, total: parsed.data.total } }
+    : { ok: false, error: 'unexpected' }
+}
+
+export async function listServiceProfessionals(): Promise<ApiResult<Array<ServiceProfessional>>> {
+  const response = await apiFetchSafe('/api/v1/services/team/eligible', withSession())
+  if (!response?.ok) {
+    return readError(response)
+  }
+  const parsed = serviceProfessionalListSchema.safeParse(await response.json())
+  return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
+}
+
+export async function saveService(
+  id: string | null,
+  fields: ServiceCreate | ServiceUpdate,
+): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    id ? `/api/v1/services/${encodeURIComponent(id)}` : '/api/v1/services',
+    withSessionJson(id ? 'PATCH' : 'POST', fields),
+  )
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function archiveService(id: string): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    `/api/v1/services/${encodeURIComponent(id)}`,
+    withSessionJson('DELETE'),
+  )
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function listServiceCategories(): Promise<ApiResult<Array<string>>> {
+  const response = await apiFetchSafe('/api/v1/services/catalog/categories', withSession())
+  if (!response?.ok) {
+    return readError(response)
+  }
+  const parsed = serviceCategoryListSchema.safeParse(await response.json())
+  return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
 }

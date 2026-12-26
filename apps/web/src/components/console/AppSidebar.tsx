@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { SERVICE_ADMIN_PERMISSIONS } from '@septima/shared'
 import type { SessionUser } from '@septima/shared'
 import {
   ContactIcon,
+  ClipboardListIcon,
   LayoutPanelLeftIcon,
   MenuIcon,
   ShieldCheckIcon,
@@ -48,6 +50,7 @@ import { useIsMobile } from '#/hooks/use-media-query.ts'
 
 const MODULES = [
   { title: 'Consola', icon: LayoutPanelLeftIcon, to: '/console', permission: null },
+  { title: 'Servicios', icon: ClipboardListIcon, to: '/console/services', permission: null },
   { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
   { title: 'Usuarios', icon: UsersIcon, to: '/console/users', permission: 'user:list' },
   { title: 'Roles', icon: ShieldCheckIcon, to: '/console/roles', permission: 'role:read' },
@@ -66,8 +69,10 @@ export default function AppSidebar({
   const [navOpen, setNavOpen] = useState(false)
   const isMobile = useIsMobile()
 
-  const items = MODULES.filter(
-    (module) => module.permission === null || permissions.includes(module.permission),
+  const items = MODULES.filter((module) =>
+    module.to === '/console/services'
+      ? SERVICE_ADMIN_PERMISSIONS.some((permission) => permissions.includes(permission))
+      : module.permission === null || permissions.includes(module.permission),
   )
 
   const closeNav = () => {

@@ -17,17 +17,27 @@ const slug = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be lowercase words separated by hyphens')
 
-export const serviceCreateSchema = z.object({
-  slug,
-  name: z.string().min(1).max(120),
-  description: z.string().max(2000).nullish(),
-  durationMinutes: z.number().int().positive().max(600),
-  priceCents: z.number().int().nonnegative(),
-  status: z.enum(CONTENT_STATUS).default('draft'),
-  sortOrder: z.number().int().nonnegative().default(0),
-})
+export const serviceCreateSchema = z
+  .object({
+    slug,
+    name: z.string().trim().min(1).max(120),
+    category: z.string().trim().min(1).max(80).nullish(),
+    professionalIds: z.array(z.string().min(1).max(128)).max(40).optional(),
+    description: z.string().max(2000).nullish(),
+    durationMinutes: z.number().int().positive().max(600),
+    priceCents: z.number().int().nonnegative().max(100_000_000_000),
+    status: z.enum(CONTENT_STATUS).default('draft'),
+    sortOrder: z.number().int().nonnegative().max(1_000_000).default(0),
+  })
+  .strict()
 
-export const serviceUpdateSchema = serviceCreateSchema.partial()
+export const serviceUpdateSchema = serviceCreateSchema
+  .omit({ status: true, sortOrder: true })
+  .partial()
+  .extend({
+    status: z.enum(CONTENT_STATUS).optional(),
+    sortOrder: z.number().int().nonnegative().max(1_000_000).optional(),
+  })
 
 export type ServiceCreate = z.infer<typeof serviceCreateSchema>
 export type ServiceUpdate = z.infer<typeof serviceUpdateSchema>
@@ -221,6 +231,9 @@ export const clientListSchema = z.object({
 export const clientDuplicateSchema = z.object({ data: clientSchema })
 
 export const serviceSchema = z.object({
+  category: z.string().nullable(),
+  status: z.enum(CONTENT_STATUS),
+  professionalIds: z.array(z.string()).optional(),
   id: z.string(),
   slug: z.string(),
   name: z.string(),
@@ -232,7 +245,25 @@ export const serviceSchema = z.object({
 
 export type Service = z.infer<typeof serviceSchema>
 
-export const serviceListSchema = z.object({ data: z.array(serviceSchema) })
+export const serviceListSchema = z.object({
+  data: z.array(serviceSchema),
+  total: z.number().int().nonnegative(),
+})
+
+export const serviceProfessionalSchema = z.object({ id: z.string(), name: z.string() })
+export type ServiceProfessional = z.infer<typeof serviceProfessionalSchema>
+export const serviceCategoryListSchema = z.object({ data: z.array(z.string()) })
+export const serviceProfessionalListSchema = z.object({ data: z.array(serviceProfessionalSchema) })
+
+export const SERVICE_ADMIN_PERMISSIONS = [
+  'service:create',
+  'service:update',
+  'service:delete',
+] as const
+
+export function serviceCategorySlug(name: string): string {
+  return `service-${encodeURIComponent(name)}`
+}
 
 export const reviewSchema = z.object({
   id: z.string(),
