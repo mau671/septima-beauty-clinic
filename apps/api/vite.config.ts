@@ -1,5 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
-import { defineConfig } from 'vite-plus'
+import { defineConfig } from 'vite'
 
 // El lint y el formato viven en la raíz del monorepo (oxlint, oxfmt, tsrs).
 //

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test'
 import { exports } from 'cloudflare:workers'
-import { beforeAll, expect, it } from 'vite-plus/test'
+import { beforeAll, expect, it } from 'vitest'
 
 const API = 'http://localhost:8788/api/v1'
 const WEB_ORIGIN = 'http://localhost:3000'

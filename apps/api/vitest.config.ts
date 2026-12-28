@@ -1,5 +1,5 @@
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
-import { defineConfig } from 'vite-plus'
+import { defineConfig } from 'vitest/config'
 
 // Las migraciones de `packages/db` se aplican antes de cada corrida (ver
 // `test/setup.ts`). Es el mismo SQL que aplica `cf d1 migrations apply`.

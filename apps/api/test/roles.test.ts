@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test'
 import { exports } from 'cloudflare:workers'
-import { expect, it } from 'vite-plus/test'
+import { expect, it } from 'vitest'
 
 /**
  * El registro y la administración de roles, contra la base real. El origen va

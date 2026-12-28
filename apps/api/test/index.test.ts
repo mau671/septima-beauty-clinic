@@ -1,5 +1,5 @@
 import { exports } from 'cloudflare:workers'
-import { expect, it } from 'vite-plus/test'
+import { expect, it } from 'vitest'
 
 it('reports health under the versioned API', async () => {
   const response = await exports.default.fetch('http://localhost:8788/api/v1/health')
