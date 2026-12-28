@@ -21,6 +21,7 @@ import { Route as ConsoleServicesRouteImport } from './routes/console/services'
 import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
 import { Route as ConsoleTestRouteImport } from './routes/console/test'
 import { Route as MediaKeyRouteImport } from './routes/media/$key'
+import { Route as MediaUploadRouteImport } from './routes/media/upload'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
 import { Route as ConsoleContentIndexRouteImport } from './routes/console/content/index'
@@ -90,6 +91,11 @@ const MediaKeyRoute = MediaKeyRouteImport.update({
   path: '/media/$key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaUploadRoute = MediaUploadRouteImport.update({
+  id: '/media/upload',
+  path: '/media/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SiteCatalogoIndexRoute = SiteCatalogoIndexRouteImport.update({
   id: '/catalogo/',
   path: '/catalogo/',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/console/test': typeof ConsoleTestRoute
   '/media/$key': typeof MediaKeyRoute
+  '/media/upload': typeof MediaUploadRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
   '/console/content/home': typeof ConsoleContentHomeRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/console/test': typeof ConsoleTestRoute
   '/media/$key': typeof MediaKeyRoute
+  '/media/upload': typeof MediaUploadRoute
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/console/test': typeof ConsoleTestRoute
   '/media/$key': typeof MediaKeyRoute
+  '/media/upload': typeof MediaUploadRoute
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/console/supplies'
     | '/console/test'
     | '/media/$key'
+    | '/media/upload'
     | '/console/'
     | '/auth/password/recovery'
     | '/console/content/home'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/console/supplies'
     | '/console/test'
     | '/media/$key'
+    | '/media/upload'
     | '/'
     | '/console'
     | '/auth/password/recovery'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/console/supplies'
     | '/console/test'
     | '/media/$key'
+    | '/media/upload'
     | '/_site/'
     | '/console/'
     | '/auth/password/recovery'
@@ -281,6 +293,7 @@ export interface RootRouteChildren {
   AuthSigninRoute: typeof AuthSigninRoute
   AuthSignupRoute: typeof AuthSignupRoute
   MediaKeyRoute: typeof MediaKeyRoute
+  MediaUploadRoute: typeof MediaUploadRoute
   AuthPasswordRecoveryRoute: typeof AuthPasswordRecoveryRoute
   MediaClinicKeyRoute: typeof MediaClinicKeyRoute
 }
@@ -369,6 +382,13 @@ declare module '@tanstack/react-router' {
       path: '/media/$key'
       fullPath: '/media/$key'
       preLoaderRoute: typeof MediaKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/upload': {
+      id: '/media/upload'
+      path: '/media/upload'
+      fullPath: '/media/upload'
+      preLoaderRoute: typeof MediaUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/catalogo/': {
@@ -488,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSigninRoute: AuthSigninRoute,
   AuthSignupRoute: AuthSignupRoute,
   MediaKeyRoute: MediaKeyRoute,
+  MediaUploadRoute: MediaUploadRoute,
   AuthPasswordRecoveryRoute: AuthPasswordRecoveryRoute,
   MediaClinicKeyRoute: MediaClinicKeyRoute,
 }

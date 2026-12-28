@@ -398,11 +398,3 @@ export const saveHomeContent = createServerFn({ method: 'POST' })
 
     return server.saveHomeContent(data)
   })
-
-export const uploadHeroPhoto = createServerFn({ method: 'POST' })
-  .validator((input: FormData) => input)
-  .handler(async ({ data }): Promise<ConsoleResult<string>> => {
-    const server = await import('./api.server.ts')
-
-    return server.uploadHeroPhoto(data)
-  })

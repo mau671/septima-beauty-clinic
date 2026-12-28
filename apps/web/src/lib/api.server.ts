@@ -814,7 +814,11 @@ export async function saveHomeContent(content: HomeContent): Promise<ApiResult<n
   return response?.ok ? { ok: true, data: null } : readError(response)
 }
 
-export async function uploadHeroPhoto(form: FormData): Promise<ApiResult<string>> {
+/**
+ * Sube una imagen al endpoint de la portada. Es el único que existe suelto:
+ * el de las publicaciones viaja dentro del guardado.
+ */
+export async function uploadImage(form: FormData): Promise<ApiResult<string>> {
   const result = await fetchParsed(
     '/api/v1/clinic/images',
     imageUploadSchema,
