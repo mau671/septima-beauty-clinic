@@ -295,6 +295,8 @@ function ServicesPage() {
           professionals={professionals.ok ? professionals.data : []}
           canSave={professionals.ok && (editing ? canUpdate : canCreate)}
           canArchive={canArchive}
+          canReadSupplies={session?.permissions.includes('supply:read') ?? false}
+          canEditSupplies={session?.permissions.includes('supply:update') ?? false}
           onClose={() => setOpened(null)}
           onSave={handleSave}
           onArchive={() => setTarget(editing)}

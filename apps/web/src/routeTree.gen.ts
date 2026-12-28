@@ -17,6 +17,7 @@ import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
 import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
+import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
 import { Route as ConsoleSettingsIndexRouteImport } from './routes/console/settings/index'
@@ -63,6 +64,11 @@ const ConsoleServicesRoute = ConsoleServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => ConsoleRoute,
 } as any)
+const ConsoleSuppliesRoute = ConsoleSuppliesRouteImport.update({
+  id: '/supplies',
+  path: '/supplies',
+  getParentRoute: () => ConsoleRoute,
+} as any)
 const SiteCatalogoIndexRoute = SiteCatalogoIndexRouteImport.update({
   id: '/catalogo/',
   path: '/catalogo/',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
   '/console/services': typeof ConsoleServicesRoute
+  '/console/supplies': typeof ConsoleSuppliesRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
   '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
   '/console/services': typeof ConsoleServicesRoute
+  '/console/supplies': typeof ConsoleSuppliesRoute
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
   '/console/services': typeof ConsoleServicesRoute
+  '/console/supplies': typeof ConsoleSuppliesRoute
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/clients'
     | '/console/services'
+    | '/console/supplies'
     | '/console/'
     | '/auth/password/recovery'
     | '/console/settings/appearance'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/clients'
     | '/console/services'
+    | '/console/supplies'
     | '/'
     | '/console'
     | '/auth/password/recovery'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/clients'
     | '/console/services'
+    | '/console/supplies'
     | '/_site/'
     | '/console/'
     | '/auth/password/recovery'
@@ -257,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleServicesRouteImport
       parentRoute: typeof ConsoleRoute
     }
+    '/console/supplies': {
+      id: '/console/supplies'
+      path: '/supplies'
+      fullPath: '/console/supplies'
+      preLoaderRoute: typeof ConsoleSuppliesRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/_site/catalogo/': {
       id: '/_site/catalogo/'
       path: '/catalogo'
@@ -317,6 +336,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 interface ConsoleRouteChildren {
   ConsoleClientsRoute: typeof ConsoleClientsRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
+  ConsoleSuppliesRoute: typeof ConsoleSuppliesRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
   ConsoleSettingsAppearanceRoute: typeof ConsoleSettingsAppearanceRoute
   ConsoleSettingsIndexRoute: typeof ConsoleSettingsIndexRoute
@@ -327,6 +347,7 @@ interface ConsoleRouteChildren {
 const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleClientsRoute: ConsoleClientsRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
+  ConsoleSuppliesRoute: ConsoleSuppliesRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
   ConsoleSettingsAppearanceRoute: ConsoleSettingsAppearanceRoute,
   ConsoleSettingsIndexRoute: ConsoleSettingsIndexRoute,

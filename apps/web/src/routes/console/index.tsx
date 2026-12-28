@@ -55,6 +55,17 @@ function ConsoleHomePage() {
           to: '/console/clients' as const,
         }
       : null,
+    permissions.includes('supply:read')
+      ? {
+          title: 'Insumos',
+          detail: overview.lowSupplies
+            ? `Hay ${overview.lowSupplies} en el stock mínimo o por debajo.`
+            : 'Las existencias del centro, sus entradas y sus ajustes.',
+          count: overview.supplies,
+          noun: overview.supplies === 1 ? 'insumo' : 'insumos',
+          to: '/console/supplies' as const,
+        }
+      : null,
     canListUsers
       ? {
           title: 'Usuarios',

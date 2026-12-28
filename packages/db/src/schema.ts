@@ -1,5 +1,14 @@
-import { integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
-import { CONTENT_STATUS, REVIEW_STATUS } from '@septima/shared'
+import { sql } from 'drizzle-orm'
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+import { CONTENT_STATUS, REVIEW_STATUS, SUPPLY_MOVEMENT_KINDS } from '@septima/shared'
 
 /**
  * Tablas de Better Auth. Los nombres de columna siguen la convención de la
@@ -141,6 +150,67 @@ export const review = sqliteTable('review', {
     ],
   )
 
+/** Insumo de uso interno. No se vende ni se muestra en el sitio. */
+export const supply = sqliteTable(
+  'supply',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    // El nombre sin tildes ni mayúsculas, para impedir repetidos y buscar sin recalcularlo.
+    nameKey: text('nameKey').notNull().unique(),
+    unit: text('unit').notNull(),
+    stock: integer('stock').notNull(),
+    minStock: integer('minStock').notNull(),
+    active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [check('supply_stock_not_negative', sql`${table.stock} >= 0`)],
+)
+
+/** Historial de existencias. Solo se agregan filas: no se editan ni se borran. */
+export const supplyMovement = sqliteTable(
+  'supplyMovement',
+  {
+    id: text('id').primaryKey(),
+    supplyId: text('supplyId')
+      .notNull()
+      .references(() => supply.id),
+    kind: text('kind', { enum: [...SUPPLY_MOVEMENT_KINDS] }).notNull(),
+    // Con signo: positiva si entra, negativa si sale.
+    quantity: integer('quantity').notNull(),
+    stockAfter: integer('stockAfter').notNull(),
+    note: text('note'),
+    occurredOn: text('occurredOn').notNull(),
+    userId: text('userId').references(() => user.id, { onDelete: 'set null' }),
+    // Copia del nombre, para que el historial lo conserve si se elimina la cuenta.
+    userName: text('userName').notNull(),
+    createdAt: integer('createdAt', { mode: 'timestamp_ms' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index('supplyMovement_supply_date').on(table.supplyId, table.createdAt)],
+)
+
+/** Cuánto de cada insumo gasta un servicio. */
+export const serviceSupply = sqliteTable(
+  'serviceSupply',
+  {
+    serviceId: text('serviceId')
+      .notNull()
+      .references(() => service.id, { onDelete: 'cascade' }),
+    supplyId: text('supplyId')
+      .notNull()
+      .references(() => supply.id),
+    quantity: integer('quantity').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.serviceId, table.supplyId] })],
+)
+
 /**
  * Roles del sistema. El catálogo de recursos y acciones vive en el código
  * (`apps/api/src/permissions.ts`), porque es el contrato de la API; acá vive
@@ -200,6 +270,9 @@ export const schema = {
   serviceProfessional,
   review,
   client,
+  supply,
+  supplyMovement,
+  serviceSupply,
   role,
   rolePermission,
   rateLimit,

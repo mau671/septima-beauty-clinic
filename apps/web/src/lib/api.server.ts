@@ -9,7 +9,11 @@ import {
   serviceListSchema,
   serviceCategoryListSchema,
   serviceProfessionalListSchema,
+  serviceSupplyListSchema,
   sessionResponseSchema,
+  supplyListSchema,
+  supplyMovementListSchema,
+  supplyResponseSchema,
   userListSchema,
 } from '@septima/shared'
 import type {
@@ -24,17 +28,26 @@ import type {
   ServiceCreate,
   ServiceUpdate,
   ServiceProfessional,
+  ServiceSupply,
+  ServiceSupplyItem,
   SessionUser,
+  Supply,
+  SupplyCreate,
+  SupplyMovementCreate,
+  SupplyUpdate,
   UserCreate,
   UserSummary,
 } from '@septima/shared'
-import { CLIENTS_PAGE_SIZE } from './console.ts'
+import { CLIENTS_PAGE_SIZE, SUPPLIES_PAGE_SIZE } from './console.ts'
 import type {
   ClientPage,
   ClientQuery,
   ClientSaveResult,
   ServiceQuery,
   ServicePage,
+  SupplyMovementPage,
+  SupplyPage,
+  SupplyQuery,
 } from './console.ts'
 
 /**
@@ -129,7 +142,7 @@ function withSession(init: RequestInit = {}): RequestInit {
 }
 
 /** Igual que `withSession`, con cuerpo JSON y el método que pida la ruta. */
-function withSessionJson(method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): RequestInit {
+function withSessionJson(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown): RequestInit {
   return withSession({
     method,
     headers: { 'content-type': 'application/json' },
@@ -539,4 +552,134 @@ export async function listServiceCategories(): Promise<ApiResult<Array<string>>>
   }
   const parsed = serviceCategoryListSchema.safeParse(await response.json())
   return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
+}
+
+type BodySchema<T> = {
+  safeParse: (body: unknown) => { success: true; data: T } | { success: false }
+}
+
+/** Llama a la API con la sesión y valida el cuerpo con su esquema. */
+async function fetchParsed<T>(
+  path: string,
+  schema: BodySchema<T>,
+  init: RequestInit = withSession(),
+): Promise<ApiResult<T>> {
+  const response = await apiFetchSafe(path, init)
+
+  if (!response?.ok) {
+    return readError(response)
+  }
+
+  const parsed = schema.safeParse(await response.json())
+
+  return parsed.success ? { ok: true, data: parsed.data } : { ok: false, error: 'unexpected' }
+}
+
+export async function listSupplies({
+  q = '',
+  view = 'active',
+  page = 1,
+}: SupplyQuery): Promise<ApiResult<SupplyPage>> {
+  const params = new URLSearchParams({
+    q,
+    view,
+    limit: String(SUPPLIES_PAGE_SIZE),
+    offset: String((page - 1) * SUPPLIES_PAGE_SIZE),
+  })
+  const result = await fetchParsed(`/api/v1/supplies?${params}`, supplyListSchema)
+
+  if (!result.ok) {
+    return result
+  }
+
+  const { data: supplies, total, lowTotal } = result.data
+
+  return { ok: true, data: { supplies, total, lowTotal } }
+}
+
+const MAX_API_PAGE = 100
+
+/** Todos los insumos activos, para elegirlos en un servicio. */
+export async function listActiveSupplies(): Promise<ApiResult<Array<Supply>>> {
+  const readPage = (offset: number) =>
+    fetchParsed(`/api/v1/supplies?limit=${MAX_API_PAGE}&offset=${offset}`, supplyListSchema)
+  const first = await readPage(0)
+
+  if (!first.ok) {
+    return first
+  }
+
+  const extraPages = Math.max(Math.ceil(first.data.total / MAX_API_PAGE) - 1, 0)
+  const rest = await Promise.all(
+    Array.from({ length: extraPages }, (_, index) => readPage((index + 1) * MAX_API_PAGE)),
+  )
+  const failed = rest.find((page) => !page.ok)
+
+  return (
+    failed ?? {
+      ok: true,
+      data: [first, ...rest].flatMap((page) => (page.ok ? page.data.data : [])),
+    }
+  )
+}
+
+async function saveSupply(path: string, init: RequestInit): Promise<ApiResult<Supply>> {
+  const result = await fetchParsed(path, supplyResponseSchema, init)
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export function createSupply(input: SupplyCreate): Promise<ApiResult<Supply>> {
+  return saveSupply('/api/v1/supplies', withSessionJson('POST', input))
+}
+
+export function updateSupply(id: string, fields: SupplyUpdate): Promise<ApiResult<Supply>> {
+  return saveSupply(`/api/v1/supplies/${encodeURIComponent(id)}`, withSessionJson('PATCH', fields))
+}
+
+export function recordSupplyMovement(
+  id: string,
+  movement: SupplyMovementCreate,
+): Promise<ApiResult<Supply>> {
+  return saveSupply(
+    `/api/v1/supplies/${encodeURIComponent(id)}/movements`,
+    withSessionJson('POST', movement),
+  )
+}
+
+export async function listSupplyMovements(
+  id: string,
+  offset: number,
+): Promise<ApiResult<SupplyMovementPage>> {
+  const result = await fetchParsed(
+    `/api/v1/supplies/${encodeURIComponent(id)}/movements?limit=${SUPPLIES_PAGE_SIZE}&offset=${offset}`,
+    supplyMovementListSchema,
+  )
+
+  return result.ok
+    ? { ok: true, data: { movements: result.data.data, total: result.data.total } }
+    : result
+}
+
+export async function listServiceSupplies(
+  serviceId: string,
+): Promise<ApiResult<Array<ServiceSupplyItem>>> {
+  const result = await fetchParsed(
+    `/api/v1/services/${encodeURIComponent(serviceId)}/supplies`,
+    serviceSupplyListSchema,
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function saveServiceSupplies(
+  serviceId: string,
+  supplies: Array<ServiceSupply>,
+): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    `/api/v1/services/${encodeURIComponent(serviceId)}/supplies`,
+    withSessionJson('PUT', { supplies }),
+  )
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
 }

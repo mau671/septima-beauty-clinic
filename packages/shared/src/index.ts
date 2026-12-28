@@ -85,6 +85,60 @@ export const clientUpdateSchema = clientCreateSchema.omit({ consent: true }).par
 export type ClientCreate = z.infer<typeof clientCreateSchema>
 export type ClientUpdate = z.infer<typeof clientUpdateSchema>
 
+export const SUPPLY_MOVEMENT_KINDS = ['initial', 'entry', 'adjustment'] as const
+export type SupplyMovementKind = (typeof SUPPLY_MOVEMENT_KINDS)[number]
+
+export const SUPPLY_VIEWS = ['active', 'low', 'inactive'] as const
+export type SupplyView = (typeof SUPPLY_VIEWS)[number]
+
+export const MAX_SUPPLY_QUANTITY = 1_000_000
+export const MAX_SERVICE_SUPPLIES = 30
+
+const stockLevel = z.number().int().nonnegative().max(MAX_SUPPLY_QUANTITY)
+const supplyQuantity = z.number().int().positive().max(MAX_SUPPLY_QUANTITY)
+
+const supplyFields = z.object({
+  name: z.string().trim().min(1).max(120),
+  unit: z.string().trim().min(1).max(30),
+  minStock: stockLevel,
+})
+
+export const supplyCreateSchema = supplyFields.extend({ initialStock: stockLevel })
+export const supplyUpdateSchema = supplyFields.extend({ active: z.boolean() }).partial()
+
+export const supplyMovementCreateSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('entry'),
+    quantity: supplyQuantity,
+    occurredOn: z.iso.date(),
+    note: z.string().trim().max(500).nullish(),
+  }),
+  z.object({
+    kind: z.literal('adjustment'),
+    countedStock: stockLevel,
+    note: z.string().trim().min(1).max(500),
+  }),
+])
+
+export const serviceSupplySchema = z.object({ supplyId: z.string(), quantity: supplyQuantity })
+
+export const serviceSuppliesSchema = z.object({
+  supplies: z
+    .array(serviceSupplySchema)
+    .max(MAX_SERVICE_SUPPLIES)
+    .refine((items) => new Set(items.map((item) => item.supplyId)).size === items.length),
+})
+
+export type SupplyCreate = z.infer<typeof supplyCreateSchema>
+export type SupplyUpdate = z.infer<typeof supplyUpdateSchema>
+export type SupplyMovementCreate = z.infer<typeof supplyMovementCreateSchema>
+export type ServiceSupply = z.infer<typeof serviceSupplySchema>
+
+// El servidor corre en UTC, y de noche ya sería el día siguiente en Costa Rica.
+export function todayInCostaRica(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Costa_Rica' })
+}
+
 /**
  * El nombre de un rol es su identificador y también parte de la URL, así que
  * sigue la convención de rutas del repo: minúsculas, sin guiones ni puntos.
@@ -229,6 +283,51 @@ export const clientListSchema = z.object({
 })
 
 export const clientDuplicateSchema = z.object({ data: clientSchema })
+
+export const supplySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  stock: z.number().int(),
+  minStock: z.number().int(),
+  active: z.boolean(),
+})
+
+export type Supply = z.infer<typeof supplySchema>
+
+export const supplyListSchema = z.object({
+  data: z.array(supplySchema),
+  total: z.number().int(),
+  lowTotal: z.number().int(),
+})
+
+export const supplyMovementSchema = z.object({
+  id: z.string(),
+  kind: z.enum(SUPPLY_MOVEMENT_KINDS),
+  quantity: z.number().int(),
+  stockAfter: z.number().int(),
+  note: z.string().nullable(),
+  occurredOn: z.string(),
+  userName: z.string(),
+})
+
+export type SupplyMovement = z.infer<typeof supplyMovementSchema>
+
+export const supplyMovementListSchema = z.object({
+  data: z.array(supplyMovementSchema),
+  total: z.number().int(),
+})
+
+export const supplyResponseSchema = z.object({ data: supplySchema })
+
+export const serviceSupplyItemSchema = serviceSupplySchema.extend({
+  name: z.string(),
+  unit: z.string(),
+})
+
+export type ServiceSupplyItem = z.infer<typeof serviceSupplyItemSchema>
+
+export const serviceSupplyListSchema = z.object({ data: z.array(serviceSupplyItemSchema) })
 
 export const serviceSchema = z.object({
   category: z.string().nullable(),

@@ -1,7 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CONTENT_STATUS, serviceCreateSchema } from '@septima/shared'
-import type { ContentStatus, Service, ServiceCreate, ServiceProfessional } from '@septima/shared'
+import type {
+  ContentStatus,
+  Service,
+  ServiceCreate,
+  ServiceProfessional,
+  ServiceSupplyItem,
+  Supply,
+} from '@septima/shared'
 import ActionButton from '#/components/console/ActionButton.tsx'
+import ServiceSupplies from '#/components/console/ServiceSupplies.tsx'
 import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Checkbox } from '#/components/ui/checkbox.tsx'
@@ -34,6 +42,7 @@ import {
 import { Textarea } from '#/components/ui/textarea.tsx'
 import { useIsMobile } from '#/hooks/use-media-query.ts'
 import { errorCopy } from '#/lib/console-copy.ts'
+import { loadServiceSupplies, saveServiceSupplies } from '#/lib/console.ts'
 import type { ConsoleResult } from '#/lib/console.ts'
 
 export const SERVICE_STATUS_LABELS: Record<ContentStatus, string> = {
@@ -60,6 +69,8 @@ export default function ServiceDrawer({
   professionals,
   canSave,
   canArchive,
+  canReadSupplies,
+  canEditSupplies,
   onClose,
   onSave,
   onArchive,
@@ -69,6 +80,8 @@ export default function ServiceDrawer({
   professionals: Array<ServiceProfessional>
   canSave: boolean
   canArchive: boolean
+  canReadSupplies: boolean
+  canEditSupplies: boolean
   onClose: () => void
   onSave: (fields: ServiceCreate) => Promise<ConsoleResult<null>>
   onArchive: () => void
@@ -80,6 +93,10 @@ export default function ServiceDrawer({
   const [ids, setIds] = useState(service?.professionalIds ?? [])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [supplyOptions, setSupplyOptions] = useState<Array<Supply>>([])
+  // Queda en null hasta que carga, para no guardar una lista vacía por error.
+  const [supplies, setSupplies] = useState<Array<ServiceSupplyItem> | null>(null)
+  const serviceId = service?.id
   const statusItems = CONTENT_STATUS.map((value) => ({
     value,
     label: SERVICE_STATUS_LABELS[value],
@@ -90,6 +107,40 @@ export default function ServiceDrawer({
       .filter((id) => !professionals.some((item) => item.id === id))
       .map((id) => ({ id, name: 'Profesional no disponible' })),
   ]
+
+  useEffect(() => {
+    if (!serviceId || !canReadSupplies) {
+      return
+    }
+
+    loadServiceSupplies({ data: { serviceId } })
+      .then((result) => {
+        if (result.ok) {
+          setSupplies(result.data.items)
+          setSupplyOptions(result.data.options)
+        } else {
+          setError(result.error)
+        }
+      })
+      .catch(() => setError('offline'))
+  }, [serviceId, canReadSupplies])
+
+  async function saveAll(fields: ServiceCreate): Promise<ConsoleResult<null>> {
+    if (serviceId && supplies && canEditSupplies) {
+      const saved = await saveServiceSupplies({
+        data: {
+          serviceId,
+          supplies: supplies.map(({ supplyId, quantity }) => ({ supplyId, quantity })),
+        },
+      })
+
+      if (!saved.ok) {
+        return saved
+      }
+    }
+
+    return onSave(fields)
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -116,7 +167,7 @@ export default function ServiceDrawer({
     setPending(true)
     setError(null)
     try {
-      const result = await onSave(parsed.data)
+      const result = await saveAll(parsed.data)
       if (result.ok) {
         onClose()
       } else {
@@ -327,6 +378,19 @@ export default function ServiceDrawer({
                 </label>
               ))}
             </fieldset>
+            {supplies ? (
+              <ServiceSupplies
+                disabled={!canSave || !canEditSupplies || pending}
+                items={supplies}
+                onChange={setSupplies}
+                options={supplyOptions}
+              />
+            ) : null}
+            {!service && canEditSupplies ? (
+              <p className="text-muted-foreground text-sm">
+                Los insumos que usa se indican después de registrar el servicio.
+              </p>
+            ) : null}
             {error ? (
               <Alert variant="error">
                 <AlertTitle>{errorCopy(error)}</AlertTitle>

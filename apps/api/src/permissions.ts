@@ -16,6 +16,7 @@ export const statement = {
   service: ['read', 'create', 'update', 'delete'],
   review: ['read', 'submit', 'moderate', 'delete'],
   client: ['read', 'create', 'update', 'delete'],
+  supply: ['read', 'create', 'update'],
   role: ['read', 'create', 'update', 'delete'],
 } as const
 
@@ -96,6 +97,9 @@ export const permissionRequires: Record<string, Array<string>> = {
   'client:create': ['client:read'],
   'client:update': ['client:read'],
   'client:delete': ['client:read'],
+
+  'supply:create': ['supply:read'],
+  'supply:update': ['supply:read'],
 
   'role:create': ['role:read'],
   'role:update': ['role:read'],

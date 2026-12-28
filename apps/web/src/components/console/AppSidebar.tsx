@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { SERVICE_ADMIN_PERMISSIONS } from '@septima/shared'
 import type { SessionUser } from '@septima/shared'
-import { ContactIcon, ClipboardListIcon, LayoutPanelLeftIcon, MenuIcon } from 'lucide-react'
+import {
+  ContactIcon,
+  ClipboardListIcon,
+  LayoutPanelLeftIcon,
+  MenuIcon,
+  PackageIcon,
+} from 'lucide-react'
 import BrandLogo from '#/components/BrandLogo.tsx'
 import NavMain from '#/components/console/NavMain.tsx'
 import NavSecondary from '#/components/console/NavSecondary.tsx'
@@ -46,6 +52,7 @@ const MODULES = [
   { title: 'Consola', icon: LayoutPanelLeftIcon, to: '/console', permission: null },
   { title: 'Servicios', icon: ClipboardListIcon, to: '/console/services', permission: null },
   { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
+  { title: 'Insumos', icon: PackageIcon, to: '/console/supplies', permission: 'supply:read' },
 ] as const
 
 export default function AppSidebar({

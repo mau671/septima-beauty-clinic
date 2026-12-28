@@ -6,6 +6,14 @@ import type {
   ServiceCreate,
   ServiceUpdate,
   ServiceProfessional,
+  ServiceSupply,
+  ServiceSupplyItem,
+  Supply,
+  SupplyCreate,
+  SupplyMovement,
+  SupplyMovementCreate,
+  SupplyUpdate,
+  SupplyView,
   ClientCreate,
   ClientUpdate,
   PermissionCatalog,
@@ -39,21 +47,26 @@ export type ClientSaveResult =
 export type ConsoleOverview = {
   users: number | null
   clients: number | null
+  supplies: number | null
+  lowSupplies: number | null
   roles: Array<Role> | null
 }
 
 export const loadOverview = createServerFn({ method: 'GET' }).handler(
   async (): Promise<ConsoleOverview> => {
     const server = await import('./api.server.ts')
-    const [users, clients, roles] = await Promise.all([
+    const [users, clients, supplies, roles] = await Promise.all([
       server.listUsers(),
       server.listClients({}),
+      server.listSupplies({}),
       server.listRoles(),
     ])
 
     return {
       users: users.ok ? users.data.length : null,
       clients: clients.ok ? clients.data.total : null,
+      supplies: supplies.ok ? supplies.data.total : null,
+      lowSupplies: supplies.ok ? supplies.data.lowTotal : null,
       roles: roles.ok ? roles.data : null,
     }
   },
@@ -208,3 +221,78 @@ export const loadServiceCategories = createServerFn({ method: 'GET' }).handler(
     return server.listServiceCategories()
   },
 )
+
+export const SUPPLIES_PAGE_SIZE = 10
+
+export type SupplyQuery = { q?: string; view?: SupplyView; page?: number }
+export type SupplyPage = { supplies: Array<Supply>; total: number; lowTotal: number }
+export type SupplyMovementPage = { movements: Array<SupplyMovement>; total: number }
+
+export const loadSupplies = createServerFn({ method: 'GET' })
+  .validator((input: SupplyQuery) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<SupplyPage>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listSupplies(data)
+  })
+
+export const createSupply = createServerFn({ method: 'POST' })
+  .validator((input: SupplyCreate) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Supply>> => {
+    const server = await import('./api.server.ts')
+
+    return server.createSupply(data)
+  })
+
+export const updateSupply = createServerFn({ method: 'POST' })
+  .validator((input: { id: string; fields: SupplyUpdate }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Supply>> => {
+    const server = await import('./api.server.ts')
+
+    return server.updateSupply(data.id, data.fields)
+  })
+
+export const loadSupplyMovements = createServerFn({ method: 'GET' })
+  .validator((input: { id: string; offset: number }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<SupplyMovementPage>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listSupplyMovements(data.id, data.offset)
+  })
+
+export const recordSupplyMovement = createServerFn({ method: 'POST' })
+  .validator((input: { id: string; movement: SupplyMovementCreate }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Supply>> => {
+    const server = await import('./api.server.ts')
+
+    return server.recordSupplyMovement(data.id, data.movement)
+  })
+
+/** Los insumos que gasta un servicio y los activos que se le pueden agregar. */
+export const loadServiceSupplies = createServerFn({ method: 'GET' })
+  .validator((input: { serviceId: string }) => input)
+  .handler(
+    async ({
+      data,
+    }): Promise<ConsoleResult<{ items: Array<ServiceSupplyItem>; options: Array<Supply> }>> => {
+      const server = await import('./api.server.ts')
+      const [items, options] = await Promise.all([
+        server.listServiceSupplies(data.serviceId),
+        server.listActiveSupplies(),
+      ])
+
+      if (!items.ok) {
+        return items
+      }
+
+      return options.ok ? { ok: true, data: { items: items.data, options: options.data } } : options
+    },
+  )
+
+export const saveServiceSupplies = createServerFn({ method: 'POST' })
+  .validator((input: { serviceId: string; supplies: Array<ServiceSupply> }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.saveServiceSupplies(data.serviceId, data.supplies)
+  })
