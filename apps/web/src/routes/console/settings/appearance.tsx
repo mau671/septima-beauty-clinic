@@ -56,7 +56,7 @@ function AppearancePage() {
       />
 
       <div className="flex flex-1 flex-col px-4 pb-8">
-        <section className="flex flex-col gap-3 border-border border-t pt-6">
+        <section className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h2 className="font-medium text-sm">Tema</h2>
             <p className="text-muted-foreground text-sm">
