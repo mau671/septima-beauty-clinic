@@ -19,6 +19,7 @@ import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
 import { Route as ConsoleReportsRouteImport } from './routes/console/reports'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
 import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
+import { Route as ConsoleTestRouteImport } from './routes/console/test'
 import { Route as MediaKeyRouteImport } from './routes/media/$key'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
@@ -77,6 +78,11 @@ const ConsoleServicesRoute = ConsoleServicesRouteImport.update({
 const ConsoleSuppliesRoute = ConsoleSuppliesRouteImport.update({
   id: '/supplies',
   path: '/supplies',
+  getParentRoute: () => ConsoleRoute,
+} as any)
+const ConsoleTestRoute = ConsoleTestRouteImport.update({
+  id: '/test',
+  path: '/test',
   getParentRoute: () => ConsoleRoute,
 } as any)
 const MediaKeyRoute = MediaKeyRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
+  '/console/test': typeof ConsoleTestRoute
   '/media/$key': typeof MediaKeyRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
+  '/console/test': typeof ConsoleTestRoute
   '/media/$key': typeof MediaKeyRoute
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
+  '/console/test': typeof ConsoleTestRoute
   '/media/$key': typeof MediaKeyRoute
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
+    | '/console/test'
     | '/media/$key'
     | '/console/'
     | '/auth/password/recovery'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
+    | '/console/test'
     | '/media/$key'
     | '/'
     | '/console'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
+    | '/console/test'
     | '/media/$key'
     | '/_site/'
     | '/console/'
@@ -345,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleSuppliesRouteImport
       parentRoute: typeof ConsoleRoute
     }
+    '/console/test': {
+      id: '/console/test'
+      path: '/test'
+      fullPath: '/console/test'
+      preLoaderRoute: typeof ConsoleTestRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/media/$key': {
       id: '/media/$key'
       path: '/media/$key'
@@ -435,6 +454,7 @@ interface ConsoleRouteChildren {
   ConsoleReportsRoute: typeof ConsoleReportsRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
   ConsoleSuppliesRoute: typeof ConsoleSuppliesRoute
+  ConsoleTestRoute: typeof ConsoleTestRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
   ConsoleContentHomeRoute: typeof ConsoleContentHomeRoute
   ConsoleSettingsAppearanceRoute: typeof ConsoleSettingsAppearanceRoute
@@ -449,6 +469,7 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleReportsRoute: ConsoleReportsRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
   ConsoleSuppliesRoute: ConsoleSuppliesRoute,
+  ConsoleTestRoute: ConsoleTestRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
   ConsoleContentHomeRoute: ConsoleContentHomeRoute,
   ConsoleSettingsAppearanceRoute: ConsoleSettingsAppearanceRoute,
