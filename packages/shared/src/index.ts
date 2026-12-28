@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+export * from './rich-text.ts'
+export * from './slug.ts'
+
 /**
  * Contratos entre la API y la web. Los estados viven acá y no en la base para
  * que el esquema de Drizzle y los formularios hablen del mismo vocabulario.
