@@ -118,9 +118,7 @@ export default function RolesTable({
         header: 'Permisos',
         size: 100,
         enableSorting: false,
-        cell: ({ row }) => (
-          <div className="tabular-nums">{permissionCount(row.original)}</div>
-        ),
+        cell: ({ row }) => <div className="tabular-nums">{permissionCount(row.original)}</div>,
       },
       {
         id: 'actions',
@@ -138,11 +136,7 @@ export default function RolesTable({
             <Menu>
               <MenuTrigger
                 render={
-                  <Button
-                    aria-label={`Acciones de ${role.label}`}
-                    size="icon-sm"
-                    variant="ghost"
-                  />
+                  <Button aria-label={`Acciones de ${role.label}`} size="icon-sm" variant="ghost" />
                 }
               >
                 <MoreHorizontalIcon />
@@ -185,7 +179,7 @@ export default function RolesTable({
   )
 
   return (
-    <Frame className="w-full">
+    <Frame className="w-full bg-brand-beige/40">
       <Table className="table-fixed" variant="card">
         <TableHeadRow>
           {table.getHeaderGroups()[0]?.headers.map((header) => (

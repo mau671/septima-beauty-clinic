@@ -173,11 +173,7 @@ export default function UsersTable({
             <Menu>
               <MenuTrigger
                 render={
-                  <Button
-                    aria-label={`Acciones de ${user.name}`}
-                    size="icon-sm"
-                    variant="ghost"
-                  />
+                  <Button aria-label={`Acciones de ${user.name}`} size="icon-sm" variant="ghost" />
                 }
               >
                 <MoreHorizontalIcon />
@@ -226,7 +222,7 @@ export default function UsersTable({
   )
 
   return (
-    <Frame className="w-full">
+    <Frame className="w-full bg-brand-beige/40">
       <Table className="table-fixed" variant="card">
         <TableHeadRow>
           {table.getHeaderGroups()[0]?.headers.map((header) => {
