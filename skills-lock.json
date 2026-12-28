@@ -35,6 +35,13 @@
       "source": "honojs/skills",
       "sourceType": "github"
     },
+    "llm-ui-smells": {
+      "commit": "7a99cc47a555852b83909b0d746f850656e61246",
+      "computedHash": "5e90340aaa3ee4be6defba8b367d60fe3a9385c25ccc5e48d8c3c6e811632e89",
+      "skillPath": "skills/llm-ui-smells/SKILL.md",
+      "source": "mau671/skills",
+      "sourceType": "github"
+    },
     "react-start": {
       "commit": "3be9ae0c1a7303004ede64d0a2f341c3b76a859c",
       "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5",
@@ -57,17 +64,17 @@
       "sourceType": "github"
     },
     "unslop": {
-      "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
-      "computedHash": "b18de44e5c6f82ec0d31d47a0845ef84b900cff8a23517bdab1dec629a937a5e",
+      "commit": "7a99cc47a555852b83909b0d746f850656e61246",
+      "computedHash": "b481ce766770c120e7d03cc45daf72092257d987ca4b232299219555fa113e44",
       "skillPath": "skills/unslop/SKILL.md",
-      "source": "heydamir/unslop",
+      "source": "mau671/skills",
       "sourceType": "github"
     },
     "ux-writing": {
-      "commit": "13b8cc03768e03fa30c6b4f65ff233ab5667dac5",
-      "computedHash": "850d593273f692a98289384b115e07adb898ae2b38cd5a3478efaa0fc999c6d7",
+      "commit": "7a99cc47a555852b83909b0d746f850656e61246",
+      "computedHash": "1a7a207af99931eb9ef809f2023ae9639bf12cec94cf4f17829260de022d24e5",
       "skillPath": "skills/ux-writing/SKILL.md",
-      "source": "batuhankarasakal/Skills",
+      "source": "mau671/skills",
       "sourceType": "github"
     },
     "workers-best-practices": {

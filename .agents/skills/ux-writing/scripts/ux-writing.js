@@ -301,7 +301,14 @@ export function confirm({ verb = "delete", thing, kind = "item", consequence, wh
 }
 /* an error: what happened (past tense, plain), why when it helps, how to fix it. The code is a detail line */
 export function error({ what, why, fix: next, code } = {}) {
-  const message = [what, why, next].filter(Boolean).map(s => end(cap(s.trim()))).join(" ").replace(/!/g, ".");
+  const parts = [what, why, next]
+    .filter(Boolean)
+    .map(s => s.trim().replace(/[.!]+$/, "").replace(/!/g, "."))
+    .filter(Boolean);
+  const joined = parts
+    .map((part, i) => (i === 0 ? cap(part) : part[0].toLowerCase() + part.slice(1)))
+    .join(", ");
+  const message = joined ? end(joined) : "";
   return { message, ...(code ? { detail: `Error ${code}` } : {}), tone: "error" };
 }
 /* an empty state: what goes here and the next step. empty({ thing: "project", things: "projects", purpose })

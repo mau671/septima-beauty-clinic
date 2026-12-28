@@ -17,6 +17,8 @@ An element stays only if it orients the user, communicates a state, or reduces e
 - Monospace uppercase tracked eyebrow over a heading. Delete; the heading already says what it is.
 - Copy about the stack, the build, the queue or the implementation. Say the user's task in the user's words.
 - Badge, pill or pulsing dot for a state that is always true (`LIVE`, `SYNCED`, `VERIFIED`). Show only exceptional state; animate only in-flight work, with a count.
+- Swapping badges or pills for a chain of inline labels joined by middle dots (`saved · liked`, `guardado · me gusta`). That is the same clutter in quieter type. Keep only the state that changes a decision, give it a real slot (an icon, toggle, or table column), or delete it.
+- Repeating context inside every card or row when the breadcrumb, heading, or active filter already shows it (for example `ia › skills › bases-de-datos` on every card under `Todo > ia › skills › bases-de-datos`). Show the path only in mixed views (like search or "All"), and only the part that differs.
 - Indigo or purple accent, 135° gradient, aurora blob behind a hero. One flat accent from the product's palette. No gradient where a solid reads stronger.
 - Every block inside a bordered rounded card, or cards nested in cards. Use spacing, hairlines and type scale. One dominant surface, secondary detail smaller.
 - Emoji in headings, nav and buttons. Consistent single-weight icon set, or nothing.

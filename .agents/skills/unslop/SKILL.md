@@ -139,7 +139,8 @@ If the product already has a real brand, like a logo file, a color or a typeface
 ## 7. Details
 
 - Nested radius. An inner radius equals the outer radius minus the padding between them, never less than 4. Controls 8 to 10, cards 12 to 16, panels 14 to 20. Not everything is a pill.
-- Counts and meta become quiet text, often mono and muted, instead of glowing pills.
+- Counts and meta become quiet text instead of glowing pills, but do not flatten multiple badges into a `·`-separated metadata chain (`saved · liked`). If a label does not change a decision, remove it; if it does, give it a clear slot (icon, toggle, or column).
+- Never repeat context inside every card or row that the breadcrumb, page title, or active filter already establishes (for example repeating `ia › skills › bases-de-datos` on each card under `Todo > ia › skills › bases-de-datos`). Show item paths only in mixed views (search or "All"), and only the differentiating segment.
 - Keyboard shortcuts become small keycaps.
 - Charts sit on a muted grid with muted mono labels. No rainbow bars inside one series, no glowing bars, no uppercase day labels. If the chart is placeholder noise, replace it with data that tells something real.
 - Charts have a hierarchy, like text. One main chart is clearly the biggest thing on the screen, drawn with care, like smooth lines or a mirrored comparison. Anything else that shows data is smaller and different in kind, like a ranked list with thin bars or a short table, never a second chart of the same size.
@@ -210,7 +211,7 @@ It adds a few minutes, so make it only when the user wants it.
 
 - Do not rename the product, even when the name has AI in it. Keep a real logo as it is. When the logo itself is slop, like an emoji or a sparkle in a gradient tile, redraw it flat: the wordmark alone in the new type, or a simple glyph from the product's idea in one solid color. Never a glossy or gradient ball, a glow or a gradient tile, those read as AI at first sight.
 - Do not change what the product is. Keep its features, content and the order of sections unless the user asks for more. Placeholder content that means nothing may be replaced with content that does.
-- Do not replace removed decoration with new decoration, and do not swap one trend for another like glass, grain, noise, neon or bento grids.
+- Do not replace removed decoration with new decoration, and do not swap one trend or slop pattern for another: not glass, grain, noise, neon, or bento grids, and not badges turned into `·`-separated inline labels (`saved · liked`). Delete what carries no state or decision instead of restyling it.
 - Do not invent features, claims or data.
 - Do not invent a fake before for the story video unless the user asks for one. Step 0 is the real original screen, not a caricature of it.
 - Do not fall back to the same look for every product. The direction decides the palette tint, type and visual, not habit.
