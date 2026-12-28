@@ -2,6 +2,8 @@ import { createServerFn } from '@tanstack/react-start'
 import type {
   Client,
   ContentStatus,
+  Post,
+  PostKind,
   Service,
   ServiceCreate,
   ServiceUpdate,
@@ -49,16 +51,18 @@ export type ConsoleOverview = {
   clients: number | null
   supplies: number | null
   lowSupplies: number | null
+  posts: number | null
   roles: Array<Role> | null
 }
 
 export const loadOverview = createServerFn({ method: 'GET' }).handler(
   async (): Promise<ConsoleOverview> => {
     const server = await import('./api.server.ts')
-    const [users, clients, supplies, roles] = await Promise.all([
+    const [users, clients, supplies, posts, roles] = await Promise.all([
       server.listUsers(),
       server.listClients({}),
       server.listSupplies({}),
+      server.listPosts({}),
       server.listRoles(),
     ])
 
@@ -67,6 +71,7 @@ export const loadOverview = createServerFn({ method: 'GET' }).handler(
       clients: clients.ok ? clients.data.total : null,
       supplies: supplies.ok ? supplies.data.total : null,
       lowSupplies: supplies.ok ? supplies.data.lowTotal : null,
+      posts: posts.ok ? posts.data.total : null,
       roles: roles.ok ? roles.data : null,
     }
   },
@@ -295,4 +300,43 @@ export const saveServiceSupplies = createServerFn({ method: 'POST' })
     const server = await import('./api.server.ts')
 
     return server.saveServiceSupplies(data.serviceId, data.supplies)
+  })
+
+export const POSTS_PAGE_SIZE = 10
+
+export type PostQuery = { kind?: PostKind; status?: ContentStatus; page?: number }
+export type PostPage = { posts: Array<Post>; total: number }
+
+export const loadPosts = createServerFn({ method: 'GET' })
+  .validator((input: PostQuery) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<PostPage>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listPosts(data)
+  })
+
+/** Las preguntas que no están archivadas, en el orden del sitio. */
+export const loadFaqs = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<Array<Post>>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listFaqs()
+  },
+)
+
+/** Recibe un formulario y no un objeto porque la imagen viaja como archivo. */
+export const savePost = createServerFn({ method: 'POST' })
+  .validator((input: FormData) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.savePost(data)
+  })
+
+export const savePostOrder = createServerFn({ method: 'POST' })
+  .validator((input: { ids: Array<string> }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.savePostOrder(data.ids)
   })

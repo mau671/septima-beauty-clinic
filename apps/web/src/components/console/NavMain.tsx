@@ -8,7 +8,12 @@ import {
   SidebarMenuItem,
 } from '#/components/ui/sidebar.tsx'
 
-type ConsolePath = '/console' | '/console/clients' | '/console/services' | '/console/supplies'
+type ConsolePath =
+  | '/console'
+  | '/console/clients'
+  | '/console/services'
+  | '/console/supplies'
+  | '/console/content'
 
 /**
  * Las pantallas del panel. Salen del bloque `sidebar-08`, sin submenús: cada

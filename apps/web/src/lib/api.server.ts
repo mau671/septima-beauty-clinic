@@ -4,6 +4,7 @@ import {
   clientDuplicateSchema,
   clientListSchema,
   permissionCatalogResponseSchema,
+  postListSchema,
   reviewListSchema,
   roleListSchema,
   serviceListSchema,
@@ -20,6 +21,8 @@ import type {
   ClientCreate,
   ClientUpdate,
   PermissionCatalog,
+  Post,
+  PostKind,
   Review,
   Role,
   RoleCreate,
@@ -38,11 +41,13 @@ import type {
   UserCreate,
   UserSummary,
 } from '@septima/shared'
-import { CLIENTS_PAGE_SIZE, SUPPLIES_PAGE_SIZE } from './console.ts'
+import { CLIENTS_PAGE_SIZE, POSTS_PAGE_SIZE, SUPPLIES_PAGE_SIZE } from './console.ts'
 import type {
   ClientPage,
   ClientQuery,
   ClientSaveResult,
+  PostPage,
+  PostQuery,
   ServiceQuery,
   ServicePage,
   SupplyMovementPage,
@@ -682,4 +687,67 @@ export async function saveServiceSupplies(
   )
 
   return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function listPosts({
+  kind,
+  status,
+  page = 1,
+}: PostQuery): Promise<ApiResult<PostPage>> {
+  const params = new URLSearchParams({
+    kind: kind ?? '',
+    status: status ?? '',
+    limit: String(POSTS_PAGE_SIZE),
+    offset: String((page - 1) * POSTS_PAGE_SIZE),
+  })
+  const result = await fetchParsed(`/api/v1/posts?${params}`, postListSchema)
+
+  return result.ok
+    ? { ok: true, data: { posts: result.data.data, total: result.data.total } }
+    : result
+}
+
+export async function listFaqs(): Promise<ApiResult<Array<Post>>> {
+  const result = await fetchParsed(`/api/v1/posts?kind=faq&limit=${MAX_API_PAGE}`, postListSchema)
+
+  return result.ok
+    ? { ok: true, data: result.data.data.filter((post) => post.status !== 'archived') }
+    : result
+}
+
+/** Lo que ve cualquier visitante. Va sin la sesión a propósito, para no mostrar borradores. */
+export async function listPublicPosts(kind: PostKind): Promise<Array<Post>> {
+  const result = await fetchParsed(
+    `/api/v1/posts?kind=${kind}&limit=${MAX_API_PAGE}`,
+    postListSchema,
+    {},
+  )
+
+  return result.ok ? result.data.data : []
+}
+
+export async function savePost(form: FormData): Promise<ApiResult<null>> {
+  const id = form.get('id')
+  const path = typeof id === 'string' ? `/api/v1/posts/${encodeURIComponent(id)}` : '/api/v1/posts'
+  const response = await apiFetchSafe(
+    path,
+    withSession({ method: typeof id === 'string' ? 'PATCH' : 'POST', body: form }),
+  )
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function savePostOrder(ids: Array<string>): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe('/api/v1/posts/order', withSessionJson('PUT', { ids }))
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+/** La imagen de una publicación. El navegador la pide a la web, nunca a la API. */
+export async function readPostImage(key: string): Promise<Response> {
+  const response = await apiFetchSafe(`/api/v1/posts/images/${encodeURIComponent(key)}`)
+
+  return response
+    ? new Response(response.body, { status: response.status, headers: response.headers })
+    : new Response(null, { status: 502 })
 }

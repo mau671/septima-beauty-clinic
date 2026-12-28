@@ -16,8 +16,10 @@ import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
 import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
+import { Route as ConsoleContentRouteImport } from './routes/console/content'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
 import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
+import { Route as MediaKeyRouteImport } from './routes/media/$key'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
 import { Route as ConsoleSettingsIndexRouteImport } from './routes/console/settings/index'
@@ -59,6 +61,11 @@ const ConsoleClientsRoute = ConsoleClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => ConsoleRoute,
 } as any)
+const ConsoleContentRoute = ConsoleContentRouteImport.update({
+  id: '/content',
+  path: '/content',
+  getParentRoute: () => ConsoleRoute,
+} as any)
 const ConsoleServicesRoute = ConsoleServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -68,6 +75,11 @@ const ConsoleSuppliesRoute = ConsoleSuppliesRouteImport.update({
   id: '/supplies',
   path: '/supplies',
   getParentRoute: () => ConsoleRoute,
+} as any)
+const MediaKeyRoute = MediaKeyRouteImport.update({
+  id: '/media/$key',
+  path: '/media/$key',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SiteCatalogoIndexRoute = SiteCatalogoIndexRouteImport.update({
   id: '/catalogo/',
@@ -109,8 +121,10 @@ export interface FileRoutesByFullPath {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
+  '/console/content': typeof ConsoleContentRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
+  '/media/$key': typeof MediaKeyRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
   '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
@@ -123,8 +137,10 @@ export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
+  '/console/content': typeof ConsoleContentRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
+  '/media/$key': typeof MediaKeyRoute
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -141,8 +157,10 @@ export interface FileRoutesById {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
+  '/console/content': typeof ConsoleContentRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
+  '/media/$key': typeof MediaKeyRoute
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
@@ -160,8 +178,10 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
+    | '/console/content'
     | '/console/services'
     | '/console/supplies'
+    | '/media/$key'
     | '/console/'
     | '/auth/password/recovery'
     | '/console/settings/appearance'
@@ -174,8 +194,10 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
+    | '/console/content'
     | '/console/services'
     | '/console/supplies'
+    | '/media/$key'
     | '/'
     | '/console'
     | '/auth/password/recovery'
@@ -191,8 +213,10 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
+    | '/console/content'
     | '/console/services'
     | '/console/supplies'
+    | '/media/$key'
     | '/_site/'
     | '/console/'
     | '/auth/password/recovery'
@@ -208,6 +232,7 @@ export interface RootRouteChildren {
   ConsoleRoute: typeof ConsoleRouteWithChildren
   AuthSigninRoute: typeof AuthSigninRoute
   AuthSignupRoute: typeof AuthSignupRoute
+  MediaKeyRoute: typeof MediaKeyRoute
   AuthPasswordRecoveryRoute: typeof AuthPasswordRecoveryRoute
 }
 
@@ -262,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleClientsRouteImport
       parentRoute: typeof ConsoleRoute
     }
+    '/console/content': {
+      id: '/console/content'
+      path: '/content'
+      fullPath: '/console/content'
+      preLoaderRoute: typeof ConsoleContentRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/console/services': {
       id: '/console/services'
       path: '/services'
@@ -275,6 +307,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/console/supplies'
       preLoaderRoute: typeof ConsoleSuppliesRouteImport
       parentRoute: typeof ConsoleRoute
+    }
+    '/media/$key': {
+      id: '/media/$key'
+      path: '/media/$key'
+      fullPath: '/media/$key'
+      preLoaderRoute: typeof MediaKeyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_site/catalogo/': {
       id: '/_site/catalogo/'
@@ -335,6 +374,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 interface ConsoleRouteChildren {
   ConsoleClientsRoute: typeof ConsoleClientsRoute
+  ConsoleContentRoute: typeof ConsoleContentRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
   ConsoleSuppliesRoute: typeof ConsoleSuppliesRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
@@ -346,6 +386,7 @@ interface ConsoleRouteChildren {
 
 const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleClientsRoute: ConsoleClientsRoute,
+  ConsoleContentRoute: ConsoleContentRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
   ConsoleSuppliesRoute: ConsoleSuppliesRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
@@ -363,6 +404,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsoleRoute: ConsoleRouteWithChildren,
   AuthSigninRoute: AuthSigninRoute,
   AuthSignupRoute: AuthSignupRoute,
+  MediaKeyRoute: MediaKeyRoute,
   AuthPasswordRecoveryRoute: AuthPasswordRecoveryRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Contact } from '#/components/home/Contact.tsx'
+import { Faqs } from '#/components/home/Faqs.tsx'
 import { Hero } from '#/components/home/Hero.tsx'
+import { News } from '#/components/home/News.tsx'
 import { Owner } from '#/components/home/Owner.tsx'
 import { Promotions } from '#/components/home/Promotions.tsx'
 import { Reviews } from '#/components/home/Reviews.tsx'
@@ -23,9 +25,11 @@ function LandingPage() {
       <SoftBackdrop />
       <Hero slides={storefront.heroSlides} />
       <Promotions promotions={storefront.promotions} />
+      <News news={storefront.news} />
       <Reviews reviews={storefront.reviews} />
       <Owner owner={storefront.owner} />
       <Visit />
+      <Faqs faqs={storefront.faqs} />
       <Contact />
     </div>
   )

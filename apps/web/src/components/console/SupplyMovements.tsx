@@ -16,8 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select.tsx'
-import { errorCopy, formatQuantity, shortDate } from '#/lib/console-copy.ts'
+import { errorCopy, formatQuantity } from '#/lib/console-copy.ts'
 import { loadSupplyMovements, recordSupplyMovement } from '#/lib/console.ts'
+import { formatDay } from '#/lib/format.ts'
 
 const KIND_LABELS: Record<SupplyMovementKind, string> = {
   initial: 'Existencia inicial',
@@ -193,8 +194,7 @@ export default function SupplyMovements({
                 <span className="grid min-w-0">
                   <span>{KIND_LABELS[movement.kind]}</span>
                   <span className="text-muted-foreground text-xs">
-                    {/* Con la hora al mediodía, el huso horario no corre la fecha un día. */}
-                    {shortDate(`${movement.occurredOn}T12:00`)} · {movement.userName}
+                    {formatDay(movement.occurredOn)} · {movement.userName}
                   </span>
                   {movement.note ? (
                     <span className="break-words text-muted-foreground text-xs">

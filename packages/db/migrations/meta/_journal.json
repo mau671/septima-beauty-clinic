@@ -57,6 +57,20 @@
       "when": 1798421715314,
       "tag": "0007_seed_supply_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798424062288,
+      "tag": "0008_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798424066593,
+      "tag": "0009_seed_post_permissions",
+      "breakpoints": true
     }
   ]
 }

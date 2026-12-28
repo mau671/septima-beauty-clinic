@@ -1,4 +1,4 @@
-import type { Role } from '@septima/shared'
+import type { ContentStatus, PostKind, Role } from '@septima/shared'
 
 /**
  * Las palabras de la consola, en un solo lugar. Los errores llegan como código
@@ -30,6 +30,8 @@ const ERRORS: Record<string, string> = {
   duplicate_supply: 'Ya hay un insumo con ese nombre. Prueba con otro.',
   inactive_supply: 'Este insumo está desactivado. Actívalo para registrar movimientos.',
   unknown_supply: 'Uno de los insumos ya no existe. Recarga la página.',
+  invalid_period: 'La fecha de fin no puede ser anterior a la de inicio.',
+  invalid_image: 'Ese archivo no se admite. Usa una imagen JPG, PNG o WebP de hasta 5 MB.',
   consent_required: 'Marca el consentimiento de la clienta. Sin él no se puede guardar la ficha.',
   not_found: 'Ese registro ya no existe. Recarga la página.',
   unexpected: 'No pudimos guardar el cambio. Vuelve a intentar en un momento.',
@@ -64,6 +66,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   review: 'Reseñas',
   client: 'Clientas',
   supply: 'Insumos',
+  post: 'Contenido del sitio',
   role: 'Roles',
 }
 
@@ -117,4 +120,15 @@ const quantityFormatter = new Intl.NumberFormat('es-CR')
 /** Una cantidad con su unidad, si la lleva: `1 500 ml`. */
 export function formatQuantity(quantity: number, unit = ''): string {
   return `${quantityFormatter.format(quantity)} ${unit}`.trim()
+}
+
+export const POST_KIND_LABELS: Record<PostKind, string> = {
+  news: 'Noticia',
+  faq: 'Pregunta frecuente',
+}
+
+export const POST_STATUS: Record<ContentStatus, { label: string; color: string }> = {
+  draft: { label: 'Borrador', color: 'bg-brand-gold-light' },
+  published: { label: 'Publicado', color: 'bg-brand-mint' },
+  archived: { label: 'Archivado', color: 'bg-brand-beige' },
 }

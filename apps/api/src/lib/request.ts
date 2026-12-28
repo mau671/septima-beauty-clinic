@@ -20,6 +20,37 @@ export async function parseBody<T extends z.ZodType>(
     return { ok: false, response: c.json({ error: 'invalid_json' }, 400) }
   }
 
+  return validate(c, raw, schema)
+}
+
+/** Igual que `parseBody`, para un formulario con los datos en `fields` y una imagen opcional. */
+export async function parseFormWithImage<T extends z.ZodType>(
+  c: Context<AppEnv>,
+  schema: T,
+): Promise<ParsedBody<{ fields: z.output<T>; image: File | null }>> {
+  let raw: unknown
+  let image: File | null
+
+  try {
+    const form = await c.req.formData()
+    const file = form.get('image')
+
+    raw = JSON.parse(String(form.get('fields')))
+    image = typeof file === 'string' ? null : file
+  } catch {
+    return { ok: false, response: c.json({ error: 'invalid_form' }, 400) }
+  }
+
+  const fields = validate(c, raw, schema)
+
+  return fields.ok ? { ok: true, data: { fields: fields.data, image } } : fields
+}
+
+function validate<T extends z.ZodType>(
+  c: Context<AppEnv>,
+  raw: unknown,
+  schema: T,
+): ParsedBody<z.output<T>> {
   const result = schema.safeParse(raw)
 
   if (!result.success) {

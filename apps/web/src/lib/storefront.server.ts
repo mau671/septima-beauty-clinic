@@ -1,14 +1,16 @@
-import { serviceCategorySlug, storefrontSchema } from '@septima/shared'
+import { dayInCostaRica, serviceCategorySlug, storefrontSchema } from '@septima/shared'
 import type {
   CatalogItem,
   Clinic,
+  Post,
   PublicReview,
   Review,
   Service,
   Storefront,
 } from '@septima/shared'
 import demo from '#/content/demo/storefront.json'
-import { listReviews, listServices } from './api.server.ts'
+import { postImageUrl } from './format.ts'
+import { listPublicPosts, listReviews, listServices } from './api.server.ts'
 
 // Se valida al arrancar con el mismo esquema que usará la API.
 const DEMO: Storefront = storefrontSchema.parse(demo)
@@ -32,7 +34,28 @@ function reviewToPublic(review: Review): PublicReview {
   return { ...review, date: null }
 }
 
-export type LandingData = Omit<Storefront, 'catalog' | 'clinic'>
+function postToNews({ id, title, body, imageKey, startsOn, publishedAt }: Post): NewsItem {
+  return {
+    id,
+    title,
+    body,
+    image: imageKey ? postImageUrl(imageKey) : null,
+    date: startsOn ?? (publishedAt ? dayInCostaRica(new Date(publishedAt)) : null),
+  }
+}
+
+export type NewsItem = {
+  id: string
+  title: string
+  body: string
+  image: string | null
+  date: string | null
+}
+export type FaqItem = Pick<Post, 'id' | 'title' | 'body'>
+export type LandingData = Omit<Storefront, 'catalog' | 'clinic'> & {
+  news: Array<NewsItem>
+  faqs: Array<FaqItem>
+}
 export type CatalogData = Pick<Storefront, 'catalog' | 'categories'> & {
   servicesUnavailable: boolean
 }
@@ -65,10 +88,19 @@ export function readPromotions(): Storefront['promotions'] {
 
 // Lo publicado en la API manda; lo que falte sale de la demo.
 export async function readLanding(): Promise<LandingData> {
-  const reviews = await listReviews()
+  const [reviews, news, faqs] = await Promise.all([
+    listReviews(),
+    listPublicPosts('news'),
+    listPublicPosts('faq'),
+  ])
   const { catalog: _catalog, clinic: _clinic, ...landing } = DEMO
 
-  return { ...landing, reviews: reviews.length > 0 ? reviews.map(reviewToPublic) : DEMO.reviews }
+  return {
+    ...landing,
+    reviews: reviews.length > 0 ? reviews.map(reviewToPublic) : DEMO.reviews,
+    news: news.map(postToNews),
+    faqs: faqs.map(({ id, title, body }) => ({ id, title, body })),
+  }
 }
 
 export async function readCatalog(): Promise<CatalogData> {

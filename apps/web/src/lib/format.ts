@@ -15,3 +15,19 @@ export function formatDuration(minutes: number): string {
 
   return parts.join(' ')
 }
+
+const dayFormatter = new Intl.DateTimeFormat('es-CR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** Un día sin hora, `2026-12-20`. Se lee en UTC para que ningún huso lo corra. */
+export function formatDay(day: string): string {
+  return dayFormatter.format(new Date(day))
+}
+
+export function postImageUrl(key: string): string {
+  return `/media/${key}`
+}

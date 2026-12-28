@@ -7,6 +7,7 @@ import {
   ClipboardListIcon,
   LayoutPanelLeftIcon,
   MenuIcon,
+  NewspaperIcon,
   PackageIcon,
 } from 'lucide-react'
 import BrandLogo from '#/components/BrandLogo.tsx'
@@ -53,6 +54,7 @@ const MODULES = [
   { title: 'Servicios', icon: ClipboardListIcon, to: '/console/services', permission: null },
   { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
   { title: 'Insumos', icon: PackageIcon, to: '/console/supplies', permission: 'supply:read' },
+  { title: 'Contenido', icon: NewspaperIcon, to: '/console/content', permission: 'post:read' },
 ] as const
 
 export default function AppSidebar({

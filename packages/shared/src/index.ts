@@ -85,6 +85,33 @@ export const clientUpdateSchema = clientCreateSchema.omit({ consent: true }).par
 export type ClientCreate = z.infer<typeof clientCreateSchema>
 export type ClientUpdate = z.infer<typeof clientUpdateSchema>
 
+export const POST_KINDS = ['news', 'faq'] as const
+export type PostKind = (typeof POST_KINDS)[number]
+
+export const POST_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
+export const MAX_POST_IMAGE_BYTES = 5 * 1024 * 1024
+
+const postFields = z.object({
+  title: z.string().trim().min(1).max(160),
+  body: z.string().trim().min(1).max(2000),
+  startsOn: z.iso.date().nullish(),
+  endsOn: z.iso.date().nullish(),
+})
+
+export const postCreateSchema = postFields.extend({
+  kind: z.enum(POST_KINDS),
+  status: z.enum(CONTENT_STATUS).default('draft'),
+})
+
+export const postUpdateSchema = postFields
+  .extend({ status: z.enum(CONTENT_STATUS), removeImage: z.boolean() })
+  .partial()
+
+export const postOrderSchema = z.object({ ids: z.array(z.string()).min(1).max(100) })
+
+export type PostCreate = z.input<typeof postCreateSchema>
+export type PostUpdate = z.infer<typeof postUpdateSchema>
+
 export const SUPPLY_MOVEMENT_KINDS = ['initial', 'entry', 'adjustment'] as const
 export type SupplyMovementKind = (typeof SUPPLY_MOVEMENT_KINDS)[number]
 
@@ -136,7 +163,11 @@ export type ServiceSupply = z.infer<typeof serviceSupplySchema>
 
 // El servidor corre en UTC, y de noche ya sería el día siguiente en Costa Rica.
 export function todayInCostaRica(): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Costa_Rica' })
+  return dayInCostaRica(new Date())
+}
+
+export function dayInCostaRica(date: Date): string {
+  return date.toLocaleDateString('en-CA', { timeZone: 'America/Costa_Rica' })
 }
 
 /**
@@ -283,6 +314,22 @@ export const clientListSchema = z.object({
 })
 
 export const clientDuplicateSchema = z.object({ data: clientSchema })
+
+export const postSchema = z.object({
+  id: z.string(),
+  kind: z.enum(POST_KINDS),
+  title: z.string(),
+  body: z.string(),
+  imageKey: z.string().nullable(),
+  startsOn: z.string().nullable(),
+  endsOn: z.string().nullable(),
+  status: z.enum(CONTENT_STATUS),
+  publishedAt: z.string().nullable(),
+})
+
+export type Post = z.infer<typeof postSchema>
+
+export const postListSchema = z.object({ data: z.array(postSchema), total: z.number().int() })
 
 export const supplySchema = z.object({
   id: z.string(),

@@ -8,7 +8,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
-import { CONTENT_STATUS, REVIEW_STATUS, SUPPLY_MOVEMENT_KINDS } from '@septima/shared'
+import { CONTENT_STATUS, POST_KINDS, REVIEW_STATUS, SUPPLY_MOVEMENT_KINDS } from '@septima/shared'
 
 /**
  * Tablas de Better Auth. Los nombres de columna siguen la convención de la
@@ -150,6 +150,34 @@ export const review = sqliteTable('review', {
     ],
   )
 
+/** Noticia o pregunta frecuente del sitio. En una pregunta, `title` es la pregunta. */
+export const post = sqliteTable(
+  'post',
+  {
+    id: text('id').primaryKey(),
+    kind: text('kind', { enum: [...POST_KINDS] }).notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    // Nombre del archivo en R2. Cada imagen nueva estrena nombre, así se puede cachear.
+    imageKey: text('imageKey'),
+    startsOn: text('startsOn'),
+    endsOn: text('endsOn'),
+    status: text('status', { enum: [...CONTENT_STATUS] })
+      .notNull()
+      .default('draft'),
+    // Orden de las preguntas. Las noticias quedan en cero y van por fecha.
+    position: integer('position').notNull().default(0),
+    publishedAt: integer('publishedAt', { mode: 'timestamp' }),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index('post_kind_status').on(table.kind, table.status)],
+)
+
 /** Insumo de uso interno. No se vende ni se muestra en el sitio. */
 export const supply = sqliteTable(
   'supply',
@@ -270,6 +298,7 @@ export const schema = {
   serviceProfessional,
   review,
   client,
+  post,
   supply,
   supplyMovement,
   serviceSupply,

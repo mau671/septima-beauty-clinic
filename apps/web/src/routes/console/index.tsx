@@ -66,6 +66,15 @@ function ConsoleHomePage() {
           to: '/console/supplies' as const,
         }
       : null,
+    permissions.includes('post:read')
+      ? {
+          title: 'Contenido',
+          detail: 'Las noticias y las preguntas frecuentes del sitio.',
+          count: overview.posts,
+          noun: overview.posts === 1 ? 'publicación' : 'publicaciones',
+          to: '/console/content' as const,
+        }
+      : null,
     canListUsers
       ? {
           title: 'Usuarios',
