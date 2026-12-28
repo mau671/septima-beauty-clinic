@@ -82,21 +82,7 @@ function SuppliesPage() {
 
   return (
     <>
-      <ConsoleHeader
-        actions={
-          permissions.includes('supply:create') ? (
-            <Button
-              className="border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
-              onClick={() => setOpenSupply('new')}
-            >
-              <PlusIcon />
-              Registrar insumo
-            </Button>
-          ) : null
-        }
-        crumbs={[{ label: 'Insumos' }]}
-        title="Insumos"
-      />
+      <ConsoleHeader crumbs={[{ label: 'Insumos' }]} title="Insumos" />
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-8">
         <div className="flex flex-wrap gap-2">
@@ -117,6 +103,15 @@ function SuppliesPage() {
             aria-label="Filtrar insumos"
             className="sm:w-48"
           />
+          {permissions.includes('supply:create') ? (
+            <Button
+              className="ms-auto border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
+              onClick={() => setOpenSupply('new')}
+            >
+              <PlusIcon />
+              Registrar insumo
+            </Button>
+          ) : null}
         </div>
 
         {result.ok ? (

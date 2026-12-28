@@ -68,25 +68,6 @@ function ContentPage() {
   return (
     <>
       <ConsoleHeader
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {canUpdate ? (
-              <Button onClick={() => setIsOrdering(true)} variant="outline">
-                <ArrowUpDownIcon />
-                Ordenar preguntas
-              </Button>
-            ) : null}
-            {canCreate ? (
-              <Button
-                className="border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
-                onClick={() => setOpenPost('new')}
-              >
-                <PlusIcon />
-                Crear publicación
-              </Button>
-            ) : null}
-          </div>
-        }
         crumbs={[{ label: 'Contenido', to: '/console/content' }, { label: 'Publicaciones' }]}
         tabs={<ContentTabs />}
         title="Contenido"
@@ -116,6 +97,23 @@ function ContentPage() {
             aria-label="Filtrar por estado"
             className="sm:w-48"
           />
+          <div className="ms-auto flex flex-wrap gap-2">
+            {canUpdate ? (
+              <Button onClick={() => setIsOrdering(true)} variant="outline">
+                <ArrowUpDownIcon />
+                Ordenar preguntas
+              </Button>
+            ) : null}
+            {canCreate ? (
+              <Button
+                className="border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
+                onClick={() => setOpenPost('new')}
+              >
+                <PlusIcon />
+                Crear publicación
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {result.ok ? (

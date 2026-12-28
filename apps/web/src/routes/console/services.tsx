@@ -144,20 +144,7 @@ function ServicesPage() {
 
   return (
     <>
-      <ConsoleHeader
-        actions={
-          canCreate && professionals.ok ? (
-            <Button
-              className="border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
-              onClick={() => setOpened('new')}
-            >
-              <PlusIcon /> Registrar servicio
-            </Button>
-          ) : null
-        }
-        crumbs={[{ label: 'Servicios' }]}
-        title="Servicios"
-      />
+      <ConsoleHeader title="Servicios" crumbs={[{ label: 'Servicios' }]} />
       <div className="flex flex-1 flex-col gap-4 px-4 pb-8">
         <div className="flex flex-wrap gap-2">
           <Input
@@ -210,6 +197,14 @@ function ServicesPage() {
               ))}
             </SelectPopup>
           </Select>
+          {canCreate && professionals.ok ? (
+            <Button
+              className="ms-auto border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
+              onClick={() => setOpened('new')}
+            >
+              <PlusIcon /> Registrar servicio
+            </Button>
+          ) : null}
         </div>
         {!categories.ok ? (
           <Alert variant="error">

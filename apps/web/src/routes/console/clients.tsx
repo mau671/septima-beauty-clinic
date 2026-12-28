@@ -108,31 +108,28 @@ function ClientsPage() {
 
   return (
     <>
-      <ConsoleHeader
-        actions={
-          canCreate ? (
+      <ConsoleHeader crumbs={[{ label: 'Clientas' }]} title="Clientas" />
+
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-8">
+        <div className="flex flex-wrap gap-2">
+          <Input
+            aria-label="Buscar clientas"
+            className="sm:max-w-sm"
+            onChange={(event) => setSearchText(event.target.value)}
+            placeholder="Buscar por nombre, teléfono o correo"
+            type="search"
+            value={searchText}
+          />
+          {canCreate ? (
             <Button
-              className="border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
+              className="ms-auto border-brand-gold bg-brand-gold-light text-brand-ink hover:bg-brand-gold-light/80"
               onClick={() => setOpenClient('new')}
             >
               <PlusIcon />
               Registrar clienta
             </Button>
-          ) : null
-        }
-        crumbs={[{ label: 'Clientas' }]}
-        title="Clientas"
-      />
-
-      <div className="flex flex-1 flex-col gap-4 px-4 pb-8">
-        <Input
-          aria-label="Buscar clientas"
-          className="sm:max-w-sm"
-          onChange={(event) => setSearchText(event.target.value)}
-          placeholder="Buscar por nombre, teléfono o correo"
-          type="search"
-          value={searchText}
-        />
+          ) : null}
+        </div>
 
         {result.ok ? (
           <ClientsTable
