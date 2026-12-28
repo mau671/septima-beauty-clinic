@@ -145,13 +145,6 @@ function ServicesPage() {
   return (
     <>
       <ConsoleHeader
-        title="Servicios"
-        description="Administra el catálogo de tratamientos, sus precios y el personal habilitado."
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Servicios' },
-        ]}
         actions={
           canCreate && professionals.ok ? (
             <Button
@@ -162,6 +155,8 @@ function ServicesPage() {
             </Button>
           ) : null
         }
+        crumbs={[{ label: 'Servicios' }]}
+        title="Servicios"
       />
       <div className="flex flex-1 flex-col gap-4 px-4 pb-8">
         <div className="flex flex-wrap gap-2">

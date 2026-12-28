@@ -87,12 +87,7 @@ function ContentPage() {
             ) : null}
           </div>
         }
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Contenido' },
-        ]}
-        description="Las noticias y las preguntas frecuentes del sitio."
+        crumbs={[{ label: 'Contenido', to: '/console/content' }, { label: 'Publicaciones' }]}
         tabs={<ContentTabs />}
         title="Contenido"
       />

@@ -23,13 +23,7 @@ function HomeContentPage() {
   return (
     <>
       <ConsoleHeader
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Contenido', to: '/console/content' },
-          { label: 'Portada' },
-        ]}
-        description="El eslogan, la misión, la visión y las fotos que se ven al entrar al sitio."
+        crumbs={[{ label: 'Contenido', to: '/console/content' }, { label: 'Portada' }]}
         tabs={<ContentTabs />}
         title="Portada"
       />

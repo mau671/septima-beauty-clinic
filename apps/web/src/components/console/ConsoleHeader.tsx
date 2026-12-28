@@ -14,8 +14,6 @@ import { SidebarTrigger } from '#/components/ui/sidebar.tsx'
 type Crumb = {
   label: string
   to?:
-    | '/'
-    | '/console'
     | '/console/content'
     | '/console/settings'
     | '/console/settings/appearance'
@@ -36,13 +34,15 @@ type Crumb = {
 export default function ConsoleHeader({
   crumbs,
   title,
-  description,
   actions,
   tabs,
 }: {
   crumbs: Array<Crumb>
-  title: string
-  description?: string
+  /**
+   * El nombre de la pantalla para lectores de pantalla. No se dibuja: la barra
+   * lateral marca dónde estamos y el título competía con los campos.
+   */
+  title?: string
   actions?: React.ReactNode
   tabs?: React.ReactNode
 }) {
@@ -55,38 +55,41 @@ export default function ConsoleHeader({
           aria-label="Alternar la barra lateral"
           className="-ml-1 max-[800px]:hidden"
         />
-        <Separator className="mr-2 h-4 max-[800px]:hidden" orientation="vertical" />
-        <Breadcrumb>
-          <BreadcrumbList>
-            {crumbs.map((crumb, index) => {
-              const last = index === crumbs.length - 1
+        {/* Una miga de un solo nivel repite el título: solo se dibuja cuando
+            hay un nivel intermedio que no se ve en otro lado. */}
+        {crumbs.length > 1 ? (
+          <>
+            <Separator className="mr-2 h-4 max-[800px]:hidden" orientation="vertical" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                {crumbs.map((crumb, index) => {
+                  const last = index === crumbs.length - 1
 
-              return (
-                <Fragment key={crumb.label}>
-                  <BreadcrumbItem className={last ? undefined : 'hidden md:block'}>
-                    {last || !crumb.to ? (
-                      <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                    ) : (
-                      <BreadcrumbLink render={<Link to={crumb.to} />}>{crumb.label}</BreadcrumbLink>
-                    )}
-                  </BreadcrumbItem>
-                  {last ? null : <BreadcrumbSeparator className="hidden md:block" />}
-                </Fragment>
-              )
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
+                  return (
+                    <Fragment key={crumb.label}>
+                      <BreadcrumbItem className={last ? undefined : 'hidden md:block'}>
+                        {last || !crumb.to ? (
+                          <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                        ) : (
+                          <BreadcrumbLink render={<Link to={crumb.to} />}>
+                            {crumb.label}
+                          </BreadcrumbLink>
+                        )}
+                      </BreadcrumbItem>
+                      {last ? null : <BreadcrumbSeparator className="hidden md:block" />}
+                    </Fragment>
+                  )
+                })}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </>
+        ) : null}
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading font-semibold text-2xl tracking-tight">{title}</h1>
-          {description ? (
-            <p className="max-w-prose text-muted-foreground text-sm">{description}</p>
-          ) : null}
-        </div>
-        {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
-      </div>
+      {title ? <h1 className="sr-only">{title}</h1> : null}
+      {actions ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>
+      ) : null}
 
       {tabs}
     </header>

@@ -33,10 +33,7 @@ function RolesPage() {
   const [deleteTargets, setDeleteTargets] = useState<Array<Role>>([])
   const [pending, setPending] = useState(false)
 
-  const data = useMemo(
-    () => (result.ok ? result.data : { catalog: [], roles: [] }),
-    [result],
-  )
+  const data = useMemo(() => (result.ok ? result.data : { catalog: [], roles: [] }), [result])
   const { roles, catalog } = data
 
   // Las columnas de la tabla se arman con estos callbacks: conviene que no
@@ -148,13 +145,7 @@ function RolesPage() {
             </Button>
           ) : null
         }
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Configuración', to: '/console/settings' },
-          { label: 'Roles' },
-        ]}
-        description="Qué puede hacer cada rol. Los cambios aplican apenas se guardan."
+        crumbs={[{ label: 'Configuración', to: '/console/settings' }, { label: 'Roles' }]}
         tabs={<SettingsTabs />}
         title="Roles"
       />

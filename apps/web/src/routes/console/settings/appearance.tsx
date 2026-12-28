@@ -50,13 +50,7 @@ function AppearancePage() {
   return (
     <>
       <ConsoleHeader
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Configuración', to: '/console/settings' },
-          { label: 'Apariencia' },
-        ]}
-        description="Cómo se ve el panel en este navegador."
+        crumbs={[{ label: 'Configuración', to: '/console/settings' }, { label: 'Apariencia' }]}
         tabs={<SettingsTabs />}
         title="Apariencia"
       />

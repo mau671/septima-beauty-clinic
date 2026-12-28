@@ -35,10 +35,7 @@ function UsersPage() {
   const [deleteTargets, setDeleteTargets] = useState<Array<UserSummary>>([])
   const [pending, setPending] = useState(false)
 
-  const data = useMemo(
-    () => (result.ok ? result.data : { users: [], roles: [] }),
-    [result],
-  )
+  const data = useMemo(() => (result.ok ? result.data : { users: [], roles: [] }), [result])
   const { users, roles } = data
 
   // Las columnas de la tabla se arman con estos callbacks: si cambian de
@@ -137,13 +134,7 @@ function UsersPage() {
             </Button>
           ) : null
         }
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Configuración', to: '/console/settings' },
-          { label: 'Usuarios' },
-        ]}
-        description="Quién entra al panel y con qué rol."
+        crumbs={[{ label: 'Configuración', to: '/console/settings' }, { label: 'Usuarios' }]}
         tabs={<SettingsTabs />}
         title="Usuarios"
       />

@@ -54,15 +54,7 @@ function ReportsPage() {
 
   return (
     <>
-      <ConsoleHeader
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Reportes' },
-        ]}
-        description="Elige un reporte y su período para verlo o descargarlo."
-        title="Reportes"
-      />
+      <ConsoleHeader crumbs={[{ label: 'Reportes' }]} title="Reportes" />
 
       <div className="flex flex-1 flex-col gap-8 px-4 pb-8">
         <div className="flex flex-col gap-3">

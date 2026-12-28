@@ -94,12 +94,7 @@ function SuppliesPage() {
             </Button>
           ) : null
         }
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Insumos' },
-        ]}
-        description="Las existencias del centro, sus entradas y sus ajustes."
+        crumbs={[{ label: 'Insumos' }]}
         title="Insumos"
       />
 

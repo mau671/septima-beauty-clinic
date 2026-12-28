@@ -120,12 +120,7 @@ function ClientsPage() {
             </Button>
           ) : null
         }
-        crumbs={[
-          { label: 'Séptima Beauty Clinic', to: '/' },
-          { label: 'Consola', to: '/console' },
-          { label: 'Clientas' },
-        ]}
-        description="Las fichas con sus datos de contacto y su consentimiento."
+        crumbs={[{ label: 'Clientas' }]}
         title="Clientas"
       />
 

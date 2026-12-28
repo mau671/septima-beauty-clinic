@@ -106,11 +106,7 @@ function ConsoleHomePage() {
 
   return (
     <>
-      <ConsoleHeader
-        crumbs={[{ label: 'Séptima Beauty Clinic', to: '/' }, { label: 'Consola' }]}
-        description="El panel del centro de estética."
-        title="Consola"
-      />
+      <ConsoleHeader crumbs={[]} title="Consola" />
 
       <div className="grid flex-1 gap-10 px-4 pb-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
         <section className="flex flex-col gap-3">
