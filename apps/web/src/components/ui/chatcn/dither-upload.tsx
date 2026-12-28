@@ -195,11 +195,23 @@ function DitherUpload({
   onReject,
   accept = "image/*",
   maxSize,
-  hint = maxSize ? `o elige un archivo de hasta ${mb(maxSize)}` : "o elige un archivo",
+  hint = maxSize
+    ? `o elige un archivo de hasta ${Math.floor(maxSize / 1e6)}${NBSP}MB`
+    : "o elige un archivo",
   disabled,
+  variant = "default",
+  ratio,
+  multiple,
+  children,
   className,
   ...props
-}: DitherUploadProps) {
+}: DitherUploadProps & {
+  variant?: "default" | "thumb" | "bar";
+  ratio?: number;
+  multiple?: boolean;
+  /** Va dentro del mismo cuadro, debajo de la zona de subir. */
+  children?: React.ReactNode;
+}) {
   const reduced = useReducedMotion()
   const loopRef = useFrameLoop()
   const zoneRef = React.useRef<HTMLDivElement>(null)
@@ -555,6 +567,31 @@ function DitherUpload({
         ? `Subiendo ${shown?.name ?? "archivo"}`
         : refused
 
+  // La miniatura de una fila: el mismo revelado, sin nombre, barra ni acciones.
+  if (variant === "thumb") {
+    return (
+      <div
+        aria-hidden="true"
+        className={cn("bg-muted relative overflow-hidden rounded-md", className)}
+        ref={zoneRef}
+        style={{ aspectRatio: ratio ?? 16 / 10 }}
+      >
+        <canvas ref={cvRef} className="absolute inset-0 size-full" />
+      </div>
+    )
+  }
+
+  // La barra sola, para una fila que lleva su propio avance. El canvas de la
+  // imagen va oculto: el bucle lo necesita para arrancar.
+  if (variant === "bar") {
+    return (
+      <div className={cn("h-2 w-full", className)} ref={zoneRef}>
+        <canvas ref={cvRef} className="hidden" />
+        <canvas ref={barRef} className="block h-2 w-full" />
+      </div>
+    )
+  }
+
   return (
     <div
       data-slot="dither-upload"
@@ -672,6 +709,7 @@ function DitherUpload({
         type="file"
         accept={accept}
         hidden
+        multiple={multiple}
         onChange={(e) => {
           const files = Array.from(e.target.files ?? [])
           if (files.length) {
@@ -681,6 +719,7 @@ function DitherUpload({
           e.target.value = ""
         }}
       />
+      {children}
       <div
         className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
         style={{ gridTemplateRows: busy ? "1fr" : "0fr", opacity: busy ? 1 : 0 }}
