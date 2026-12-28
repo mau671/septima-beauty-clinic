@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import type { Role, UserCreate } from '@septima/shared'
-import { CircleAlertIcon } from 'lucide-react'
+import { CircleAlertIcon, XIcon } from 'lucide-react'
+import { PasswordInput } from '#/components/PasswordInput.tsx'
 import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from '#/components/ui/dialog.tsx'
-import { PasswordInput } from '#/components/PasswordInput.tsx'
+  Drawer,
+  DrawerClose,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from '#/components/ui/drawer.tsx'
 import { Field, FieldDescription, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import {
@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select.tsx'
+import { useIsMobile } from '#/hooks/use-media-query.ts'
 import { errorCopy } from '#/lib/console-copy.ts'
 import type { ConsoleResult } from '#/lib/console.ts'
 
@@ -30,14 +31,15 @@ import type { ConsoleResult } from '#/lib/console.ts'
  * El alta de una cuenta. Better Auth pide nombre, correo y contraseña, y el rol
  * se elige de los que existen en la base: no hay ninguna lista escrita en el
  * código de esta pantalla.
+ *
+ * Es el mismo cajón que el resto de las pantallas, en móvil una hoja que sube
+ * desde abajo y en escritorio el panel flotante de la derecha.
  */
-export default function CreateUserDialog({
-  open,
+export default function CreateUserDrawer({
   onOpenChange,
   roles,
   onSubmit,
 }: {
-  open: boolean
   onOpenChange: (open: boolean) => void
   roles: Array<Role>
   onSubmit: (input: UserCreate) => Promise<ConsoleResult<null>>
@@ -48,6 +50,8 @@ export default function CreateUserDialog({
   const [role, setRole] = useState(roles.find((item) => item.isDefault)?.slug ?? '')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  const isMobile = useIsMobile()
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -79,28 +83,40 @@ export default function CreateUserDialog({
       return
     }
 
-    setName('')
-    setEmail('')
-    setPassword('')
     onOpenChange(false)
   }
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogPopup className="sm:max-w-md">
+    <Drawer onOpenChange={onOpenChange} open position={isMobile ? 'bottom' : 'right'}>
+      <DrawerPopup showBar={isMobile} variant={isMobile ? 'default' : 'inset'}>
+        <DrawerHeader className="relative">
+          <DrawerTitle>Crear cuenta</DrawerTitle>
+          <DrawerDescription>
+            Entra con el rol que elijas. Puedes cambiarlo después desde la tabla.
+          </DrawerDescription>
+          <DrawerClose
+            aria-label="Cerrar"
+            render={
+              <Button
+                className="absolute end-3 top-3 rounded-full"
+                size="icon-sm"
+                variant="ghost"
+              />
+            }
+          >
+            <XIcon />
+          </DrawerClose>
+        </DrawerHeader>
+
+        {/* `contents` deja que la cabecera, el panel y el pie sigan siendo las
+            secciones del cajón aunque el formulario las envuelva. */}
         <form
-          className="flex min-h-0 flex-col"
+          className="contents"
           onSubmit={(event) => {
             void handleSubmit(event)
           }}
         >
-          <DialogHeader>
-            <DialogTitle>Crear cuenta</DialogTitle>
-            <DialogDescription>
-              Entra con el rol que elijas. Puedes cambiarlo después desde la tabla.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogPanel className="grid gap-4">
+          <DrawerPanel className="grid gap-5">
             <Field>
               <FieldLabel htmlFor="user-name">Nombre</FieldLabel>
               <Input
@@ -146,7 +162,7 @@ export default function CreateUserDialog({
                 onValueChange={(value) => setRole(value ?? '')}
                 value={role}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger aria-label="Rol de la cuenta">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectPopup>
@@ -164,15 +180,16 @@ export default function CreateUserDialog({
                 <AlertTitle>{error}</AlertTitle>
               </Alert>
             ) : null}
-          </DialogPanel>
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>
+          </DrawerPanel>
+
+          <DrawerFooter>
+            <DrawerClose render={<Button type="button" variant="outline" />}>Cancelar</DrawerClose>
             <Button loading={pending} type="submit">
               Crear cuenta
             </Button>
-          </DialogFooter>
+          </DrawerFooter>
         </form>
-      </DialogPopup>
-    </Dialog>
+      </DrawerPopup>
+    </Drawer>
   )
 }

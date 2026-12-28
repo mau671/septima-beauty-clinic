@@ -5,7 +5,7 @@ import { CircleAlertIcon, PlusIcon } from 'lucide-react'
 import ChangeRolesDialog from '#/components/console/ChangeRolesDialog.tsx'
 import ConfirmDialog from '#/components/console/ConfirmDialog.tsx'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
-import CreateUserDialog from '#/components/console/CreateUserDialog.tsx'
+import CreateUserDrawer from '#/components/console/CreateUserDrawer.tsx'
 import SettingsTabs from '#/components/console/SettingsTabs.tsx'
 import UsersTable from '#/components/console/UsersTable.tsx'
 import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
@@ -168,12 +168,9 @@ function UsersPage() {
         )}
       </div>
 
-      <CreateUserDialog
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreate}
-        open={createOpen}
-        roles={roles}
-      />
+      {createOpen ? (
+        <CreateUserDrawer onOpenChange={setCreateOpen} onSubmit={handleCreate} roles={roles} />
+      ) : null}
 
       {roleTarget ? (
         <ChangeRolesDialog
