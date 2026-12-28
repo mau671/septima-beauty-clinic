@@ -17,6 +17,13 @@ import {
 } from '#/components/ui/drawer.tsx'
 import { Field, FieldDescription, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from '#/components/ui/number-field.tsx'
 import { Textarea } from '#/components/ui/textarea.tsx'
 import { useIsMobile } from '#/hooks/use-media-query.ts'
 import { actionLabel, errorCopy, resourceLabel } from '#/lib/console-copy.ts'
@@ -77,7 +84,7 @@ export default function RoleDrawer({
   const [slug, setSlug] = useState(role?.slug ?? '')
   const [label, setLabel] = useState(role?.label ?? '')
   const [description, setDescription] = useState(role?.description ?? '')
-  const [rank, setRank] = useState(String(role?.rank ?? 10))
+  const [rank, setRank] = useState(role?.rank ?? 10)
   const [selection, setSelection] = useState<Array<string>>(
     flattenPermissions(role?.permissions ?? {}),
   )
@@ -109,7 +116,7 @@ export default function RoleDrawer({
       slug: cleanSlug,
       label: label.trim(),
       description: description.trim() ? description.trim() : null,
-      rank: Math.max(0, Math.min(1000, Number(rank) || 0)),
+      rank: Math.max(0, Math.min(1000, rank)),
       permissions: groupPermissions(selection),
     })
 
@@ -176,14 +183,20 @@ export default function RoleDrawer({
               </Field>
               <Field>
                 <FieldLabel htmlFor="role-rank">Orden</FieldLabel>
-                <Input
+                <NumberField
                   id="role-rank"
                   max={1000}
                   min={0}
-                  onChange={(event) => setRank(event.target.value)}
-                  type="number"
+                  onValueChange={(value) => setRank(value ?? 0)}
+                  step={1}
                   value={rank}
-                />
+                >
+                  <NumberFieldGroup>
+                    <NumberFieldDecrement />
+                    <NumberFieldInput />
+                    <NumberFieldIncrement />
+                  </NumberFieldGroup>
+                </NumberField>
                 <FieldDescription>El más bajo va primero en la tabla.</FieldDescription>
               </Field>
             </div>

@@ -18,6 +18,13 @@ import {
 import { Field, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from '#/components/ui/number-field.tsx'
+import {
   Select,
   SelectItem,
   SelectPopup,
@@ -215,52 +222,64 @@ export default function ServiceDrawer({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field>
-                <FieldLabel htmlFor="service-price">Precio (₡)</FieldLabel>
-                <Input
-                  id="service-price"
-                  name="price"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  required
+                <FieldLabel htmlFor="service-price">Precio</FieldLabel>
+                <NumberField
                   defaultValue={service ? service.priceCents / 100 : undefined}
                   disabled={!canSave || pending}
-                />
+                  format={{ currency: 'CRC', style: 'currency' }}
+                  id="service-price"
+                  locale="es-CR"
+                  max={1_000_000_000}
+                  min={0}
+                  name="price"
+                  required
+                  step={0.01}
+                >
+                  <NumberFieldGroup>
+                    <NumberFieldDecrement />
+                    <NumberFieldInput />
+                    <NumberFieldIncrement />
+                  </NumberFieldGroup>
+                </NumberField>
               </Field>
               <Field>
                 <FieldLabel htmlFor="service-duration">Duración (min)</FieldLabel>
-                <Input
-                  id="service-duration"
-                  name="duration"
-                  type="number"
-                  min={1}
-                  max={600}
-                  step={1}
-                  required
+                <NumberField
                   defaultValue={service?.durationMinutes}
                   disabled={!canSave || pending}
-                />
+                  id="service-duration"
+                  max={600}
+                  min={1}
+                  name="duration"
+                  required
+                  step={1}
+                >
+                  <NumberFieldGroup>
+                    <NumberFieldDecrement />
+                    <NumberFieldInput />
+                    <NumberFieldIncrement />
+                  </NumberFieldGroup>
+                </NumberField>
               </Field>
             </div>
             <Field>
               <FieldLabel htmlFor="service-order">Orden</FieldLabel>
-              <Input
-                id="service-order"
-                name="order"
-                type="number"
-                min={0}
-                max={1_000_000}
-                step={1}
-                required
+              <NumberField
                 defaultValue={service?.sortOrder ?? 0}
-                onBlur={(event) => {
-                  const input = event.currentTarget
-                  if (input.value !== '' && input.validity.valid) {
-                    input.value = String(input.valueAsNumber)
-                  }
-                }}
                 disabled={!canSave || pending}
-              />
+                id="service-order"
+                max={1_000_000}
+                min={0}
+                name="order"
+                required
+                step={1}
+              >
+                <NumberFieldGroup>
+                  <NumberFieldDecrement />
+                  <NumberFieldInput />
+                  <NumberFieldIncrement />
+                </NumberFieldGroup>
+              </NumberField>
             </Field>
             <Field>
               <FieldLabel>Estado</FieldLabel>
