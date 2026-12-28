@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 import { CONTENT_STATUS, REVIEW_STATUS } from '@septima/shared'
 
 /**
@@ -117,21 +117,29 @@ export const review = sqliteTable('review', {
 })
 
 /** Clienta del salón. Distinta de `user`, que es quien puede entrar al sistema. */ export const client =
-  sqliteTable('client', {
-    id: text('id').primaryKey(),
-    fullName: text('fullName').notNull(),
-    email: text('email').unique(),
-    phone: text('phone').unique(),
-    notes: text('notes'),
-    consentAt: integer('consentAt', { mode: 'timestamp' }),
-    anonymizedAt: integer('anonymizedAt', { mode: 'timestamp' }),
-    createdAt: integer('createdAt', { mode: 'timestamp' })
-      .notNull()
-      .$defaultFn(() => new Date()),
-    updatedAt: integer('updatedAt', { mode: 'timestamp' })
-      .notNull()
-      .$defaultFn(() => new Date()),
-  })
+  sqliteTable(
+    'client',
+    {
+      id: text('id').primaryKey(),
+      fullName: text('fullName').notNull(),
+      email: text('email'),
+      phone: text('phone'),
+      notes: text('notes'),
+      consentAt: integer('consentAt', { mode: 'timestamp' }),
+      anonymizedAt: integer('anonymizedAt', { mode: 'timestamp' }),
+      createdAt: integer('createdAt', { mode: 'timestamp' })
+        .notNull()
+        .$defaultFn(() => new Date()),
+      updatedAt: integer('updatedAt', { mode: 'timestamp' })
+        .notNull()
+        .$defaultFn(() => new Date()),
+    },
+    (table) => [
+      // Varias personas pueden compartir contacto, así que lo único es el nombre junto a cada dato.
+      uniqueIndex('client_phone_name_unique').on(table.phone, table.fullName),
+      uniqueIndex('client_email_name_unique').on(table.email, table.fullName),
+    ],
+  )
 
 /**
  * Roles del sistema. El catálogo de recursos y acciones vive en el código

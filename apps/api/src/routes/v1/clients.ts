@@ -3,7 +3,6 @@ import { and, asc, count, eq, isNull, ne, or } from 'drizzle-orm'
 import { client, createDb } from '@septima/db'
 import type { Database } from '@septima/db'
 import { clientCreateSchema, clientUpdateSchema, normalizePhone } from '@septima/shared'
-import type { ClientUpdate } from '@septima/shared'
 import { parseBody, parsePagination } from '../../lib/request'
 import { contains, foldText, foldedColumn } from '../../lib/search'
 import { requirePermission } from '../../middleware/session'
@@ -31,7 +30,13 @@ function matchesSearch(search: string) {
   )
 }
 
-async function findDuplicate(db: Database, { email, phone }: ClientUpdate, exceptId = '') {
+type ClientIdentity = { fullName: string; email?: string | null; phone?: string | null }
+
+async function findDuplicate(
+  db: Database,
+  { fullName, email, phone }: ClientIdentity,
+  exceptId = '',
+) {
   if (!email && !phone) {
     return undefined
   }
@@ -42,6 +47,7 @@ async function findDuplicate(db: Database, { email, phone }: ClientUpdate, excep
     .where(
       and(
         ne(client.id, exceptId),
+        eq(foldedColumn(client.fullName), foldText(fullName)),
         or(
           email ? eq(client.email, email) : undefined,
           phone ? eq(client.phone, phone) : undefined,
@@ -98,15 +104,16 @@ clients.post('/', requirePermission({ client: ['create'] }), async (c) => {
   }
 
   const db = createDb(c.env.DB)
+  const duplicate = await findDuplicate(db, body.data)
+
+  if (duplicate) {
+    return c.json({ error: 'duplicate_client', data: duplicate }, 409)
+  }
+
   const [created] = await db
     .insert(client)
     .values({ id: crypto.randomUUID(), ...body.data, consentAt: new Date() })
-    .onConflictDoNothing()
     .returning()
-
-  if (!created) {
-    return c.json({ error: 'duplicate_client', data: await findDuplicate(db, body.data) }, 409)
-  }
 
   return c.json({ data: created }, 201)
 })
@@ -120,7 +127,13 @@ clients.patch('/:id', requirePermission({ client: ['update'] }), async (c) => {
 
   const db = createDb(c.env.DB)
   const id = c.req.param('id')
-  const duplicate = await findDuplicate(db, body.data, id)
+  const [current] = await db.select().from(client).where(activeClient(id)).limit(1)
+
+  if (!current) {
+    return c.json({ error: 'not_found' }, 404)
+  }
+
+  const duplicate = await findDuplicate(db, { ...current, ...body.data }, id)
 
   if (duplicate) {
     return c.json({ error: 'duplicate_client', data: duplicate }, 409)

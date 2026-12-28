@@ -26,7 +26,7 @@ const ERRORS: Record<string, string> = {
   invalid_body: 'Revisa los datos del formulario y vuelve a guardar.',
   duplicate_service: 'Ya existe un servicio con ese identificador. Prueba con otro.',
   invalid_professional: 'Una profesional seleccionada ya no está habilitada. Recarga la página.',
-  duplicate_client: 'Ya hay una ficha con ese teléfono o correo.',
+  duplicate_client: 'Esta clienta ya tiene una ficha con ese teléfono o correo.',
   consent_required: 'Marca el consentimiento de la clienta. Sin él no se puede guardar la ficha.',
   not_found: 'Ese registro ya no existe. Recarga la página.',
   unexpected: 'No pudimos guardar el cambio. Vuelve a intentar en un momento.',

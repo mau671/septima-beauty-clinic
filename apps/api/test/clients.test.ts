@@ -85,7 +85,7 @@ it('rechaza una ficha sin consentimiento', async () => {
   expect(await search('Sin Permiso')).toMatchObject({ data: [], total: 0 })
 })
 
-it('devuelve la ficha existente si el teléfono o el correo se repite', async () => {
+it('devuelve la ficha existente si la misma persona repite teléfono o correo', async () => {
   const existing = await createClient({
     fullName: 'Bea Solís',
     email: 'bea@example.com',
@@ -94,7 +94,7 @@ it('devuelve la ficha existente si el teléfono o el correo se repite', async ()
 
   for (const repeated of [{ phone: '(506) 8111 0002' }, { email: 'BEA@example.com' }]) {
     const response = await request(owner, '/clients', 'POST', {
-      fullName: 'Otra',
+      fullName: 'BEA SOLIS',
       consent: true,
       ...repeated,
     })
@@ -105,6 +105,20 @@ it('devuelve la ficha existente si el teléfono o el correo se repite', async ()
       data: { id: existing.id },
     })
   }
+})
+
+it('permite que dos personas compartan teléfono y correo', async () => {
+  const shared = { email: 'familia@example.com', phone: '8111-0008' }
+  const mother = await createClient({ fullName: 'Gina Mora', ...shared })
+  const daughter = await createClient({ fullName: 'Hilda Mora', ...shared })
+
+  const renamed = await request(owner, `/clients/${daughter.id}`, 'PATCH', {
+    fullName: 'gina mora',
+  })
+
+  expect((await search(shared.email)).total).toBe(2)
+  expect(renamed.status).toBe(409)
+  expect(await renamed.json()).toMatchObject({ data: { id: mother.id } })
 })
 
 it('permite varias fichas sin teléfono ni correo', async () => {
@@ -144,7 +158,7 @@ it('pagina en orden alfabético y cuenta el total', async () => {
 })
 
 it('edita una ficha sin aceptar datos inválidos ni repetidos', async () => {
-  const taken = await createClient({ fullName: 'Carla Vega', phone: '8111-0004' })
+  const taken = await createClient({ fullName: 'Diana Rojas', phone: '8111-0004' })
   const edited = await createClient({ fullName: 'Diana Rojas', phone: '8111-0005' })
   const path = `/clients/${edited.id}`
 
