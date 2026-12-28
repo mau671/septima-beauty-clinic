@@ -16,15 +16,17 @@ import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
 import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
-import { Route as ConsoleContentRouteImport } from './routes/console/content'
 import { Route as ConsoleReportsRouteImport } from './routes/console/reports'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
 import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
 import { Route as MediaKeyRouteImport } from './routes/media/$key'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
+import { Route as ConsoleContentIndexRouteImport } from './routes/console/content/index'
+import { Route as ConsoleContentHomeRouteImport } from './routes/console/content/home'
 import { Route as ConsoleSettingsIndexRouteImport } from './routes/console/settings/index'
 import { Route as ConsoleSettingsAppearanceRouteImport } from './routes/console/settings/appearance'
+import { Route as MediaClinicKeyRouteImport } from './routes/media/clinic/$key'
 import { Route as ConsoleSettingsBusinessRolesRouteImport } from './routes/console/settings/business/roles'
 import { Route as ConsoleSettingsBusinessUsersRouteImport } from './routes/console/settings/business/users'
 
@@ -62,11 +64,6 @@ const ConsoleClientsRoute = ConsoleClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => ConsoleRoute,
 } as any)
-const ConsoleContentRoute = ConsoleContentRouteImport.update({
-  id: '/content',
-  path: '/content',
-  getParentRoute: () => ConsoleRoute,
-} as any)
 const ConsoleReportsRoute = ConsoleReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -97,6 +94,16 @@ const AuthPasswordRecoveryRoute = AuthPasswordRecoveryRouteImport.update({
   path: '/auth/password/recovery',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsoleContentIndexRoute = ConsoleContentIndexRouteImport.update({
+  id: '/content/',
+  path: '/content/',
+  getParentRoute: () => ConsoleRoute,
+} as any)
+const ConsoleContentHomeRoute = ConsoleContentHomeRouteImport.update({
+  id: '/content/home',
+  path: '/content/home',
+  getParentRoute: () => ConsoleRoute,
+} as any)
 const ConsoleSettingsIndexRoute = ConsoleSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -108,6 +115,11 @@ const ConsoleSettingsAppearanceRoute =
     path: '/settings/appearance',
     getParentRoute: () => ConsoleRoute,
   } as any)
+const MediaClinicKeyRoute = MediaClinicKeyRouteImport.update({
+  id: '/media/clinic/$key',
+  path: '/media/clinic/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConsoleSettingsBusinessRolesRoute =
   ConsoleSettingsBusinessRolesRouteImport.update({
     id: '/settings/business/roles',
@@ -127,15 +139,17 @@ export interface FileRoutesByFullPath {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
-  '/console/content': typeof ConsoleContentRoute
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/media/$key': typeof MediaKeyRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/console/content/home': typeof ConsoleContentHomeRoute
   '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
+  '/media/clinic/$key': typeof MediaClinicKeyRoute
   '/catalogo/': typeof SiteCatalogoIndexRoute
+  '/console/content/': typeof ConsoleContentIndexRoute
   '/console/settings/': typeof ConsoleSettingsIndexRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
@@ -144,7 +158,6 @@ export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
-  '/console/content': typeof ConsoleContentRoute
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
@@ -152,8 +165,11 @@ export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/console/content/home': typeof ConsoleContentHomeRoute
   '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
+  '/media/clinic/$key': typeof MediaClinicKeyRoute
   '/catalogo': typeof SiteCatalogoIndexRoute
+  '/console/content': typeof ConsoleContentIndexRoute
   '/console/settings': typeof ConsoleSettingsIndexRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
@@ -165,7 +181,6 @@ export interface FileRoutesById {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
-  '/console/content': typeof ConsoleContentRoute
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
@@ -173,8 +188,11 @@ export interface FileRoutesById {
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/console/content/home': typeof ConsoleContentHomeRoute
   '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
+  '/media/clinic/$key': typeof MediaClinicKeyRoute
   '/_site/catalogo/': typeof SiteCatalogoIndexRoute
+  '/console/content/': typeof ConsoleContentIndexRoute
   '/console/settings/': typeof ConsoleSettingsIndexRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
@@ -187,15 +205,17 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
-    | '/console/content'
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
     | '/media/$key'
     | '/console/'
     | '/auth/password/recovery'
+    | '/console/content/home'
     | '/console/settings/appearance'
+    | '/media/clinic/$key'
     | '/catalogo/'
+    | '/console/content/'
     | '/console/settings/'
     | '/console/settings/business/roles'
     | '/console/settings/business/users'
@@ -204,7 +224,6 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
-    | '/console/content'
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
@@ -212,8 +231,11 @@ export interface FileRouteTypes {
     | '/'
     | '/console'
     | '/auth/password/recovery'
+    | '/console/content/home'
     | '/console/settings/appearance'
+    | '/media/clinic/$key'
     | '/catalogo'
+    | '/console/content'
     | '/console/settings'
     | '/console/settings/business/roles'
     | '/console/settings/business/users'
@@ -224,7 +246,6 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
-    | '/console/content'
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
@@ -232,8 +253,11 @@ export interface FileRouteTypes {
     | '/_site/'
     | '/console/'
     | '/auth/password/recovery'
+    | '/console/content/home'
     | '/console/settings/appearance'
+    | '/media/clinic/$key'
     | '/_site/catalogo/'
+    | '/console/content/'
     | '/console/settings/'
     | '/console/settings/business/roles'
     | '/console/settings/business/users'
@@ -246,6 +270,7 @@ export interface RootRouteChildren {
   AuthSignupRoute: typeof AuthSignupRoute
   MediaKeyRoute: typeof MediaKeyRoute
   AuthPasswordRecoveryRoute: typeof AuthPasswordRecoveryRoute
+  MediaClinicKeyRoute: typeof MediaClinicKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -299,13 +324,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleClientsRouteImport
       parentRoute: typeof ConsoleRoute
     }
-    '/console/content': {
-      id: '/console/content'
-      path: '/content'
-      fullPath: '/console/content'
-      preLoaderRoute: typeof ConsoleContentRouteImport
-      parentRoute: typeof ConsoleRoute
-    }
     '/console/reports': {
       id: '/console/reports'
       path: '/reports'
@@ -348,6 +366,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthPasswordRecoveryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/console/content/': {
+      id: '/console/content/'
+      path: '/content'
+      fullPath: '/console/content/'
+      preLoaderRoute: typeof ConsoleContentIndexRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/console/content/home': {
+      id: '/console/content/home'
+      path: '/content/home'
+      fullPath: '/console/content/home'
+      preLoaderRoute: typeof ConsoleContentHomeRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/console/settings/': {
       id: '/console/settings/'
       path: '/settings'
@@ -361,6 +393,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/console/settings/appearance'
       preLoaderRoute: typeof ConsoleSettingsAppearanceRouteImport
       parentRoute: typeof ConsoleRoute
+    }
+    '/media/clinic/$key': {
+      id: '/media/clinic/$key'
+      path: '/media/clinic/$key'
+      fullPath: '/media/clinic/$key'
+      preLoaderRoute: typeof MediaClinicKeyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/console/settings/business/roles': {
       id: '/console/settings/business/roles'
@@ -393,12 +432,13 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 interface ConsoleRouteChildren {
   ConsoleClientsRoute: typeof ConsoleClientsRoute
-  ConsoleContentRoute: typeof ConsoleContentRoute
   ConsoleReportsRoute: typeof ConsoleReportsRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
   ConsoleSuppliesRoute: typeof ConsoleSuppliesRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
+  ConsoleContentHomeRoute: typeof ConsoleContentHomeRoute
   ConsoleSettingsAppearanceRoute: typeof ConsoleSettingsAppearanceRoute
+  ConsoleContentIndexRoute: typeof ConsoleContentIndexRoute
   ConsoleSettingsIndexRoute: typeof ConsoleSettingsIndexRoute
   ConsoleSettingsBusinessRolesRoute: typeof ConsoleSettingsBusinessRolesRoute
   ConsoleSettingsBusinessUsersRoute: typeof ConsoleSettingsBusinessUsersRoute
@@ -406,12 +446,13 @@ interface ConsoleRouteChildren {
 
 const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleClientsRoute: ConsoleClientsRoute,
-  ConsoleContentRoute: ConsoleContentRoute,
   ConsoleReportsRoute: ConsoleReportsRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
   ConsoleSuppliesRoute: ConsoleSuppliesRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
+  ConsoleContentHomeRoute: ConsoleContentHomeRoute,
   ConsoleSettingsAppearanceRoute: ConsoleSettingsAppearanceRoute,
+  ConsoleContentIndexRoute: ConsoleContentIndexRoute,
   ConsoleSettingsIndexRoute: ConsoleSettingsIndexRoute,
   ConsoleSettingsBusinessRolesRoute: ConsoleSettingsBusinessRolesRoute,
   ConsoleSettingsBusinessUsersRoute: ConsoleSettingsBusinessUsersRoute,
@@ -427,6 +468,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSignupRoute: AuthSignupRoute,
   MediaKeyRoute: MediaKeyRoute,
   AuthPasswordRecoveryRoute: AuthPasswordRecoveryRoute,
+  MediaClinicKeyRoute: MediaClinicKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

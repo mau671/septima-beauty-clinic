@@ -1,0 +1,117 @@
+import { env } from 'cloudflare:test'
+import { exports } from 'cloudflare:workers'
+import { beforeAll, expect, it } from 'vite-plus/test'
+
+const API = 'http://localhost:8788/api/v1'
+const WEB_ORIGIN = 'http://localhost:3000'
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
+const TEXTS = { slogan: 'Belleza consciente', mission: 'Cuidar', vision: 'Crecer' }
+
+let owner = ''
+let staff = ''
+
+function request(cookie: string, path: string, method = 'GET', body?: BodyInit) {
+  const headers = new Headers({ origin: WEB_ORIGIN, cookie })
+
+  if (typeof body === 'string') {
+    headers.set('content-type', 'application/json')
+  }
+
+  return exports.default.fetch(`${API}${path}`, { method, headers, body })
+}
+
+async function signUpAs(role: string) {
+  const email = `${role}.portada@example.com`
+  const fields = { email, password: 'secreta12345', name: 'Prueba de portada' }
+  const response = await request('', '/auth/sign-up/email', 'POST', JSON.stringify(fields))
+  await env.DB.prepare('UPDATE user SET role = ? WHERE email = ?').bind(role, email).run()
+
+  return response.headers
+    .getSetCookie()
+    .map((value) => value.split(';')[0])
+    .join('; ')
+}
+
+function upload(cookie: string, content: Uint8Array | string) {
+  const form = new FormData()
+  form.set('image', new File([content], 'foto.png', { type: 'image/png' }))
+
+  return request(cookie, '/clinic/images', 'POST', form)
+}
+
+async function uploadPhoto(label: string) {
+  const response = await upload(owner, PNG)
+  const { data } = await response.json<{ data: { imageKey: string } }>()
+
+  return { imageKey: data.imageKey, label }
+}
+
+function save(content: object, cookie = owner) {
+  return request(cookie, '/clinic', 'PUT', JSON.stringify({ ...TEXTS, heroPhotos: [], ...content }))
+}
+
+async function read() {
+  return (await request('', '/clinic')).json()
+}
+
+async function imageStatus(key: string) {
+  const response = await request('', `/clinic/images/${key}`)
+  await response.arrayBuffer()
+
+  return response.status
+}
+
+beforeAll(async () => {
+  owner = await signUpAs('owner')
+  staff = await signUpAs('staff')
+})
+
+it('guarda los textos y las fotos en orden, y cualquiera los lee', async () => {
+  expect(await read()).toEqual({ data: null })
+
+  const first = await uploadPhoto('Faciales')
+  const second = await uploadPhoto('Masajes')
+
+  expect((await save({ heroPhotos: [first, second] })).status).toBe(200)
+  expect((await save({ heroPhotos: [second, first], vision: '' })).status).toBe(200)
+  expect(await read()).toEqual({
+    data: { ...TEXTS, vision: '', heroPhotos: [second, first] },
+  })
+})
+
+it('borra el archivo de la foto que se quita y conserva las demás', async () => {
+  const kept = await uploadPhoto('Se queda')
+  const removed = await uploadPhoto('Se va')
+
+  await save({ heroPhotos: [kept, removed] })
+  await save({ heroPhotos: [kept] })
+
+  expect(await imageStatus(kept.imageKey)).toBe(200)
+  expect(await imageStatus(removed.imageKey)).toBe(404)
+})
+
+it('rechaza datos y archivos inválidos sin cambiar lo guardado', async () => {
+  await save({})
+  const photo = await uploadPhoto('Foto')
+  const invalid = [
+    { slogan: ' ' },
+    { mission: 'x'.repeat(301) },
+    { heroPhotos: [photo, photo] },
+    { heroPhotos: [{ ...photo, label: '' }] },
+    { heroPhotos: [{ ...photo, imageKey: crypto.randomUUID() }] },
+  ]
+
+  for (const content of invalid) {
+    expect((await save(content)).status).toBe(400)
+  }
+
+  expect((await upload(owner, 'no es una imagen')).status).toBe(400)
+  expect((await request(owner, '/clinic/images', 'POST', '{}')).status).toBe(400)
+  expect(await read()).toEqual({ data: { ...TEXTS, heroPhotos: [] } })
+})
+
+it('solo deja cambiarla a quien puede editar el contenido', async () => {
+  expect((await save({}, '')).status).toBe(401)
+  expect((await save({}, staff)).status).toBe(403)
+  expect((await upload(staff, PNG)).status).toBe(403)
+})

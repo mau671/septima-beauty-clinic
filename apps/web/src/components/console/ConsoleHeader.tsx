@@ -16,6 +16,7 @@ type Crumb = {
   to?:
     | '/'
     | '/console'
+    | '/console/content'
     | '/console/settings'
     | '/console/settings/appearance'
     | '/console/settings/business/roles'

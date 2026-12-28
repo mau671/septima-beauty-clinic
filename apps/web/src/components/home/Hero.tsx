@@ -9,7 +9,15 @@ import { PillLink, pillClass } from './PillLink'
 
 const SLIDE_MS = 6500
 
-export function Hero({ slides }: { slides: Array<HeroSlide> }) {
+export function Hero({
+  slides,
+  mission,
+  vision,
+}: {
+  slides: Array<HeroSlide>
+  mission: string
+  vision: string
+}) {
   const clinic = useClinic()
 
   return (
@@ -29,7 +37,23 @@ export function Hero({ slides }: { slides: Array<HeroSlide> }) {
 
           {/* Una sola línea de posicionamiento: las categorías viven en el menú
               de la cabecera y el párrafo largo, en el pie. */}
-          <p className="mt-10 max-w-lg text-pretty text-2xl leading-snug">{clinic.slogan}</p>
+          <p className="mt-10 max-w-lg text-pretty font-logo text-sm uppercase leading-relaxed tracking-[0.18em]">
+            {clinic.slogan}
+          </p>
+
+          {/* Sin título a la vista: la letra y el tamaño distinguen la misión de la visión. */}
+          {mission ? (
+            <p className="mt-6 max-w-lg whitespace-pre-line text-pretty break-words font-display text-2xl text-brand-ink-strong leading-snug sm:text-[1.75rem] dark:text-foreground">
+              <span className="sr-only">Misión: </span>
+              {mission}
+            </p>
+          ) : null}
+          {vision ? (
+            <p className="mt-6 max-w-md whitespace-pre-line text-pretty break-words border-brand-gold border-s-2 ps-5 text-muted-foreground leading-relaxed">
+              <span className="sr-only">Visión: </span>
+              {vision}
+            </p>
+          ) : null}
 
           <div className="mt-10">
             <a
@@ -82,7 +106,7 @@ function HeroCarousel({ slides }: { slides: Array<HeroSlide> }) {
       <div className="hero-fade absolute inset-0">
         {slides.map((slide, index) => (
           <ImageSlot
-            key={slide.label}
+            key={slide.image ?? slide.label}
             src={slide.image}
             alt={slide.label}
             tone={index % 2 === 0 ? 'beige' : 'blush'}
@@ -99,7 +123,7 @@ function HeroCarousel({ slides }: { slides: Array<HeroSlide> }) {
         <div className="absolute right-8 bottom-8 z-10 hidden gap-2 md:flex">
           {slides.map((slide, index) => (
             <button
-              key={slide.label}
+              key={slide.image ?? slide.label}
               type="button"
               aria-label={`Ver foto ${index + 1}: ${slide.label}`}
               aria-current={index === active}

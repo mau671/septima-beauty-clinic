@@ -620,3 +620,29 @@ export const suppliesReportSchema = z.object({
 })
 
 export type SuppliesReport = z.infer<typeof suppliesReportSchema>['data']
+
+export const MAX_HERO_PHOTOS = 6
+export const MAX_PURPOSE_LENGTH = 300
+
+export const heroPhotoSchema = z.object({
+  imageKey: z.uuid(),
+  label: z.string().trim().min(1).max(80),
+})
+
+export type HeroPhoto = z.infer<typeof heroPhotoSchema>
+
+export const homeContentSchema = z.object({
+  slogan: z.string().trim().min(1).max(120),
+  mission: z.string().trim().max(MAX_PURPOSE_LENGTH),
+  vision: z.string().trim().max(MAX_PURPOSE_LENGTH),
+  heroPhotos: z
+    .array(heroPhotoSchema)
+    .max(MAX_HERO_PHOTOS)
+    .refine((photos) => new Set(photos.map((photo) => photo.imageKey)).size === photos.length),
+})
+
+export type HomeContent = z.infer<typeof homeContentSchema>
+
+// Es null mientras nadie haya guardado la portada.
+export const homeContentResponseSchema = z.object({ data: homeContentSchema.nullable() })
+export const imageUploadSchema = z.object({ data: z.object({ imageKey: z.uuid() }) })

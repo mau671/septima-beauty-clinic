@@ -1,7 +1,7 @@
-import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useLocation } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
 import { PaletteIcon, ShieldCheckIcon, StoreIcon, UsersIcon } from 'lucide-react'
-import { Tabs, TabsList, TabsTab } from '#/components/ui/tabs.tsx'
+import TabLine from '#/components/console/TabLine.tsx'
 
 /**
  * Las tabs de los ajustes, en el diseño de `coss/p-tabs-7`: la lista subrayada,
@@ -67,41 +67,5 @@ export default function SettingsTabs() {
         <TabLine items={section.pages} label="Pantallas de la sección" value={pathname} />
       ) : null}
     </div>
-  )
-}
-
-function TabLine({
-  items,
-  label,
-  value,
-}: {
-  items: ReadonlyArray<{ title: string; icon: LucideIcon; to: SettingsPath }>
-  label: string
-  value: string
-}) {
-  const navigate = useNavigate()
-
-  return (
-    <Tabs
-      onValueChange={(next) => {
-        const chosen = items.find((item) => item.to === next)
-
-        if (chosen) {
-          void navigate({ to: chosen.to })
-        }
-      }}
-      value={value}
-    >
-      <div className="border-b">
-        <TabsList aria-label={label} variant="underline">
-          {items.map((item) => (
-            <TabsTab key={item.to} value={item.to}>
-              <item.icon aria-hidden="true" />
-              {item.title}
-            </TabsTab>
-          ))}
-        </TabsList>
-      </div>
-    </Tabs>
   )
 }

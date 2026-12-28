@@ -92,6 +92,13 @@
       "when": 1798426640288,
       "tag": "0012_drop_stock_after",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798427620837,
+      "tag": "0013_clinic_content",
+      "breakpoints": true
     }
   ]
 }

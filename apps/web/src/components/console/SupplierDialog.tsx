@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import type { Supplier } from '@septima/shared'
-import { CircleAlertIcon } from 'lucide-react'
 import ActionButton from '#/components/console/ActionButton.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
+import { TextAreaField, TextField } from '#/components/console/TextField.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import {
   Dialog,
@@ -15,9 +15,6 @@ import {
   DialogPopup,
   DialogTitle,
 } from '#/components/ui/dialog.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { Textarea } from '#/components/ui/textarea.tsx'
 import { errorCopy } from '#/lib/console-copy.ts'
 import { saveSupplier } from '#/lib/console.ts'
 
@@ -96,62 +93,45 @@ export default function SupplierDialog({
             </DialogDescription>
           </DialogHeader>
           <DialogPanel className="grid gap-4">
-            <Field>
-              <FieldLabel htmlFor="supplier-name">Nombre</FieldLabel>
-              <Input
-                autoComplete="off"
-                id="supplier-name"
-                maxLength={120}
-                onChange={(event) => {
-                  setName(event.target.value)
-                  setError(null)
-                }}
-                required
-                type="text"
-                value={name}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="supplier-phone">Teléfono</FieldLabel>
-              <Input
-                autoComplete="off"
-                id="supplier-phone"
-                maxLength={40}
-                onChange={(event) => setPhone(event.target.value)}
-                placeholder="8888-8888"
-                type="tel"
-                value={phone}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="supplier-email">Correo</FieldLabel>
-              <Input
-                autoComplete="off"
-                id="supplier-email"
-                onChange={(event) => setEmail(event.target.value)}
-                pattern=".+@.+\..+"
-                placeholder="nombre@correo.com"
-                title={errorCopy('invalid_email')}
-                type="email"
-                value={email}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="supplier-notes">Notas</FieldLabel>
-              <Textarea
-                id="supplier-notes"
-                maxLength={2000}
-                onChange={(event) => setNotes(event.target.value)}
-                placeholder="Persona de contacto, días de entrega"
-                value={notes}
-              />
-            </Field>
-            {error ? (
-              <Alert variant="error">
-                <CircleAlertIcon />
-                <AlertTitle>{errorCopy(error)}</AlertTitle>
-              </Alert>
-            ) : null}
+            <TextField
+              label="Nombre"
+              id="supplier-name"
+              maxLength={120}
+              onChange={(value) => {
+                setName(value)
+                setError(null)
+              }}
+              required
+              value={name}
+            />
+            <TextField
+              label="Teléfono"
+              id="supplier-phone"
+              maxLength={40}
+              onChange={setPhone}
+              placeholder="8888-8888"
+              type="tel"
+              value={phone}
+            />
+            <TextField
+              label="Correo"
+              id="supplier-email"
+              onChange={setEmail}
+              pattern=".+@.+\..+"
+              placeholder="nombre@correo.com"
+              title={errorCopy('invalid_email')}
+              type="email"
+              value={email}
+            />
+            <TextAreaField
+              label="Notas"
+              id="supplier-notes"
+              maxLength={2000}
+              onChange={setNotes}
+              placeholder="Persona de contacto, días de entrega"
+              value={notes}
+            />
+            <ErrorAlert code={error} />
           </DialogPanel>
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>Cancelar</DialogClose>

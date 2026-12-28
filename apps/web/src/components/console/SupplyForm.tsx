@@ -1,24 +1,16 @@
 import { useState } from 'react'
 import { MEASURE_UNITS } from '@septima/shared'
 import type { MeasureUnit, Supplier, Supply } from '@septima/shared'
-import { CircleAlertIcon } from 'lucide-react'
 import ActionButton from '#/components/console/ActionButton.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
 import QuantityField from '#/components/console/QuantityField.tsx'
 import SupplierDialog from '#/components/console/SupplierDialog.tsx'
 import SupplierField from '#/components/console/SupplierField.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
+import { TextField } from '#/components/console/TextField.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { DrawerFooter, DrawerPanel } from '#/components/ui/drawer.tsx'
 import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
-import { errorCopy } from '#/lib/console-copy.ts'
 import { createSupply, updateSupply } from '#/lib/console.ts'
 import type { ConsoleResult } from '#/lib/console.ts'
 
@@ -91,38 +83,30 @@ export default function SupplyForm({
     <>
       <form className="contents" onSubmit={handleSubmit}>
         <DrawerPanel className="grid gap-5">
-          <Field>
-            <FieldLabel htmlFor="supply-name">Nombre</FieldLabel>
-            <Input
-              autoComplete="off"
-              disabled={!canSave}
-              id="supply-name"
-              maxLength={120}
-              onChange={(event) => {
-                setName(event.target.value)
-                setError(null)
-              }}
-              required
-              type="text"
-              value={name}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="supply-brand">Marca</FieldLabel>
-            <Input
-              autoComplete="off"
-              disabled={!canSave}
-              id="supply-brand"
-              maxLength={80}
-              onChange={(event) => {
-                setBrand(event.target.value)
-                setError(null)
-              }}
-              placeholder="Opcional"
-              type="text"
-              value={brand}
-            />
-          </Field>
+          <TextField
+            label="Nombre"
+            disabled={!canSave}
+            id="supply-name"
+            maxLength={120}
+            onChange={(value) => {
+              setName(value)
+              setError(null)
+            }}
+            required
+            value={name}
+          />
+          <TextField
+            label="Marca"
+            disabled={!canSave}
+            id="supply-brand"
+            maxLength={80}
+            onChange={(value) => {
+              setBrand(value)
+              setError(null)
+            }}
+            placeholder="Opcional"
+            value={brand}
+          />
           <SupplierField
             disabled={!canSave}
             onChange={setSupplierId}
@@ -132,20 +116,14 @@ export default function SupplyForm({
           />
           <Field>
             <FieldLabel htmlFor="supply-unit">Unidad de medida</FieldLabel>
-            <Select disabled={!canSave} items={UNIT_ITEMS} onValueChange={setUnit} value={unit}>
-              <SelectTrigger id="supply-unit">
-                <SelectValue
-                  placeholder={supply ? `Antes decía "${supply.unit}"` : 'Elige una unidad'}
-                />
-              </SelectTrigger>
-              <SelectPopup>
-                {UNIT_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            <OptionSelect
+              disabled={!canSave}
+              items={UNIT_ITEMS}
+              onValueChange={setUnit}
+              value={unit}
+              id="supply-unit"
+              placeholder={supply ? `Antes decía "${supply.unit}"` : 'Elige una unidad'}
+            />
           </Field>
           {supply ? null : (
             <QuantityField
@@ -162,12 +140,7 @@ export default function SupplyForm({
             onChange={setMinStock}
             value={minStock}
           />
-          {error ? (
-            <Alert variant="error">
-              <CircleAlertIcon />
-              <AlertTitle>{errorCopy(error)}</AlertTitle>
-            </Alert>
-          ) : null}
+          <ErrorAlert code={error} />
         </DrawerPanel>
         {canSave ? (
           <DrawerFooter>

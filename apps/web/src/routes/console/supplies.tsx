@@ -2,22 +2,15 @@ import { useEffect, useState } from 'react'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { SUPPLY_VIEWS } from '@septima/shared'
 import type { Supply, SupplyView } from '@septima/shared'
-import { CircleAlertIcon, PlusIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
 import SuppliesTable from '#/components/console/SuppliesTable.tsx'
 import SupplyDrawer from '#/components/console/SupplyDrawer.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Input } from '#/components/ui/input.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
 import { toastManager } from '#/components/ui/toast.tsx'
-import { errorCopy } from '#/lib/console-copy.ts'
 import { loadSupplies } from '#/lib/console.ts'
 import type { SupplyQuery } from '#/lib/console.ts'
 
@@ -120,24 +113,15 @@ function SuppliesPage() {
             type="search"
             value={searchText}
           />
-          <Select
+          <OptionSelect
             items={viewItems}
             onValueChange={(value) => {
               void navigate({ search: { q: q || undefined, view: value ?? undefined } })
             }}
             value={view}
-          >
-            <SelectTrigger aria-label="Filtrar insumos" className="sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup>
-              {viewItems.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+            aria-label="Filtrar insumos"
+            className="sm:w-48"
+          />
         </div>
 
         {result.ok ? (
@@ -153,10 +137,7 @@ function SuppliesPage() {
             total={result.data.total}
           />
         ) : (
-          <Alert variant="error">
-            <CircleAlertIcon />
-            <AlertTitle>{errorCopy(result.error)}</AlertTitle>
-          </Alert>
+          <ErrorAlert code={result.error} />
         )}
       </div>
 

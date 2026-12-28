@@ -28,6 +28,10 @@ export function formatDay(day: string): string {
   return dayFormatter.format(new Date(day))
 }
 
+export function heroPhotoUrl(key: string): string {
+  return `/media/clinic/${key}`
+}
+
 export function postImageUrl(key: string): string {
   return `/media/${key}`
 }

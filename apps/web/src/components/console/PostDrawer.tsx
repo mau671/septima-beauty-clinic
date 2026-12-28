@@ -1,41 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  MAX_POST_IMAGE_BYTES,
-  POST_IMAGE_TYPES,
-  POST_KINDS,
-  todayInCostaRica,
-} from '@septima/shared'
+import { POST_IMAGE_TYPES, POST_KINDS, todayInCostaRica } from '@septima/shared'
 import type { ContentStatus, Post, PostKind } from '@septima/shared'
-import { CircleAlertIcon, ImageIcon, XIcon } from 'lucide-react'
+import { ImageIcon } from 'lucide-react'
 import ActionButton from '#/components/console/ActionButton.tsx'
+import ConsoleDrawer from '#/components/console/ConsoleDrawer.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
+import { TextAreaField, TextField } from '#/components/console/TextField.tsx'
 import { FaqList } from '#/components/home/Faqs.tsx'
 import { NewsCard } from '#/components/home/News.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerPanel,
-  DrawerPopup,
-  DrawerTitle,
-} from '#/components/ui/drawer.tsx'
+import { DrawerFooter, DrawerPanel } from '#/components/ui/drawer.tsx'
 import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
-import { Textarea } from '#/components/ui/textarea.tsx'
-import { useIsMobile } from '#/hooks/use-media-query.ts'
-import { POST_KIND_LABELS, POST_STATUS, errorCopy } from '#/lib/console-copy.ts'
+import { POST_KIND_LABELS, POST_STATUS } from '#/lib/console-copy.ts'
 import { savePost } from '#/lib/console.ts'
 import { postImageUrl } from '#/lib/format.ts'
+import { shrinkPhoto } from '#/lib/image.ts'
 
 const KIND_ITEMS = POST_KINDS.map((value) => ({ value, label: POST_KIND_LABELS[value] }))
 
@@ -69,11 +49,10 @@ export default function PostDrawer({
   const [startsOn, setStartsOn] = useState(post?.startsOn ?? '')
   const [endsOn, setEndsOn] = useState(post?.endsOn ?? '')
   const [imageUrl, setImageUrl] = useState(post?.imageKey ? postImageUrl(post.imageKey) : null)
-  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imageFile, setImageFile] = useState<Blob | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pendingStatus, setPendingStatus] = useState<ContentStatus | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
-  const isMobile = useIsMobile()
   const status = post?.status ?? 'draft'
   const isNews = kind === 'news'
   const disabled = !canSave || pendingStatus !== null
@@ -88,7 +67,7 @@ export default function PostDrawer({
     [imageUrl],
   )
 
-  function handleImage(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleImage(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
 
     // Sin vaciarlo, elegir otra vez el mismo archivo no avisaría del cambio.
@@ -98,14 +77,15 @@ export default function PostDrawer({
       return
     }
 
-    if (!POST_IMAGE_TYPES.some((type) => type === file.type) || file.size > MAX_POST_IMAGE_BYTES) {
-      setError('invalid_image')
-      return
-    }
+    try {
+      const photo = await shrinkPhoto(file)
 
-    setError(null)
-    setImageFile(file)
-    setImageUrl(URL.createObjectURL(file))
+      setError(null)
+      setImageFile(photo)
+      setImageUrl(URL.createObjectURL(photo))
+    } catch {
+      setError('invalid_image')
+    }
   }
 
   async function save(nextStatus: ContentStatus) {
@@ -133,7 +113,7 @@ export default function PostDrawer({
     }
 
     if (isNews && imageFile) {
-      form.set('image', imageFile)
+      form.set('image', imageFile, 'foto.jpg')
     }
 
     setPendingStatus(nextStatus)
@@ -155,238 +135,190 @@ export default function PostDrawer({
   }
 
   return (
-    <Drawer
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-      open
-      position={isMobile ? 'bottom' : 'right'}
+    <ConsoleDrawer
+      title={post ? POST_KIND_LABELS[post.kind] : 'Crear publicación'}
+      description={
+        post
+          ? `Estado: ${POST_STATUS[post.status].label.toLowerCase()}.`
+          : 'Se ve en el sitio cuando la publicas.'
+      }
+      onClose={onClose}
     >
-      <DrawerPopup showBar={isMobile} variant={isMobile ? 'default' : 'inset'}>
-        <DrawerHeader className="relative">
-          <DrawerTitle>{post ? POST_KIND_LABELS[post.kind] : 'Crear publicación'}</DrawerTitle>
-          <DrawerDescription>
-            {post
-              ? `Estado: ${POST_STATUS[post.status].label.toLowerCase()}.`
-              : 'Se ve en el sitio cuando la publicas.'}
-          </DrawerDescription>
-          <DrawerClose
-            aria-label="Cerrar"
-            render={
-              <Button
-                className="absolute end-3 top-3 rounded-full"
-                size="icon-sm"
-                variant="ghost"
-              />
-            }
-          >
-            <XIcon />
-          </DrawerClose>
-        </DrawerHeader>
-
-        <form
-          className="contents"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void save(status)
-          }}
-        >
-          <DrawerPanel className="grid gap-5">
-            {post ? null : (
-              <Field>
-                <FieldLabel>Tipo</FieldLabel>
-                <Select
-                  disabled={disabled}
-                  items={KIND_ITEMS}
-                  onValueChange={(value) => {
-                    if (value) {
-                      setKind(value)
-                    }
-                  }}
-                  value={kind}
-                >
-                  <SelectTrigger aria-label="Tipo de publicación">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectPopup>
-                    {KIND_ITEMS.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
-              </Field>
-            )}
+      <form
+        className="contents"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void save(status)
+        }}
+      >
+        <DrawerPanel className="grid gap-5">
+          {post ? null : (
             <Field>
-              <FieldLabel htmlFor="post-title">{isNews ? 'Título' : 'Pregunta'}</FieldLabel>
-              <Input
-                autoComplete="off"
+              <FieldLabel>Tipo</FieldLabel>
+              <OptionSelect
                 disabled={disabled}
-                id="post-title"
-                maxLength={160}
-                onChange={(event) => setTitle(event.target.value)}
-                pattern=".*\S.*"
-                required
-                type="text"
-                value={title}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="post-body">{isNews ? 'Contenido' : 'Respuesta'}</FieldLabel>
-              <Textarea
-                disabled={disabled}
-                id="post-body"
-                maxLength={2000}
-                onChange={(event) => setBody(event.target.value)}
-                required
-                rows={5}
-                value={body}
-              />
-            </Field>
-
-            {isNews ? (
-              <>
-                <div className="grid gap-2">
-                  <span className="font-medium text-sm">Imagen (opcional)</span>
-                  <input
-                    accept={POST_IMAGE_TYPES.join(',')}
-                    aria-label="Imagen de la noticia"
-                    hidden
-                    onChange={handleImage}
-                    ref={fileInput}
-                    type="file"
-                  />
-                  <div className="flex gap-2">
-                    <Button
-                      disabled={disabled}
-                      onClick={() => fileInput.current?.click()}
-                      type="button"
-                      variant="outline"
-                    >
-                      <ImageIcon />
-                      {imageUrl ? 'Cambiar imagen' : 'Elegir imagen'}
-                    </Button>
-                    {imageUrl ? (
-                      <Button
-                        disabled={disabled}
-                        onClick={() => {
-                          setImageFile(null)
-                          setImageUrl(null)
-                        }}
-                        type="button"
-                        variant="ghost"
-                      >
-                        Quitar
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field>
-                    <FieldLabel htmlFor="post-start">Se muestra desde</FieldLabel>
-                    <Input
-                      disabled={disabled}
-                      id="post-start"
-                      onChange={(event) => {
-                        setStartsOn(event.target.value)
-                        setError(null)
-                      }}
-                      type="date"
-                      value={startsOn}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="post-end">Hasta</FieldLabel>
-                    <Input
-                      disabled={disabled}
-                      id="post-end"
-                      onChange={(event) => {
-                        setEndsOn(event.target.value)
-                        setError(null)
-                      }}
-                      type="date"
-                      value={endsOn}
-                    />
-                  </Field>
-                </div>
-              </>
-            ) : null}
-
-            {error ? (
-              <Alert variant="error">
-                <CircleAlertIcon />
-                <AlertTitle>{errorCopy(error)}</AlertTitle>
-              </Alert>
-            ) : null}
-
-            <section className="grid gap-2">
-              <h3 className="font-medium text-sm">Vista previa</h3>
-              <div className="rounded-[2rem] ring-1 ring-border">
-                {isNews ? (
-                  <NewsCard
-                    body={body || 'Contenido de la noticia'}
-                    date={startsOn || todayInCostaRica()}
-                    image={imageUrl}
-                    title={title || 'Título de la noticia'}
-                  />
-                ) : (
-                  <FaqList
-                    faqs={[
-                      { id: 'preview', title: title || 'Pregunta', body: body || 'Respuesta' },
-                    ]}
-                    openId="preview"
-                  />
-                )}
-              </div>
-            </section>
-          </DrawerPanel>
-
-          {canSave ? (
-            <DrawerFooter>
-              {status === 'published' ? (
-                <Button
-                  className="sm:me-auto"
-                  disabled={disabled}
-                  onClick={() => {
-                    void save('archived')
-                  }}
-                  type="button"
-                  variant="destructive-outline"
-                >
-                  Archivar
-                </Button>
-              ) : (
-                <ActionButton
-                  disabled={pendingStatus !== null || error === 'invalid_period'}
-                  loading={pendingStatus === status}
-                  type="submit"
-                  variant="outline"
-                >
-                  {status === 'draft' ? 'Guardar borrador' : 'Guardar cambios'}
-                </ActionButton>
-              )}
-              <ActionButton
-                disabled={pendingStatus !== null || error === 'invalid_period'}
-                loading={pendingStatus === 'published'}
-                onClick={(event) => {
-                  // Enter guarda sin cambiar el estado, publicar exige tocar este botón.
-                  event.preventDefault()
-
-                  if (event.currentTarget.form?.reportValidity()) {
-                    void save('published')
+                items={KIND_ITEMS}
+                onValueChange={(value) => {
+                  if (value) {
+                    setKind(value)
                   }
                 }}
-                type="submit"
-              >
-                {PUBLISH_LABELS[status]}
-              </ActionButton>
-            </DrawerFooter>
+                value={kind}
+                aria-label="Tipo de publicación"
+              />
+            </Field>
+          )}
+          <TextField
+            label={isNews ? 'Título' : 'Pregunta'}
+            disabled={disabled}
+            id="post-title"
+            maxLength={160}
+            onChange={setTitle}
+            pattern=".*\S.*"
+            required
+            value={title}
+          />
+          <TextAreaField
+            label={isNews ? 'Contenido' : 'Respuesta'}
+            disabled={disabled}
+            id="post-body"
+            maxLength={2000}
+            onChange={setBody}
+            required
+            rows={5}
+            value={body}
+          />
+
+          {isNews ? (
+            <>
+              <div className="grid gap-2">
+                <span className="font-medium text-sm">Imagen (opcional)</span>
+                <input
+                  accept={POST_IMAGE_TYPES.join(',')}
+                  aria-label="Imagen de la noticia"
+                  hidden
+                  onChange={(event) => {
+                    void handleImage(event)
+                  }}
+                  ref={fileInput}
+                  type="file"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    disabled={disabled}
+                    onClick={() => fileInput.current?.click()}
+                    type="button"
+                    variant="outline"
+                  >
+                    <ImageIcon />
+                    {imageUrl ? 'Cambiar imagen' : 'Elegir imagen'}
+                  </Button>
+                  {imageUrl ? (
+                    <Button
+                      disabled={disabled}
+                      onClick={() => {
+                        setImageFile(null)
+                        setImageUrl(null)
+                      }}
+                      type="button"
+                      variant="ghost"
+                    >
+                      Quitar
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <TextField
+                  label="Se muestra desde"
+                  disabled={disabled}
+                  id="post-start"
+                  onChange={(value) => {
+                    setStartsOn(value)
+                    setError(null)
+                  }}
+                  type="date"
+                  value={startsOn}
+                />
+                <TextField
+                  label="Hasta"
+                  disabled={disabled}
+                  id="post-end"
+                  onChange={(value) => {
+                    setEndsOn(value)
+                    setError(null)
+                  }}
+                  type="date"
+                  value={endsOn}
+                />
+              </div>
+            </>
           ) : null}
-        </form>
-      </DrawerPopup>
-    </Drawer>
+
+          <ErrorAlert code={error} />
+
+          <section className="grid gap-2">
+            <h3 className="font-medium text-sm">Vista previa</h3>
+            <div className="rounded-[2rem] ring-1 ring-border">
+              {isNews ? (
+                <NewsCard
+                  body={body || 'Contenido de la noticia'}
+                  date={startsOn || todayInCostaRica()}
+                  image={imageUrl}
+                  title={title || 'Título de la noticia'}
+                />
+              ) : (
+                <FaqList
+                  faqs={[{ id: 'preview', title: title || 'Pregunta', body: body || 'Respuesta' }]}
+                  openId="preview"
+                />
+              )}
+            </div>
+          </section>
+        </DrawerPanel>
+
+        {canSave ? (
+          <DrawerFooter>
+            {status === 'published' ? (
+              <Button
+                className="sm:me-auto"
+                disabled={disabled}
+                onClick={() => {
+                  void save('archived')
+                }}
+                type="button"
+                variant="destructive-outline"
+              >
+                Archivar
+              </Button>
+            ) : (
+              <ActionButton
+                disabled={pendingStatus !== null || error === 'invalid_period'}
+                loading={pendingStatus === status}
+                type="submit"
+                variant="outline"
+              >
+                {status === 'draft' ? 'Guardar borrador' : 'Guardar cambios'}
+              </ActionButton>
+            )}
+            <ActionButton
+              disabled={pendingStatus !== null || error === 'invalid_period'}
+              loading={pendingStatus === 'published'}
+              onClick={(event) => {
+                // Enter guarda sin cambiar el estado, publicar exige tocar este botón.
+                event.preventDefault()
+
+                if (event.currentTarget.form?.reportValidity()) {
+                  void save('published')
+                }
+              }}
+              type="submit"
+            >
+              {PUBLISH_LABELS[status]}
+            </ActionButton>
+          </DrawerFooter>
+        ) : null}
+      </form>
+    </ConsoleDrawer>
   )
 }

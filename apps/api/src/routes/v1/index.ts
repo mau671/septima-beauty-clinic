@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { resolveSession } from '../../middleware/session'
 import { clients } from './clients'
+import { clinic } from './clinic'
 import { me } from './me'
 import { permissions } from './permissions'
 import { posts } from './posts'
@@ -35,6 +36,7 @@ v1.route('/posts', posts)
 v1.route('/reports', reports)
 v1.route('/reviews', reviews)
 v1.route('/clients', clients)
+v1.route('/clinic', clinic)
 v1.route('/me', me)
 v1.route('/roles', roles)
 v1.route('/permissions', permissions)

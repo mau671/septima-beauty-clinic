@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import type { Client } from '@septima/shared'
-import { CircleAlertIcon, PlusIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import ClientDrawer from '#/components/console/ClientDrawer.tsx'
 import type { ClientFields } from '#/components/console/ClientDrawer.tsx'
 import ClientsTable from '#/components/console/ClientsTable.tsx'
 import ConfirmDialog from '#/components/console/ConfirmDialog.tsx'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { Input } from '#/components/ui/input.tsx'
 import { toastManager } from '#/components/ui/toast.tsx'
@@ -155,10 +155,7 @@ function ClientsPage() {
             total={result.data.total}
           />
         ) : (
-          <Alert variant="error">
-            <CircleAlertIcon />
-            <AlertTitle>{errorCopy(result.error)}</AlertTitle>
-          </Alert>
+          <ErrorAlert code={result.error} />
         )}
       </div>
 

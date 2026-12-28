@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { CONTENT_STATUS, POST_KINDS, REVIEW_STATUS, SUPPLY_MOVEMENT_KINDS } from '@septima/shared'
+import type { HeroPhoto } from '@septima/shared'
 
 /**
  * Tablas de Better Auth. Los nombres de columna siguen la convención de la
@@ -178,6 +179,18 @@ export const post = sqliteTable(
   (table) => [index('post_kind_status').on(table.kind, table.status)],
 )
 
+/** Los textos y las fotos del centro. Es una sola fila, porque hay un solo centro. */
+export const clinic = sqliteTable('clinic', {
+  id: text('id').primaryKey(),
+  slogan: text('slogan').notNull(),
+  mission: text('mission').notNull(),
+  vision: text('vision').notNull(),
+  // Van juntas y en orden, porque siempre se leen y se guardan todas a la vez.
+  heroPhotos: text('heroPhotos', { mode: 'json' }).$type<Array<HeroPhoto>>().notNull(),
+  userName: text('userName').notNull(),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
+})
+
 /** A quién se le compra. Solo se ve en la consola. */
 export const supplier = sqliteTable('supplier', {
   id: text('id').primaryKey(),
@@ -317,6 +330,8 @@ export const schema = {
   review,
   client,
   post,
+  clinic,
+  supplier,
   supply,
   supplyHistory,
   serviceSupply,

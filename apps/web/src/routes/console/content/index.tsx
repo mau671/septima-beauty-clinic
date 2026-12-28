@@ -2,22 +2,17 @@ import { useState } from 'react'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { CONTENT_STATUS, POST_KINDS } from '@septima/shared'
 import type { Post } from '@septima/shared'
-import { ArrowUpDownIcon, CircleAlertIcon, PlusIcon } from 'lucide-react'
+import { ArrowUpDownIcon, PlusIcon } from 'lucide-react'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
+import ContentTabs from '#/components/console/ContentTabs.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
 import FaqOrderDrawer from '#/components/console/FaqOrderDrawer.tsx'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
 import PostDrawer from '#/components/console/PostDrawer.tsx'
 import PostsTable from '#/components/console/PostsTable.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
 import { toastManager } from '#/components/ui/toast.tsx'
-import { POST_KIND_LABELS, POST_STATUS, errorCopy } from '#/lib/console-copy.ts'
+import { POST_KIND_LABELS, POST_STATUS } from '#/lib/console-copy.ts'
 import { loadPosts } from '#/lib/console.ts'
 import type { PostQuery } from '#/lib/console.ts'
 
@@ -30,7 +25,7 @@ const STATUS_ITEMS = [
   ...CONTENT_STATUS.map((value) => ({ value, label: POST_STATUS[value].label })),
 ]
 
-export const Route = createFileRoute('/console/content')({
+export const Route = createFileRoute('/console/content/')({
   validateSearch: (search): PostQuery => {
     const page = Math.trunc(Number(search.page))
 
@@ -98,12 +93,13 @@ function ContentPage() {
           { label: 'Contenido' },
         ]}
         description="Las noticias y las preguntas frecuentes del sitio."
+        tabs={<ContentTabs />}
         title="Contenido"
       />
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-8">
         <div className="flex flex-wrap gap-2">
-          <Select
+          <OptionSelect
             items={KIND_ITEMS}
             onValueChange={(value) => {
               void navigate({
@@ -111,19 +107,10 @@ function ContentPage() {
               })
             }}
             value={kind ?? 'all'}
-          >
-            <SelectTrigger aria-label="Filtrar por tipo" className="sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup>
-              {KIND_ITEMS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
-          <Select
+            aria-label="Filtrar por tipo"
+            className="sm:w-48"
+          />
+          <OptionSelect
             items={STATUS_ITEMS}
             onValueChange={(value) => {
               void navigate({
@@ -131,18 +118,9 @@ function ContentPage() {
               })
             }}
             value={status ?? 'all'}
-          >
-            <SelectTrigger aria-label="Filtrar por estado" className="sm:w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup>
-              {STATUS_ITEMS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+            aria-label="Filtrar por estado"
+            className="sm:w-48"
+          />
         </div>
 
         {result.ok ? (
@@ -156,10 +134,7 @@ function ContentPage() {
             total={result.data.total}
           />
         ) : (
-          <Alert variant="error">
-            <CircleAlertIcon />
-            <AlertTitle>{errorCopy(result.error)}</AlertTitle>
-          </Alert>
+          <ErrorAlert code={result.error} />
         )}
       </div>
 

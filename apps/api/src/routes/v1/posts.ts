@@ -1,5 +1,4 @@
 import { Hono } from 'hono'
-import type { Context } from 'hono'
 import { and, asc, count, desc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
 import { createDb, post } from '@septima/db'
 import {
@@ -10,7 +9,7 @@ import {
   postUpdateSchema,
   todayInCostaRica,
 } from '@septima/shared'
-import { detectImageType } from '../../lib/image'
+import { serveImage, storeImage } from '../../lib/image'
 import { parseBody, parseFormWithImage, parsePagination } from '../../lib/request'
 import { requirePermission } from '../../middleware/session'
 import { can } from '../../permissions'
@@ -18,6 +17,8 @@ import type { AppEnv } from '../../env'
 
 /** Noticias y preguntas frecuentes. Sin permiso de lectura solo se ve lo publicado y vigente. */
 export const posts = new Hono<AppEnv>()
+
+const IMAGE_FOLDER = 'posts'
 
 type Period = { startsOn?: string | null; endsOn?: string | null }
 
@@ -33,24 +34,6 @@ function visibleToday() {
     or(isNull(post.startsOn), lte(post.startsOn, today)),
     or(isNull(post.endsOn), gte(post.endsOn, today)),
   )
-}
-
-function imagePath(key: string) {
-  return `posts/${key}`
-}
-
-/** Guarda la imagen y devuelve su nombre, o null si el archivo no se admite. */
-async function storeImage(c: Context<AppEnv>, image: File) {
-  const contentType = await detectImageType(image)
-
-  if (!contentType) {
-    return null
-  }
-
-  const key = crypto.randomUUID()
-  await c.env.BUCKET.put(imagePath(key), image, { httpMetadata: { contentType } })
-
-  return key
 }
 
 posts.get('/', async (c) => {
@@ -79,19 +62,7 @@ posts.get('/', async (c) => {
   return c.json({ data: rows, total, limit, offset })
 })
 
-posts.get('/images/:key', async (c) => {
-  const image = await c.env.BUCKET.get(imagePath(c.req.param('key')))
-
-  if (!image) {
-    return c.json({ error: 'not_found' }, 404)
-  }
-
-  return c.body(image.body, 200, {
-    'content-type': image.httpMetadata?.contentType ?? 'application/octet-stream',
-    'cache-control': 'public, max-age=31536000, immutable',
-    'x-content-type-options': 'nosniff',
-  })
-})
+posts.get('/images/:key', (c) => serveImage(c, IMAGE_FOLDER))
 
 posts.post('/', requirePermission({ post: ['create'] }), async (c) => {
   const form = await parseFormWithImage(c, postCreateSchema)
@@ -107,7 +78,7 @@ posts.post('/', requirePermission({ post: ['create'] }), async (c) => {
     return c.json({ error: 'invalid_period' }, 400)
   }
 
-  const imageKey = isNews && image ? await storeImage(c, image) : undefined
+  const imageKey = isNews && image ? await storeImage(c.env.BUCKET, IMAGE_FOLDER, image) : undefined
 
   if (imageKey === null) {
     return c.json({ error: 'invalid_image' }, 400)
@@ -175,7 +146,10 @@ posts.patch('/:id', requirePermission({ post: ['update'] }), async (c) => {
     return c.json({ error: 'invalid_period' }, 400)
   }
 
-  const storedKey = current.kind === 'news' && image ? await storeImage(c, image) : undefined
+  const storedKey =
+    current.kind === 'news' && image
+      ? await storeImage(c.env.BUCKET, IMAGE_FOLDER, image)
+      : undefined
 
   if (storedKey === null) {
     return c.json({ error: 'invalid_image' }, 400)
@@ -197,7 +171,7 @@ posts.patch('/:id', requirePermission({ post: ['update'] }), async (c) => {
     .returning()
 
   if (current.imageKey && imageKey !== undefined) {
-    await c.env.BUCKET.delete(imagePath(current.imageKey))
+    await c.env.BUCKET.delete(`${IMAGE_FOLDER}/${current.imageKey}`)
   }
 
   return c.json({ data: updated })

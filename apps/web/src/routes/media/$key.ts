@@ -6,7 +6,7 @@ export const Route = createFileRoute('/media/$key')({
       GET: async ({ params }) => {
         const server = await import('#/lib/api.server.ts')
 
-        return server.readPostImage(params.key)
+        return server.readImage('posts', params.key)
       },
     },
   },

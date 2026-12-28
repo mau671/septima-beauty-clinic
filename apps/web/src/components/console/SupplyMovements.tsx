@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { todayInCostaRica } from '@septima/shared'
 import type { Supply, SupplyMovement, SupplyMovementKind } from '@septima/shared'
-import { CircleAlertIcon } from 'lucide-react'
 import ActionButton from '#/components/console/ActionButton.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
 import QuantityField from '#/components/console/QuantityField.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
+import { TextField } from '#/components/console/TextField.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { DrawerFooter, DrawerPanel } from '#/components/ui/drawer.tsx'
 import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
-import { errorCopy, formatQuantity } from '#/lib/console-copy.ts'
+import { formatQuantity } from '#/lib/console-copy.ts'
 import { loadSupplyMovements, recordSupplyMovement } from '#/lib/console.ts'
 import { formatDay } from '#/lib/format.ts'
 
@@ -121,7 +114,7 @@ export default function SupplyMovements({
           <>
             <Field>
               <FieldLabel>Movimiento</FieldLabel>
-              <Select
+              <OptionSelect
                 items={RECORDABLE_KINDS}
                 onValueChange={(value) => {
                   if (value) {
@@ -131,18 +124,8 @@ export default function SupplyMovements({
                   }
                 }}
                 value={kind}
-              >
-                <SelectTrigger aria-label="Tipo de movimiento">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectPopup>
-                  {RECORDABLE_KINDS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                aria-label="Tipo de movimiento"
+              />
             </Field>
             {/* El campo conserva lo escrito mientras tiene el foco, y la llave nueva lo vacía. */}
             <QuantityField
@@ -154,39 +137,28 @@ export default function SupplyMovements({
               value={quantity}
             />
             {isEntry ? (
-              <Field>
-                <FieldLabel htmlFor="movement-date">Fecha</FieldLabel>
-                <Input
-                  id="movement-date"
-                  max={todayInCostaRica()}
-                  onChange={(event) => setOccurredOn(event.target.value)}
-                  required
-                  type="date"
-                  value={occurredOn}
-                />
-              </Field>
-            ) : null}
-            <Field>
-              <FieldLabel htmlFor="movement-note">{isEntry ? 'Nota' : 'Motivo'}</FieldLabel>
-              <Input
-                autoComplete="off"
-                id="movement-note"
-                maxLength={500}
-                onChange={(event) => setNote(event.target.value)}
-                pattern=".*\S.*"
-                required={!isEntry}
-                type="text"
-                value={note}
+              <TextField
+                label="Fecha"
+                id="movement-date"
+                max={todayInCostaRica()}
+                onChange={setOccurredOn}
+                required
+                type="date"
+                value={occurredOn}
               />
-            </Field>
+            ) : null}
+            <TextField
+              label={isEntry ? 'Nota' : 'Motivo'}
+              id="movement-note"
+              maxLength={500}
+              onChange={setNote}
+              pattern=".*\S.*"
+              required={!isEntry}
+              value={note}
+            />
           </>
         ) : null}
-        {error ? (
-          <Alert variant="error">
-            <CircleAlertIcon />
-            <AlertTitle>{errorCopy(error)}</AlertTitle>
-          </Alert>
-        ) : null}
+        <ErrorAlert code={error} />
         <section className="grid gap-2">
           <h3 className="font-medium text-sm">Historial</h3>
           <ul className="grid list-none divide-y divide-border p-0">

@@ -1,15 +1,9 @@
 import { MAX_SERVICE_SUPPLIES } from '@septima/shared'
 import type { ServiceSupplyItem, Supply } from '@septima/shared'
 import { XIcon } from 'lucide-react'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
 import QuantityField from '#/components/console/QuantityField.tsx'
 import { Button } from '#/components/ui/button.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
 import { supplyLabel } from '#/lib/console-copy.ts'
 
 /** Los insumos que gasta un servicio cada vez que se atiende. */
@@ -78,18 +72,13 @@ export default function ServiceSupplies({
         </div>
       ))}
       {!disabled && choices.length > 0 && items.length < MAX_SERVICE_SUPPLIES ? (
-        <Select items={choices} onValueChange={addSupply} value={null}>
-          <SelectTrigger aria-label="Agregar un insumo">
-            <SelectValue placeholder="Agregar un insumo" />
-          </SelectTrigger>
-          <SelectPopup>
-            {choices.map((choice) => (
-              <SelectItem key={choice.value} value={choice.value}>
-                {choice.label}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        <OptionSelect
+          items={choices}
+          onValueChange={addSupply}
+          value={null}
+          aria-label="Agregar un insumo"
+          placeholder="Agregar un insumo"
+        />
       ) : null}
     </fieldset>
   )

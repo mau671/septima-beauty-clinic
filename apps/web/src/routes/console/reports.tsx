@@ -2,21 +2,13 @@ import { useState } from 'react'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { REPORT_TYPES, todayInCostaRica } from '@septima/shared'
 import type { ReportPeriod, ReportType } from '@septima/shared'
-import { CircleAlertIcon } from 'lucide-react'
 import ActionButton from '#/components/console/ActionButton.tsx'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
+import OptionSelect from '#/components/console/OptionSelect.tsx'
 import ReportResult from '#/components/console/ReportResult.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Field, FieldLabel } from '#/components/ui/field.tsx'
 import { Input } from '#/components/ui/input.tsx'
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select.tsx'
-import { errorCopy } from '#/lib/console-copy.ts'
 import { loadReport } from '#/lib/console.ts'
 import { REPORT_LABELS } from '#/lib/reports.ts'
 
@@ -83,7 +75,7 @@ function ReportsPage() {
           >
             <Field className="w-full sm:w-44">
               <FieldLabel>Reporte</FieldLabel>
-              <Select
+              <OptionSelect
                 items={TYPE_ITEMS}
                 onValueChange={(value) => {
                   if (value) {
@@ -91,18 +83,8 @@ function ReportsPage() {
                   }
                 }}
                 value={type}
-              >
-                <SelectTrigger aria-label="Tipo de reporte">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectPopup>
-                  {TYPE_ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                aria-label="Tipo de reporte"
+              />
             </Field>
             <Field className="w-full sm:w-40">
               <FieldLabel htmlFor="report-from">Desde</FieldLabel>
@@ -129,10 +111,7 @@ function ReportsPage() {
             </ActionButton>
           </form>
           {isInvalid || !result.ok ? (
-            <Alert variant="error">
-              <CircleAlertIcon />
-              <AlertTitle>{errorCopy(result.ok ? 'invalid_period' : result.error)}</AlertTitle>
-            </Alert>
+            <ErrorAlert code={result.ok ? 'invalid_period' : result.error} />
           ) : null}
         </div>
 

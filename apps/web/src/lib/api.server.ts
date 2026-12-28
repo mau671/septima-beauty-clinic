@@ -4,6 +4,8 @@ import {
   clientDuplicateSchema,
   clientListSchema,
   clientsReportSchema,
+  homeContentResponseSchema,
+  imageUploadSchema,
   permissionCatalogResponseSchema,
   postListSchema,
   reviewListSchema,
@@ -26,6 +28,7 @@ import type {
   ClientUpdate,
   PermissionCatalog,
   Post,
+  HomeContent,
   PostKind,
   ReportPeriod,
   ReportType,
@@ -774,8 +777,8 @@ export async function savePostOrder(ids: Array<string>): Promise<ApiResult<null>
 }
 
 /** La imagen de una publicación. El navegador la pide a la web, nunca a la API. */
-export async function readPostImage(key: string): Promise<Response> {
-  const response = await apiFetchSafe(`/api/v1/posts/images/${encodeURIComponent(key)}`)
+export async function readImage(domain: 'posts' | 'clinic', key: string): Promise<Response> {
+  const response = await apiFetchSafe(`/api/v1/${domain}/images/${encodeURIComponent(key)}`)
 
   return response
     ? new Response(response.body, { status: response.status, headers: response.headers })
@@ -797,4 +800,26 @@ export async function readReport(
   const result = await fetchParsed(path, suppliesReportSchema)
 
   return result.ok ? { ok: true, data: suppliesView(result.data.data, period) } : result
+}
+
+export async function readHomeContent(): Promise<ApiResult<HomeContent | null>> {
+  const result = await fetchParsed('/api/v1/clinic', homeContentResponseSchema, {})
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function saveHomeContent(content: HomeContent): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe('/api/v1/clinic', withSessionJson('PUT', content))
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function uploadHeroPhoto(form: FormData): Promise<ApiResult<string>> {
+  const result = await fetchParsed(
+    '/api/v1/clinic/images',
+    imageUploadSchema,
+    withSession({ method: 'POST', body: form }),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data.imageKey } : result
 }

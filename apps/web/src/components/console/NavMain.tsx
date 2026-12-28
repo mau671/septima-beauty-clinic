@@ -40,7 +40,11 @@ export default function NavMain({
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
             <SidebarMenuButton
-              isActive={pathname === item.to || pathname === `${item.to}/`}
+              isActive={
+                pathname === item.to ||
+                pathname === `${item.to}/` ||
+                (item.to !== '/console' && pathname.startsWith(`${item.to}/`))
+              }
               onClick={onNavigate}
               tooltip={item.title}
               render={<Link to={item.to} />}

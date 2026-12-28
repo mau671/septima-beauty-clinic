@@ -2,6 +2,7 @@ import { dayInCostaRica, serviceCategorySlug, storefrontSchema } from '@septima/
 import type {
   CatalogItem,
   Clinic,
+  HomeContent,
   Post,
   PublicReview,
   Review,
@@ -9,11 +10,25 @@ import type {
   Storefront,
 } from '@septima/shared'
 import demo from '#/content/demo/storefront.json'
-import { postImageUrl } from './format.ts'
-import { listPublicPosts, listReviews, listServices } from './api.server.ts'
+import { heroPhotoUrl, postImageUrl } from './format.ts'
+import { listPublicPosts, listReviews, listServices, readHomeContent } from './api.server.ts'
 
 // Se valida al arrancar con el mismo esquema que usará la API.
 const DEMO: Storefront = storefrontSchema.parse(demo)
+
+/** Lo que se ve hasta que la propietaria guarda la portada por primera vez. */
+export const DEFAULT_HOME_CONTENT: HomeContent = {
+  slogan: DEMO.clinic.slogan,
+  mission: '',
+  vision: '',
+  heroPhotos: [],
+}
+
+async function readHome(): Promise<HomeContent> {
+  const result = await readHomeContent()
+
+  return (result.ok && result.data) || DEFAULT_HOME_CONTENT
+}
 
 function serviceToItem(service: Service): CatalogItem {
   return {
@@ -53,6 +68,8 @@ export type NewsItem = {
 }
 export type FaqItem = Pick<Post, 'id' | 'title' | 'body'>
 export type LandingData = Omit<Storefront, 'catalog' | 'clinic'> & {
+  mission: string
+  vision: string
   news: Array<NewsItem>
   faqs: Array<FaqItem>
 }
@@ -60,9 +77,11 @@ export type CatalogData = Pick<Storefront, 'catalog' | 'categories'> & {
   servicesUnavailable: boolean
 }
 
-// La API todavía no guarda estos datos: salen de la demo.
+// La API solo guarda el eslogan: el resto sale de la demo.
 export async function readClinic(): Promise<Clinic> {
-  return DEMO.clinic
+  const { slogan } = await readHome()
+
+  return { ...DEMO.clinic, slogan }
 }
 
 // Las categorías del catálogo: la cabecera las usa para el menú.
@@ -88,15 +107,22 @@ export function readPromotions(): Storefront['promotions'] {
 
 // Lo publicado en la API manda; lo que falte sale de la demo.
 export async function readLanding(): Promise<LandingData> {
-  const [reviews, news, faqs] = await Promise.all([
+  const [reviews, news, faqs, home] = await Promise.all([
     listReviews(),
     listPublicPosts('news'),
     listPublicPosts('faq'),
+    readHome(),
   ])
   const { catalog: _catalog, clinic: _clinic, ...landing } = DEMO
 
   return {
     ...landing,
+    mission: home.mission,
+    vision: home.vision,
+    heroSlides:
+      home.heroPhotos.length > 0
+        ? home.heroPhotos.map(({ imageKey, label }) => ({ label, image: heroPhotoUrl(imageKey) }))
+        : DEMO.heroSlides,
     reviews: reviews.length > 0 ? reviews.map(reviewToPublic) : DEMO.reviews,
     news: news.map(postToNews),
     faqs: faqs.map(({ id, title, body }) => ({ id, title, body })),

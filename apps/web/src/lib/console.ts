@@ -3,6 +3,7 @@ import type {
   Client,
   ContentStatus,
   Post,
+  HomeContent,
   PostKind,
   ReportPeriod,
   ReportType,
@@ -376,4 +377,32 @@ export const loadReport = createServerFn({ method: 'GET' })
     const server = await import('./api.server.ts')
 
     return server.readReport(type, period)
+  })
+
+export const loadHomeContent = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<HomeContent>> => {
+    const [server, storefront] = await Promise.all([
+      import('./api.server.ts'),
+      import('./storefront.server.ts'),
+    ])
+    const result = await server.readHomeContent()
+
+    return result.ok ? { ok: true, data: result.data ?? storefront.DEFAULT_HOME_CONTENT } : result
+  },
+)
+
+export const saveHomeContent = createServerFn({ method: 'POST' })
+  .validator((input: HomeContent) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.saveHomeContent(data)
+  })
+
+export const uploadHeroPhoto = createServerFn({ method: 'POST' })
+  .validator((input: FormData) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<string>> => {
+    const server = await import('./api.server.ts')
+
+    return server.uploadHeroPhoto(data)
   })

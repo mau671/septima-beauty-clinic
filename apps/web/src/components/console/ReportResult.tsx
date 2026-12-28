@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { CircleAlertIcon, DownloadIcon } from 'lucide-react'
+import { DownloadIcon } from 'lucide-react'
 import ActionButton from '#/components/console/ActionButton.tsx'
+import ErrorAlert from '#/components/console/ErrorAlert.tsx'
 import { TableHeadRow } from '#/components/console/TableChrome.tsx'
-import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Frame } from '#/components/ui/frame.tsx'
 import { Table, TableBody, TableCell, TableHead, TableRow } from '#/components/ui/table.tsx'
-import { errorCopy } from '#/lib/console-copy.ts'
 import { downloadReportCsv, downloadReportPdf } from '#/lib/report-export.ts'
 import { formatCell } from '#/lib/reports.ts'
 import type { ReportView } from '#/lib/reports.ts'
@@ -60,12 +59,7 @@ export default function ReportResult({ report }: { report: ReportView }) {
         </div>
       </div>
 
-      {hasFailed ? (
-        <Alert variant="error">
-          <CircleAlertIcon />
-          <AlertTitle>{errorCopy('export_failed')}</AlertTitle>
-        </Alert>
-      ) : null}
+      {hasFailed ? <ErrorAlert code={'export_failed'} /> : null}
 
       <dl className="grid gap-3 sm:grid-cols-3">
         {report.totals.map(({ label, value }) => (
