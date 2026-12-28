@@ -15,6 +15,7 @@ serviceSupplies.get('/:id/supplies', requirePermission({ supply: ['read'] }), as
       supplyId: serviceSupply.supplyId,
       quantity: serviceSupply.quantity,
       name: supply.name,
+      brand: supply.brand,
       unit: supply.unit,
     })
     .from(serviceSupply)

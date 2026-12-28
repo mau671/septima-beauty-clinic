@@ -23,6 +23,7 @@ import { formatDay } from '#/lib/format.ts'
 const KIND_LABELS: Record<SupplyMovementKind, string> = {
   initial: 'Existencia inicial',
   entry: 'Entrada',
+  consumption: 'Consumo en una cita',
   adjustment: 'Ajuste por conteo',
 }
 

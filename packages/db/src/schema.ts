@@ -178,13 +178,31 @@ export const post = sqliteTable(
   (table) => [index('post_kind_status').on(table.kind, table.status)],
 )
 
+/** A quién se le compra. Solo se ve en la consola. */
+export const supplier = sqliteTable('supplier', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  nameKey: text('nameKey').notNull().unique(),
+  phone: text('phone'),
+  email: text('email'),
+  notes: text('notes'),
+  createdAt: integer('createdAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+})
+
 /** Insumo de uso interno. No se vende ni se muestra en el sitio. */
 export const supply = sqliteTable(
   'supply',
   {
     id: text('id').primaryKey(),
     name: text('name').notNull(),
-    // El nombre sin tildes ni mayúsculas, para impedir repetidos y buscar sin recalcularlo.
+    brand: text('brand'),
+    supplierId: text('supplierId').references(() => supplier.id),
+    // El nombre y la marca sin tildes ni mayúsculas, para impedir repetidos y buscar por ambos.
     nameKey: text('nameKey').notNull().unique(),
     unit: text('unit').notNull(),
     stock: integer('stock').notNull(),
@@ -201,7 +219,8 @@ export const supply = sqliteTable(
 )
 
 /** Historial de existencias. Solo se agregan filas: no se editan ni se borran. */
-export const supplyMovement = sqliteTable(
+export const supplyHistory = sqliteTable(
+  // En la base conserva su primer nombre: Drizzle solo sabe renombrarla borrándola y creándola.
   'supplyMovement',
   {
     id: text('id').primaryKey(),
@@ -211,7 +230,6 @@ export const supplyMovement = sqliteTable(
     kind: text('kind', { enum: [...SUPPLY_MOVEMENT_KINDS] }).notNull(),
     // Con signo: positiva si entra, negativa si sale.
     quantity: integer('quantity').notNull(),
-    stockAfter: integer('stockAfter').notNull(),
     note: text('note'),
     occurredOn: text('occurredOn').notNull(),
     userId: text('userId').references(() => user.id, { onDelete: 'set null' }),
@@ -300,7 +318,7 @@ export const schema = {
   client,
   post,
   supply,
-  supplyMovement,
+  supplyHistory,
   serviceSupply,
   role,
   rolePermission,

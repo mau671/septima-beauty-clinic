@@ -142,6 +142,9 @@ it('no pierde entradas simultáneas', async () => {
 
   expect(await stockOf('Mascarillas')).toBe(10)
   expect((await historyOf(id))[0].stockAfter).toBe(10)
+  // La suma cuenta todo el historial, aunque solo se pida una página.
+  const lastPage = await request(owner, `/supplies/${id}/movements?limit=1&offset=0`)
+  expect(await lastPage.json()).toMatchObject({ data: [{ stockAfter: 10 }], total: 5 })
 })
 
 it('ajusta por conteo con un motivo obligatorio', async () => {
@@ -211,12 +214,66 @@ it('guarda y reemplaza los insumos de un servicio', async () => {
   expect((await save([...kept, ...kept])).status).toBe(400)
   expect((await save([{ supplyId: 'no-existe', quantity: 1 }])).status).toBe(400)
   expect((await save([{ supplyId: first.id, quantity: 0 }])).status).toBe(400)
-  expect(await read()).toEqual({ data: [{ ...kept[0], name: 'Tónico', unit: 'ml' }] })
+  expect(await read()).toEqual({ data: [{ ...kept[0], name: 'Tónico', brand: null, unit: 'ml' }] })
   expect((await save([])).status).toBe(200)
   expect(await read()).toEqual({ data: [] })
   expect((await request(owner, '/services/nada/supplies', 'PUT', { supplies: [] })).status).toBe(
     404,
   )
+})
+
+it('distingue el mismo insumo por su marca y busca por ella', async () => {
+  const fields = { name: 'Protector', unit: 'ml', initialStock: 0, minStock: 0 }
+  const create = (brand: string | null) => request(owner, '/supplies', 'POST', { ...fields, brand })
+  const first = await create('Isdin')
+  const second = await create('Eucerín')
+
+  expect([first.status, second.status, (await create('ISDIN')).status]).toEqual([201, 201, 409])
+  expect((await listSupplies('q=eucerin')).data).toMatchObject([{ brand: 'Eucerín' }])
+
+  const { data } = await second.json<{ data: Supply }>()
+  const rename = (brand: string | null) =>
+    request(owner, `/supplies/${data.id}`, 'PATCH', { brand })
+
+  expect((await rename('Isdin')).status).toBe(409)
+  expect((await rename(null)).status).toBe(200)
+  expect((await listSupplies('q=eucerin')).total).toBe(0)
+})
+
+it('solo acepta unidades de la lista', async () => {
+  const fields = { name: 'Unidad libre', unit: 'gr', initialStock: 0, minStock: 0 }
+
+  expect((await request(owner, '/supplies', 'POST', fields)).status).toBe(400)
+})
+
+it('registra proveedores y los enlaza a un insumo', async () => {
+  const save = (body: object) => request(owner, '/suppliers', 'POST', body)
+  const created = await save({ name: 'Distribuidora Médica', phone: '8888-1111', notes: 'Ana' })
+  const { data } = await created.json<{ data: { id: string } }>()
+  const { id } = await createSupply('Vendas', 1)
+  const link = (supplierId: string | null) =>
+    request(owner, `/supplies/${id}`, 'PATCH', { supplierId })
+
+  expect(created.status).toBe(201)
+  expect((await save({ name: 'distribuidora medica' })).status).toBe(409)
+  expect((await save({ name: 'Otra', email: 'incompleto' })).status).toBe(400)
+  expect(await (await link(data.id)).json()).toMatchObject({ data: { supplierId: data.id } })
+
+  const unknown = await link('no-existe')
+
+  expect(unknown.status).toBe(409)
+  expect(await unknown.json()).toEqual({ error: 'unknown_supplier' })
+  expect(await (await link(null)).json()).toMatchObject({ data: { supplierId: null } })
+
+  const path = `/suppliers/${data.id}`
+
+  expect((await request(owner, path, 'PATCH', { email: 'ventas@example.com' })).status).toBe(200)
+  expect(await (await request(staff, '/suppliers')).json()).toMatchObject({
+    data: [{ name: 'Distribuidora Médica', email: 'ventas@example.com', notes: 'Ana' }],
+  })
+  expect((await request(staff, path, 'PATCH', { name: 'X' })).status).toBe(403)
+  expect((await request(visitor, '/suppliers')).status).toBe(403)
+  expect((await request(owner, '/suppliers/nada', 'PATCH', { name: 'X' })).status).toBe(404)
 })
 
 it('respeta los permisos de cada rol', async () => {

@@ -116,7 +116,7 @@ function SuppliesPage() {
             aria-label="Buscar insumos"
             className="sm:max-w-xs"
             onChange={(event) => setSearchText(event.target.value)}
-            placeholder="Buscar por nombre"
+            placeholder="Buscar por nombre o marca"
             type="search"
             value={searchText}
           />
@@ -148,6 +148,7 @@ function SuppliesPage() {
               void navigate({ search: { q: q || undefined, view, page: next } })
             }}
             page={page}
+            suppliers={result.data.suppliers}
             supplies={result.data.supplies}
             total={result.data.total}
           />
@@ -165,6 +166,7 @@ function SuppliesPage() {
           key={editing?.id ?? 'new'}
           onChanged={handleChanged}
           onClose={() => setOpenSupply(null)}
+          suppliers={result.ok ? result.data.suppliers : []}
           supply={editing}
         />
       ) : null}

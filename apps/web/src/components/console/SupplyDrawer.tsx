@@ -1,4 +1,4 @@
-import type { Supply } from '@septima/shared'
+import type { Supplier, Supply } from '@septima/shared'
 import { XIcon } from 'lucide-react'
 import SupplyForm from '#/components/console/SupplyForm.tsx'
 import SupplyMovements from '#/components/console/SupplyMovements.tsx'
@@ -13,18 +13,20 @@ import {
 } from '#/components/ui/drawer.tsx'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '#/components/ui/tabs.tsx'
 import { useIsMobile } from '#/hooks/use-media-query.ts'
-import { formatQuantity } from '#/lib/console-copy.ts'
+import { formatQuantity, supplyLabel } from '#/lib/console-copy.ts'
 
 const PANEL_STYLE = 'flex min-h-0 flex-col'
 
 /** Un insumo: sus movimientos y sus datos, o el formulario para registrar uno nuevo. */
 export default function SupplyDrawer({
   supply,
+  suppliers,
   canUpdate,
   onClose,
   onChanged,
 }: {
   supply: Supply | null
+  suppliers: Array<Supplier>
   canUpdate: boolean
   onClose: () => void
   onChanged: (supply: Supply, message: string) => void
@@ -43,7 +45,7 @@ export default function SupplyDrawer({
     >
       <DrawerPopup showBar={isMobile} variant={isMobile ? 'default' : 'inset'}>
         <DrawerHeader className="relative">
-          <DrawerTitle>{supply?.name ?? 'Registrar insumo'}</DrawerTitle>
+          <DrawerTitle>{supply ? supplyLabel(supply) : 'Registrar insumo'}</DrawerTitle>
           <DrawerDescription>
             {supply
               ? `Hay ${formatQuantity(supply.stock, supply.unit)}. El mínimo es ${formatQuantity(supply.minStock, supply.unit)}.`
@@ -76,11 +78,16 @@ export default function SupplyDrawer({
               />
             </TabsPanel>
             <TabsPanel className={PANEL_STYLE} value="details">
-              <SupplyForm canSave={canUpdate} onSaved={onChanged} supply={supply} />
+              <SupplyForm
+                canSave={canUpdate}
+                onSaved={onChanged}
+                suppliers={suppliers}
+                supply={supply}
+              />
             </TabsPanel>
           </Tabs>
         ) : (
-          <SupplyForm canSave onSaved={onChanged} supply={null} />
+          <SupplyForm canSave onSaved={onChanged} suppliers={suppliers} supply={null} />
         )}
       </DrawerPopup>
     </Drawer>

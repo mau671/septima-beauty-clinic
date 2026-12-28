@@ -68,8 +68,7 @@ export function normalizePhone(phone: string): string {
   return phone.replaceAll(/[\s().-]/g, '').replace(/^(?:\+|00)?506(?=\d{8}$)/, '')
 }
 
-export const clientCreateSchema = z.object({
-  fullName: z.string().trim().min(1).max(120),
+const contactFields = {
   email: z.email().toLowerCase().nullish(),
   phone: z
     .string()
@@ -77,6 +76,11 @@ export const clientCreateSchema = z.object({
     .transform((phone) => normalizePhone(phone) || null)
     .nullish(),
   notes: z.string().max(2000).nullish(),
+}
+
+export const clientCreateSchema = z.object({
+  fullName: z.string().trim().min(1).max(120),
+  ...contactFields,
   consent: z.literal(true),
 })
 
@@ -112,11 +116,34 @@ export const postOrderSchema = z.object({ ids: z.array(z.string()).min(1).max(10
 export type PostCreate = z.input<typeof postCreateSchema>
 export type PostUpdate = z.infer<typeof postUpdateSchema>
 
-export const SUPPLY_MOVEMENT_KINDS = ['initial', 'entry', 'adjustment'] as const
+export const SUPPLY_MOVEMENT_KINDS = ['initial', 'entry', 'consumption', 'adjustment'] as const
 export type SupplyMovementKind = (typeof SUPPLY_MOVEMENT_KINDS)[number]
 
 export const SUPPLY_VIEWS = ['active', 'low', 'inactive'] as const
 export type SupplyView = (typeof SUPPLY_VIEWS)[number]
+
+/** Las unidades que se pueden elegir. La base guarda el mismo texto que se muestra. */
+export const MEASURE_UNITS = [
+  'ml',
+  'g',
+  'unidades',
+  'pares',
+  'cajas',
+  'paquetes',
+  'frascos',
+  'ampollas',
+  'rollos',
+] as const
+export type MeasureUnit = (typeof MEASURE_UNITS)[number]
+
+export const supplierCreateSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  ...contactFields,
+})
+export const supplierUpdateSchema = supplierCreateSchema.partial()
+
+export type SupplierCreate = z.infer<typeof supplierCreateSchema>
+export type SupplierUpdate = z.infer<typeof supplierUpdateSchema>
 
 export const MAX_SUPPLY_QUANTITY = 1_000_000
 export const MAX_SERVICE_SUPPLIES = 30
@@ -126,7 +153,9 @@ const supplyQuantity = z.number().int().positive().max(MAX_SUPPLY_QUANTITY)
 
 const supplyFields = z.object({
   name: z.string().trim().min(1).max(120),
-  unit: z.string().trim().min(1).max(30),
+  brand: z.string().trim().min(1).max(80).nullish(),
+  supplierId: z.string().nullish(),
+  unit: z.enum(MEASURE_UNITS),
   minStock: stockLevel,
 })
 
@@ -331,9 +360,24 @@ export type Post = z.infer<typeof postSchema>
 
 export const postListSchema = z.object({ data: z.array(postSchema), total: z.number().int() })
 
+export const supplierSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  notes: z.string().nullable(),
+})
+
+export type Supplier = z.infer<typeof supplierSchema>
+
+export const supplierListSchema = z.object({ data: z.array(supplierSchema) })
+export const supplierResponseSchema = z.object({ data: supplierSchema })
+
 export const supplySchema = z.object({
   id: z.string(),
   name: z.string(),
+  brand: z.string().nullable(),
+  supplierId: z.string().nullable(),
   unit: z.string(),
   stock: z.number().int(),
   minStock: z.number().int(),
@@ -369,6 +413,7 @@ export const supplyResponseSchema = z.object({ data: supplySchema })
 
 export const serviceSupplyItemSchema = serviceSupplySchema.extend({
   name: z.string(),
+  brand: z.string().nullable(),
   unit: z.string(),
 })
 
@@ -534,3 +579,44 @@ export const storefrontSchema = z.object({
 })
 
 export type Storefront = z.infer<typeof storefrontSchema>
+
+export const REPORT_TYPES = ['clients', 'supplies'] as const
+export type ReportType = (typeof REPORT_TYPES)[number]
+
+export const reportPeriodSchema = z
+  .object({ from: z.iso.date(), to: z.iso.date() })
+  .refine(({ from, to }) => from <= to)
+
+export type ReportPeriod = z.infer<typeof reportPeriodSchema>
+
+export const clientsReportSchema = z.object({
+  data: z.object({
+    newClients: z.number().int(),
+    withConsent: z.number().int(),
+    rows: z.array(
+      z.object({ fullName: z.string(), createdAt: z.string(), consentAt: z.string().nullable() }),
+    ),
+  }),
+})
+
+export type ClientsReport = z.infer<typeof clientsReportSchema>['data']
+
+export const suppliesReportSchema = z.object({
+  data: z.object({
+    entries: z.number().int(),
+    consumptions: z.number().int(),
+    adjustments: z.number().int(),
+    rows: z.array(
+      z.object({
+        name: z.string(),
+        brand: z.string().nullable(),
+        unit: z.string(),
+        entered: z.number().int(),
+        consumed: z.number().int(),
+        adjusted: z.number().int(),
+      }),
+    ),
+  }),
+})
+
+export type SuppliesReport = z.infer<typeof suppliesReportSchema>['data']

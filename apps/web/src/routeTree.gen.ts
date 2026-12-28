@@ -17,6 +17,7 @@ import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
 import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
 import { Route as ConsoleContentRouteImport } from './routes/console/content'
+import { Route as ConsoleReportsRouteImport } from './routes/console/reports'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
 import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
 import { Route as MediaKeyRouteImport } from './routes/media/$key'
@@ -64,6 +65,11 @@ const ConsoleClientsRoute = ConsoleClientsRouteImport.update({
 const ConsoleContentRoute = ConsoleContentRouteImport.update({
   id: '/content',
   path: '/content',
+  getParentRoute: () => ConsoleRoute,
+} as any)
+const ConsoleReportsRoute = ConsoleReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => ConsoleRoute,
 } as any)
 const ConsoleServicesRoute = ConsoleServicesRouteImport.update({
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
   '/console/content': typeof ConsoleContentRoute
+  '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/media/$key': typeof MediaKeyRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
   '/console/content': typeof ConsoleContentRoute
+  '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/media/$key': typeof MediaKeyRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
   '/console/content': typeof ConsoleContentRoute
+  '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
   '/media/$key': typeof MediaKeyRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/clients'
     | '/console/content'
+    | '/console/reports'
     | '/console/services'
     | '/console/supplies'
     | '/media/$key'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/clients'
     | '/console/content'
+    | '/console/reports'
     | '/console/services'
     | '/console/supplies'
     | '/media/$key'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/console/clients'
     | '/console/content'
+    | '/console/reports'
     | '/console/services'
     | '/console/supplies'
     | '/media/$key'
@@ -292,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/content'
       fullPath: '/console/content'
       preLoaderRoute: typeof ConsoleContentRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/console/reports': {
+      id: '/console/reports'
+      path: '/reports'
+      fullPath: '/console/reports'
+      preLoaderRoute: typeof ConsoleReportsRouteImport
       parentRoute: typeof ConsoleRoute
     }
     '/console/services': {
@@ -375,6 +394,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 interface ConsoleRouteChildren {
   ConsoleClientsRoute: typeof ConsoleClientsRoute
   ConsoleContentRoute: typeof ConsoleContentRoute
+  ConsoleReportsRoute: typeof ConsoleReportsRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
   ConsoleSuppliesRoute: typeof ConsoleSuppliesRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
@@ -387,6 +407,7 @@ interface ConsoleRouteChildren {
 const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleClientsRoute: ConsoleClientsRoute,
   ConsoleContentRoute: ConsoleContentRoute,
+  ConsoleReportsRoute: ConsoleReportsRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
   ConsoleSuppliesRoute: ConsoleSuppliesRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,

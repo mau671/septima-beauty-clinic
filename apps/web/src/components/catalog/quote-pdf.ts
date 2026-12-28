@@ -1,49 +1,17 @@
 import type { Clinic } from '@septima/shared'
 import { hoursSummary } from '#/lib/clinic.ts'
 import { formatDuration, formatPrice } from '#/lib/format.ts'
+import { loadLogo, toLines, toPdfText } from '#/lib/pdf.ts'
 import { quoteTotal } from './quote'
 import type { QuoteLine } from './quote'
 
 export const QUOTE_NOTE = 'El pago y las cancelaciones se manejan en la cita.'
 
-const LOGO_URL = '/brand/logo-on-light.webp'
-const PDF_LOGO_PX = 240
 const dateFormatter = new Intl.DateTimeFormat('es-CR', { dateStyle: 'long' })
-
-// Las fuentes base del PDF no tienen ₡ ni el espacio fino de Intl.
-function toPdfText(text: string): string {
-  return text.replaceAll('₡', '¢').replaceAll('\u202f', ' ')
-}
 
 // Con un solo ítem sin precio el total no se puede dar: mostrarlo sería mentir.
 function totalText(total: number, hasUnknownPrice: boolean): string {
   return hasUnknownPrice ? 'A confirmar' : formatPrice(total)
-}
-
-// `splitTextToSize` devuelve `any`.
-function toLines(value: unknown, fallback: string): Array<string> {
-  return Array.isArray(value)
-    ? value.filter((line): line is string => typeof line === 'string')
-    : [fallback]
-}
-
-// El logo original pesa megas: se reduce antes de incrustarlo.
-async function loadLogo(): Promise<string | null> {
-  const image = new Image()
-  image.src = LOGO_URL
-
-  try {
-    await image.decode()
-  } catch {
-    return null
-  }
-
-  const canvas = document.createElement('canvas')
-  canvas.width = PDF_LOGO_PX
-  canvas.height = Math.round((PDF_LOGO_PX * image.naturalHeight) / (image.naturalWidth || 1))
-  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
-
-  return canvas.toDataURL('image/png')
 }
 
 export async function downloadQuotePdf(lines: Array<QuoteLine>, clinic: Clinic): Promise<void> {

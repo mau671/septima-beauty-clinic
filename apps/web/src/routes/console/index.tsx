@@ -75,6 +75,15 @@ function ConsoleHomePage() {
           to: '/console/content' as const,
         }
       : null,
+    permissions.includes('report:read')
+      ? {
+          title: 'Reportes',
+          detail: 'Las clientas y los insumos de un período, para ver o descargar.',
+          count: null,
+          noun: 'reportes',
+          to: '/console/reports' as const,
+        }
+      : null,
     canListUsers
       ? {
           title: 'Usuarios',

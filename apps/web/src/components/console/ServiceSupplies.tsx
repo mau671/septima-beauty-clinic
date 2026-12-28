@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select.tsx'
+import { supplyLabel } from '#/lib/console-copy.ts'
 
 /** Los insumos que gasta un servicio cada vez que se atiende. */
 export default function ServiceSupplies({
@@ -26,13 +27,15 @@ export default function ServiceSupplies({
   const chosenIds = new Set(items.map((item) => item.supplyId))
   const choices = options
     .filter((option) => !chosenIds.has(option.id))
-    .map((option) => ({ value: option.id, label: `${option.name} (${option.unit})` }))
+    .map((option) => ({ value: option.id, label: `${supplyLabel(option)} (${option.unit})` }))
 
   function addSupply(id: string | null) {
     const added = options.find((option) => option.id === id)
 
     if (added) {
-      onChange([...items, { supplyId: added.id, name: added.name, unit: added.unit, quantity: 1 }])
+      const { id: supplyId, name, brand, unit } = added
+
+      onChange([...items, { supplyId, name, brand, unit, quantity: 1 }])
     }
   }
 
@@ -48,7 +51,7 @@ export default function ServiceSupplies({
             <QuantityField
               disabled={disabled}
               id={`service-supply-${item.supplyId}`}
-              label={`${item.name} (${item.unit})`}
+              label={`${supplyLabel(item)} (${item.unit})`}
               min={1}
               onChange={(quantity) =>
                 onChange(
@@ -63,7 +66,7 @@ export default function ServiceSupplies({
             />
           </div>
           <Button
-            aria-label={`Quitar ${item.name}`}
+            aria-label={`Quitar ${supplyLabel(item)}`}
             disabled={disabled}
             onClick={() => onChange(items.filter((other) => other.supplyId !== item.supplyId))}
             size="icon"

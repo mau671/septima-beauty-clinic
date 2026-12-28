@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
-import { and, asc, count, desc, eq, lte, ne, sql } from 'drizzle-orm'
-import { createDb, supply, supplyMovement } from '@septima/db'
+import { and, asc, count, desc, eq, getTableColumns, lte, ne, sql } from 'drizzle-orm'
+import { createDb, supplier, supply, supplyHistory } from '@septima/db'
 import type { Database } from '@septima/db'
 import {
   SUPPLY_VIEWS,
@@ -31,14 +31,34 @@ async function findSupply(db: Database, id: string) {
   return row
 }
 
-async function isNameTaken(db: Database, name: string, exceptId = '') {
-  const [taken] = await db
-    .select({ id: supply.id })
-    .from(supply)
-    .where(and(eq(supply.nameKey, foldText(name)), ne(supply.id, exceptId)))
-    .limit(1)
+function toNameKey({ name, brand }: { name: string; brand?: string | null }) {
+  return foldText(brand ? `${name} ${brand}` : name)
+}
 
-  return taken !== undefined
+async function findConflict(
+  db: Database,
+  nameKey: string,
+  supplierId: string | null | undefined,
+  exceptId = '',
+) {
+  const [[taken], [known]] = await db.batch([
+    db
+      .select({ id: supply.id })
+      .from(supply)
+      .where(and(eq(supply.nameKey, nameKey), ne(supply.id, exceptId)))
+      .limit(1),
+    db
+      .select({ id: supplier.id })
+      .from(supplier)
+      .where(eq(supplier.id, supplierId ?? ''))
+      .limit(1),
+  ])
+
+  if (taken) {
+    return 'duplicate_supply'
+  }
+
+  return supplierId && !known ? 'unknown_supplier' : null
 }
 
 // `batch` es atómico y la cantidad se calcula en la base, así dos cambios a la vez no se pisan.
@@ -50,14 +70,11 @@ function applyMovement(db: Database, id: string, movement: SupplyMovementCreate,
     : sql<number>`${movement.countedStock} - ${currentStock}`
 
   return db.batch([
-    db.insert(supplyMovement).values({
+    db.insert(supplyHistory).values({
       id: crypto.randomUUID(),
       supplyId: id,
       kind: movement.kind,
       quantity,
-      stockAfter: isEntry
-        ? sql<number>`${currentStock} + ${movement.quantity}`
-        : movement.countedStock,
       note: movement.note || null,
       occurredOn: isEntry ? movement.occurredOn : todayInCostaRica(),
       ...author,
@@ -95,17 +112,21 @@ supplies.get('/', requirePermission({ supply: ['read'] }), async (c) => {
 supplies.get('/:id/movements', requirePermission({ supply: ['read'] }), async (c) => {
   const db = createDb(c.env.DB)
   const { limit, offset } = parsePagination(c)
-  const filter = eq(supplyMovement.supplyId, c.req.param('id'))
+  const filter = eq(supplyHistory.supplyId, c.req.param('id'))
 
   const [rows, [{ total }]] = await db.batch([
     db
-      .select()
-      .from(supplyMovement)
+      .select({
+        ...getTableColumns(supplyHistory),
+        // Cuánto quedaba tras cada movimiento es la suma de todos hasta ese.
+        stockAfter: sql<number>`sum(${supplyHistory.quantity}) over (order by ${supplyHistory.createdAt}, rowid)`,
+      })
+      .from(supplyHistory)
       .where(filter)
-      .orderBy(desc(supplyMovement.createdAt), desc(sql`rowid`))
+      .orderBy(desc(supplyHistory.createdAt), desc(sql`rowid`))
       .limit(limit)
       .offset(offset),
-    db.select({ total: count() }).from(supplyMovement).where(filter),
+    db.select({ total: count() }).from(supplyHistory).where(filter),
   ])
 
   // Todo insumo nace con un movimiento, así que sin ninguno es que no existe.
@@ -130,23 +151,24 @@ supplies.post('/', requirePermission({ supply: ['create'] }), async (c) => {
 
   const db = createDb(c.env.DB)
   const { initialStock, ...fields } = body.data
+  const nameKey = toNameKey(fields)
+  const conflict = await findConflict(db, nameKey, fields.supplierId)
 
-  if (await isNameTaken(db, fields.name)) {
-    return c.json({ error: 'duplicate_supply' }, 409)
+  if (conflict) {
+    return c.json({ error: conflict }, 409)
   }
 
   const id = crypto.randomUUID()
   const [[created]] = await db.batch([
     db
       .insert(supply)
-      .values({ id, ...fields, nameKey: foldText(fields.name), stock: initialStock })
+      .values({ id, ...fields, nameKey, stock: initialStock })
       .returning(),
-    db.insert(supplyMovement).values({
+    db.insert(supplyHistory).values({
       id: crypto.randomUUID(),
       supplyId: id,
       kind: 'initial',
       quantity: initialStock,
-      stockAfter: initialStock,
       occurredOn: todayInCostaRica(),
       userId: session.user.id,
       userName: session.user.name,
@@ -165,21 +187,24 @@ supplies.patch('/:id', requirePermission({ supply: ['update'] }), async (c) => {
 
   const db = createDb(c.env.DB)
   const id = c.req.param('id')
-  const { name } = body.data
+  const current = await findSupply(db, id)
 
-  if (name && (await isNameTaken(db, name, id))) {
-    return c.json({ error: 'duplicate_supply' }, 409)
+  if (!current) {
+    return c.json({ error: 'not_found' }, 404)
+  }
+
+  const nameKey = toNameKey({ ...current, ...body.data })
+  const conflict = await findConflict(db, nameKey, body.data.supplierId, id)
+
+  if (conflict) {
+    return c.json({ error: conflict }, 409)
   }
 
   const [updated] = await db
     .update(supply)
-    .set({ ...body.data, nameKey: name ? foldText(name) : undefined, updatedAt: new Date() })
+    .set({ ...body.data, nameKey, updatedAt: new Date() })
     .where(eq(supply.id, id))
     .returning()
-
-  if (!updated) {
-    return c.json({ error: 'not_found' }, 404)
-  }
 
   return c.json({ data: updated })
 })

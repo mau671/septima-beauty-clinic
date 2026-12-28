@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { SERVICE_ADMIN_PERMISSIONS } from '@septima/shared'
 import type { SessionUser } from '@septima/shared'
 import {
+  ChartColumnIcon,
   ContactIcon,
   ClipboardListIcon,
   LayoutPanelLeftIcon,
@@ -55,6 +56,7 @@ const MODULES = [
   { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
   { title: 'Insumos', icon: PackageIcon, to: '/console/supplies', permission: 'supply:read' },
   { title: 'Contenido', icon: NewspaperIcon, to: '/console/content', permission: 'post:read' },
+  { title: 'Reportes', icon: ChartColumnIcon, to: '/console/reports', permission: 'report:read' },
 ] as const
 
 export default function AppSidebar({

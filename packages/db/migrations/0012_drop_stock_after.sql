@@ -1,0 +1,1 @@
+ALTER TABLE `supplyMovement` DROP COLUMN `stockAfter`;

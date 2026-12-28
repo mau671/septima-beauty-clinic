@@ -1,4 +1,4 @@
-import type { Supply } from '@septima/shared'
+import type { Supplier, Supply } from '@septima/shared'
 import { TableHeadCell, TableHeadRow, TableRangeFooter } from '#/components/console/TableChrome.tsx'
 import { Badge } from '#/components/ui/badge.tsx'
 import { Button } from '#/components/ui/button.tsx'
@@ -9,10 +9,11 @@ import { SUPPLIES_PAGE_SIZE } from '#/lib/console.ts'
 import { cn } from '#/lib/utils.ts'
 
 const COLUMNS = [
-  { title: 'Insumo', width: 220 },
-  { title: 'Existencia', width: 130 },
-  { title: 'Stock mínimo', width: 130 },
-  { title: 'Estado', width: 130 },
+  { title: 'Insumo', width: 180 },
+  { title: 'Proveedor', width: 130 },
+  { title: 'Existencia', width: 110 },
+  { title: 'Stock mínimo', width: 110 },
+  { title: 'Estado', width: 110 },
 ]
 
 function supplyStatus({ active, stock, minStock }: Supply) {
@@ -27,6 +28,7 @@ function supplyStatus({ active, stock, minStock }: Supply) {
 
 export default function SuppliesTable({
   supplies,
+  suppliers,
   total,
   page,
   emptyText,
@@ -34,12 +36,15 @@ export default function SuppliesTable({
   onPageChange,
 }: {
   supplies: Array<Supply>
+  suppliers: Array<Supplier>
   total: number
   page: number
   emptyText: string
   onOpen: (supply: Supply) => void
   onPageChange: (page: number) => void
 }) {
+  const supplierNames = new Map(suppliers.map(({ id, name }) => [id, name]))
+
   return (
     <Frame className="w-full bg-brand-beige/40">
       <Table className="table-fixed" variant="card">
@@ -65,6 +70,12 @@ export default function SuppliesTable({
                   >
                     <span className="truncate">{supply.name}</span>
                   </Button>
+                  {supply.brand ? (
+                    <p className="truncate text-muted-foreground text-xs">{supply.brand}</p>
+                  ) : null}
+                </TableCell>
+                <TableCell className="truncate text-muted-foreground">
+                  {supplierNames.get(supply.supplierId ?? '') ?? 'Sin proveedor'}
                 </TableCell>
                 <TableCell className="truncate tabular-nums">
                   {formatQuantity(supply.stock, supply.unit)}

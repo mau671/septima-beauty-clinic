@@ -4,10 +4,12 @@ import { clients } from './clients'
 import { me } from './me'
 import { permissions } from './permissions'
 import { posts } from './posts'
+import { reports } from './reports'
 import { reviews } from './reviews'
 import { roles } from './roles'
 import { serviceSupplies } from './servicesupplies'
 import { services } from './services'
+import { suppliers } from './suppliers'
 import { supplies } from './supplies'
 import { users } from './users'
 import type { AppEnv } from '../../env'
@@ -28,7 +30,9 @@ v1.get('/health', (c) => c.json({ ok: true, service: 'septima-api', version: 'v1
 v1.route('/services', services)
 v1.route('/services', serviceSupplies)
 v1.route('/supplies', supplies)
+v1.route('/suppliers', suppliers)
 v1.route('/posts', posts)
+v1.route('/reports', reports)
 v1.route('/reviews', reviews)
 v1.route('/clients', clients)
 v1.route('/me', me)

@@ -27,9 +27,12 @@ const ERRORS: Record<string, string> = {
   duplicate_service: 'Ya existe un servicio con ese identificador. Prueba con otro.',
   invalid_professional: 'Una profesional seleccionada ya no está habilitada. Recarga la página.',
   duplicate_client: 'Esta clienta ya tiene una ficha con ese teléfono o correo.',
-  duplicate_supply: 'Ya hay un insumo con ese nombre. Prueba con otro.',
+  duplicate_supply: 'Ya hay un insumo con ese nombre y esa marca. Prueba con otro.',
+  duplicate_supplier: 'Ya hay un proveedor con ese nombre. Prueba con otro.',
+  unknown_supplier: 'Ese proveedor ya no existe. Recarga la página.',
   inactive_supply: 'Este insumo está desactivado. Actívalo para registrar movimientos.',
   unknown_supply: 'Uno de los insumos ya no existe. Recarga la página.',
+  export_failed: 'No se pudo crear el archivo. Vuelve a intentar.',
   invalid_period: 'La fecha de fin no puede ser anterior a la de inicio.',
   invalid_image: 'Ese archivo no se admite. Usa una imagen JPG, PNG o WebP de hasta 5 MB.',
   consent_required: 'Marca el consentimiento de la clienta. Sin él no se puede guardar la ficha.',
@@ -67,6 +70,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   client: 'Clientas',
   supply: 'Insumos',
   post: 'Contenido del sitio',
+  report: 'Reportes',
   role: 'Roles',
 }
 
@@ -131,4 +135,9 @@ export const POST_STATUS: Record<ContentStatus, { label: string; color: string }
   draft: { label: 'Borrador', color: 'bg-brand-gold-light' },
   published: { label: 'Publicado', color: 'bg-brand-mint' },
   archived: { label: 'Archivado', color: 'bg-brand-beige' },
+}
+
+/** El nombre de un insumo con su marca, porque el mismo puede venir de varias. */
+export function supplyLabel({ name, brand }: { name: string; brand: string | null }): string {
+  return brand ? `${name} · ${brand}` : name
 }

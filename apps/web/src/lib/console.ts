@@ -4,12 +4,16 @@ import type {
   ContentStatus,
   Post,
   PostKind,
+  ReportPeriod,
+  ReportType,
   Service,
   ServiceCreate,
   ServiceUpdate,
   ServiceProfessional,
   ServiceSupply,
   ServiceSupplyItem,
+  Supplier,
+  SupplierCreate,
   Supply,
   SupplyCreate,
   SupplyMovement,
@@ -25,6 +29,7 @@ import type {
   UserCreate,
   UserSummary,
 } from '@septima/shared'
+import type { ReportView } from './reports.ts'
 
 /**
  * Funciones de servidor de la consola. Igual que `session.ts`, cada handler
@@ -230,7 +235,12 @@ export const loadServiceCategories = createServerFn({ method: 'GET' }).handler(
 export const SUPPLIES_PAGE_SIZE = 10
 
 export type SupplyQuery = { q?: string; view?: SupplyView; page?: number }
-export type SupplyPage = { supplies: Array<Supply>; total: number; lowTotal: number }
+export type SupplyPage = {
+  supplies: Array<Supply>
+  suppliers: Array<Supplier>
+  total: number
+  lowTotal: number
+}
 export type SupplyMovementPage = { movements: Array<SupplyMovement>; total: number }
 
 export const loadSupplies = createServerFn({ method: 'GET' })
@@ -238,7 +248,26 @@ export const loadSupplies = createServerFn({ method: 'GET' })
   .handler(async ({ data }): Promise<ConsoleResult<SupplyPage>> => {
     const server = await import('./api.server.ts')
 
-    return server.listSupplies(data)
+    const [supplies, suppliers] = await Promise.all([
+      server.listSupplies(data),
+      server.listSuppliers(),
+    ])
+
+    if (!suppliers.ok) {
+      return suppliers
+    }
+
+    return supplies.ok
+      ? { ok: true, data: { ...supplies.data, suppliers: suppliers.data } }
+      : supplies
+  })
+
+export const saveSupplier = createServerFn({ method: 'POST' })
+  .validator((input: { id: string | null; fields: SupplierCreate }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Supplier>> => {
+    const server = await import('./api.server.ts')
+
+    return server.saveSupplier(data.id, data.fields)
   })
 
 export const createSupply = createServerFn({ method: 'POST' })
@@ -339,4 +368,12 @@ export const savePostOrder = createServerFn({ method: 'POST' })
     const server = await import('./api.server.ts')
 
     return server.savePostOrder(data.ids)
+  })
+
+export const loadReport = createServerFn({ method: 'GET' })
+  .validator((input: ReportPeriod & { type: ReportType }) => input)
+  .handler(async ({ data: { type, ...period } }): Promise<ConsoleResult<ReportView>> => {
+    const server = await import('./api.server.ts')
+
+    return server.readReport(type, period)
   })

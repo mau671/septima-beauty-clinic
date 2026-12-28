@@ -3,6 +3,7 @@ import { appendResponseHeader, getRequestHeaders } from '@tanstack/react-start/s
 import {
   clientDuplicateSchema,
   clientListSchema,
+  clientsReportSchema,
   permissionCatalogResponseSchema,
   postListSchema,
   reviewListSchema,
@@ -12,6 +13,9 @@ import {
   serviceProfessionalListSchema,
   serviceSupplyListSchema,
   sessionResponseSchema,
+  suppliesReportSchema,
+  supplierListSchema,
+  supplierResponseSchema,
   supplyListSchema,
   supplyMovementListSchema,
   supplyResponseSchema,
@@ -23,6 +27,8 @@ import type {
   PermissionCatalog,
   Post,
   PostKind,
+  ReportPeriod,
+  ReportType,
   Review,
   Role,
   RoleCreate,
@@ -34,6 +40,9 @@ import type {
   ServiceSupply,
   ServiceSupplyItem,
   SessionUser,
+  Supplier,
+  SupplierCreate,
+  SupplierUpdate,
   Supply,
   SupplyCreate,
   SupplyMovementCreate,
@@ -54,6 +63,8 @@ import type {
   SupplyPage,
   SupplyQuery,
 } from './console.ts'
+import { clientsView, suppliesView } from './reports.ts'
+import type { ReportView } from './reports.ts'
 
 /**
  * Puente con el Worker de la API. La web es un BFF: el navegador nunca ve la
@@ -584,7 +595,7 @@ export async function listSupplies({
   q = '',
   view = 'active',
   page = 1,
-}: SupplyQuery): Promise<ApiResult<SupplyPage>> {
+}: SupplyQuery): Promise<ApiResult<Omit<SupplyPage, 'suppliers'>>> {
   const params = new URLSearchParams({
     q,
     view,
@@ -640,6 +651,25 @@ export function createSupply(input: SupplyCreate): Promise<ApiResult<Supply>> {
 
 export function updateSupply(id: string, fields: SupplyUpdate): Promise<ApiResult<Supply>> {
   return saveSupply(`/api/v1/supplies/${encodeURIComponent(id)}`, withSessionJson('PATCH', fields))
+}
+
+export async function listSuppliers(): Promise<ApiResult<Array<Supplier>>> {
+  const result = await fetchParsed('/api/v1/suppliers', supplierListSchema)
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function saveSupplier(
+  id: string | null,
+  fields: SupplierCreate | SupplierUpdate,
+): Promise<ApiResult<Supplier>> {
+  const result = await fetchParsed(
+    id ? `/api/v1/suppliers/${encodeURIComponent(id)}` : '/api/v1/suppliers',
+    supplierResponseSchema,
+    withSessionJson(id ? 'PATCH' : 'POST', fields),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
 }
 
 export function recordSupplyMovement(
@@ -750,4 +780,21 @@ export async function readPostImage(key: string): Promise<Response> {
   return response
     ? new Response(response.body, { status: response.status, headers: response.headers })
     : new Response(null, { status: 502 })
+}
+
+export async function readReport(
+  type: ReportType,
+  period: ReportPeriod,
+): Promise<ApiResult<ReportView>> {
+  const path = `/api/v1/reports/${type}?${new URLSearchParams(period)}`
+
+  if (type === 'clients') {
+    const result = await fetchParsed(path, clientsReportSchema)
+
+    return result.ok ? { ok: true, data: clientsView(result.data.data, period) } : result
+  }
+
+  const result = await fetchParsed(path, suppliesReportSchema)
+
+  return result.ok ? { ok: true, data: suppliesView(result.data.data, period) } : result
 }

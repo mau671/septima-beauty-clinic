@@ -14,6 +14,7 @@ type ConsolePath =
   | '/console/services'
   | '/console/supplies'
   | '/console/content'
+  | '/console/reports'
 
 /**
  * Las pantallas del panel. Salen del bloque `sidebar-08`, sin submenús: cada
