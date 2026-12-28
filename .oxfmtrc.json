@@ -20,6 +20,7 @@
     "apps/web/src/routeTree.gen.ts",
     "apps/web/src/components/ui/**",
     "apps/web/src/hooks/**",
+    "apps/web/src/lib/chatcn-micro.ts",
     "apps/web/src/lib/composer-*",
     "apps/web/src/lib/utils.ts",
     "packages/db/migrations/**"

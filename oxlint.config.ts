@@ -19,8 +19,10 @@ export default defineConfig({
     // Generado por TanStack Router en cada build.
     'apps/web/src/routeTree.gen.ts',
     'packages/db/migrations/**',
-    // Código copiado de coss ui: se actualiza desde su registro, no a mano.
+    // Código copiado de coss ui y del registro de chatcn: se actualiza desde
+    // su registro, no a mano.
     'apps/web/src/components/ui/**',
+    'apps/web/src/lib/chatcn-micro.ts',
     'apps/web/src/hooks/use-composer-*',
     'apps/web/src/hooks/use-media-query.ts',
     'apps/web/src/lib/composer-*',
