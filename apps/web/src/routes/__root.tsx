@@ -2,6 +2,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-r
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import PageScrollbar from '#/components/PageScrollbar.tsx'
+import { THEME_SCRIPT } from '#/lib/theme.ts'
 import { getSession } from '../lib/session'
 
 import appCss from '../styles.css?url'
@@ -72,6 +73,9 @@ export const Route = createRootRoute({
         href: '/apple-touch-icon.png',
       },
     ],
+    // El tema elegido se aplica antes de que se pinte nada, así una página
+    // oscura no aparece blanca por un instante al cargar.
+    scripts: [{ children: THEME_SCRIPT }],
   }),
   shellComponent: RootDocument,
   component: RootLayout,

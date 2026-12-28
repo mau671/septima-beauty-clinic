@@ -1,11 +1,13 @@
 import type { SessionUser } from '@septima/shared'
-import { ChevronsUpDownIcon, LogOutIcon } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from 'lucide-react'
 import AccountAvatar from '#/components/console/AccountAvatar.tsx'
 import {
   Menu,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
+  MenuLinkItem,
   MenuPopup,
   MenuSeparator,
   MenuTrigger,
@@ -21,6 +23,11 @@ import {
  * La cuenta de la sesión, en el pie de la barra lateral como en el bloque
  * `sidebar-08`. El avatar sale del nombre y no de la base: la API no devuelve
  * foto, y así la misma cuenta se reconoce igual en la tabla de usuarios.
+ *
+ * El menú es la puerta de los ajustes: no tienen lugar en la lista de módulos
+ * porque no son una pantalla más del día a día, sino la configuración de la
+ * cuenta y del negocio. La entrada no pide permisos: el tema es de cualquiera,
+ * y las pantallas que sí los piden los revisa la API.
  */
 export default function NavUser({ user, onSignOut }: { user: SessionUser; onSignOut: () => void }) {
   const { isMobile } = useSidebar()
@@ -61,6 +68,10 @@ export default function NavUser({ user, onSignOut }: { user: SessionUser; onSign
                 </div>
               </MenuGroupLabel>
             </MenuGroup>
+            <MenuLinkItem render={<Link to="/console/settings" />}>
+              <SettingsIcon />
+              Configuración
+            </MenuLinkItem>
             <MenuSeparator />
             <MenuItem onClick={onSignOut} variant="destructive">
               <LogOutIcon />

@@ -9,6 +9,10 @@ import { signOut } from '#/lib/session'
  * contenido adentro, con su propia cabecera. Por eso vive fuera del layout
  * `_site`, que trae la cabecera y el pie del sitio público.
  *
+ * Los ajustes cuelgan de acá, en `/console/settings`, porque comparten esta
+ * misma barra lateral y es desde ella, en el menú de la cuenta, que se llega a
+ * ellos.
+ *
  * Los avisos de guardado y borrado viven acá y no en cada pantalla: son el
  * mismo mecanismo en las tres y conviene que suenen en el mismo lugar.
  */

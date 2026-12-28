@@ -11,7 +11,16 @@ import {
 import { Separator } from '#/components/ui/separator.tsx'
 import { SidebarTrigger } from '#/components/ui/sidebar.tsx'
 
-type Crumb = { label: string; to?: '/' | '/console' | '/console/users' | '/console/roles' }
+type Crumb = {
+  label: string
+  to?:
+    | '/'
+    | '/console'
+    | '/console/settings'
+    | '/console/settings/appearance'
+    | '/console/settings/business/roles'
+    | '/console/settings/business/users'
+}
 
 /**
  * La cabecera de una pantalla de la consola: el disparador de la barra, la miga
@@ -19,17 +28,22 @@ type Crumb = { label: string; to?: '/' | '/console' | '/console/users' | '/conso
  *
  * El título nombra el contexto y no saluda: quien entra ya sabe que está en su
  * panel, lo que necesita saber es dónde está parado.
+ *
+ * Las tabs van acá abajo y no en la pantalla porque son navegación de la
+ * sección: cambian de ruta, no de contenido, y se leen junto al título.
  */
 export default function ConsoleHeader({
   crumbs,
   title,
   description,
   actions,
+  tabs,
 }: {
   crumbs: Array<Crumb>
   title: string
   description?: string
   actions?: React.ReactNode
+  tabs?: React.ReactNode
 }) {
   return (
     <header className="flex flex-col gap-6 px-4 pt-[env(safe-area-inset-top,0px)] pb-6">
@@ -72,6 +86,8 @@ export default function ConsoleHeader({
         </div>
         {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
       </div>
+
+      {tabs}
     </header>
   )
 }

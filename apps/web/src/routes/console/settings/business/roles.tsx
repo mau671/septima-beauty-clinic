@@ -6,13 +6,14 @@ import ConfirmDialog from '#/components/console/ConfirmDialog.tsx'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
 import RoleDrawer from '#/components/console/RoleDrawer.tsx'
 import RolesTable from '#/components/console/RolesTable.tsx'
+import SettingsTabs from '#/components/console/SettingsTabs.tsx'
 import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
 import { toastManager } from '#/components/ui/toast.tsx'
 import { errorCopy } from '#/lib/console-copy.ts'
 import { createRole, deleteRole, loadRoles, updateRole } from '#/lib/console.ts'
 
-export const Route = createFileRoute('/console/roles')({
+export const Route = createFileRoute('/console/settings/business/roles')({
   head: () => ({ meta: [{ title: 'Roles · Séptima Beauty Clinic' }] }),
   loader: async () => ({ result: await loadRoles() }),
   component: RolesPage,
@@ -150,9 +151,11 @@ function RolesPage() {
         crumbs={[
           { label: 'Séptima Beauty Clinic', to: '/' },
           { label: 'Consola', to: '/console' },
+          { label: 'Configuración', to: '/console/settings' },
           { label: 'Roles' },
         ]}
         description="Qué puede hacer cada rol. Los cambios aplican apenas se guardan."
+        tabs={<SettingsTabs />}
         title="Roles"
       />
 

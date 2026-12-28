@@ -61,7 +61,7 @@ function ConsoleHomePage() {
           detail: 'Quién entra al panel y con qué rol.',
           count: overview.users,
           noun: overview.users === 1 ? 'cuenta' : 'cuentas',
-          to: '/console/users' as const,
+          to: '/console/settings/business/users' as const,
         }
       : null,
     canReadRoles
@@ -70,7 +70,7 @@ function ConsoleHomePage() {
           detail: 'Qué puede hacer cada rol del sistema.',
           count: overview.roles?.length ?? null,
           noun: overview.roles?.length === 1 ? 'rol' : 'roles',
-          to: '/console/roles' as const,
+          to: '/console/settings/business/roles' as const,
         }
       : null,
   ].filter((screen) => screen !== null)

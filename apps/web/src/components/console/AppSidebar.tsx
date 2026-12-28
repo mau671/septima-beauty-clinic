@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { SERVICE_ADMIN_PERMISSIONS } from '@septima/shared'
 import type { SessionUser } from '@septima/shared'
-import {
-  ContactIcon,
-  ClipboardListIcon,
-  LayoutPanelLeftIcon,
-  MenuIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-} from 'lucide-react'
+import { ContactIcon, ClipboardListIcon, LayoutPanelLeftIcon, MenuIcon } from 'lucide-react'
 import BrandLogo from '#/components/BrandLogo.tsx'
 import NavMain from '#/components/console/NavMain.tsx'
 import NavSecondary from '#/components/console/NavSecondary.tsx'
@@ -45,15 +38,14 @@ import { useIsMobile } from '#/hooks/use-media-query.ts'
  *
  * Solo se dibuja lo que existe y lo que el rol de la sesión puede abrir. Un
  * módulo que todavía no tiene pantalla no va acá: una fila que no lleva a
- * ninguna parte se lee como un error.
+ * ninguna parte se lee como un error. Usuarios y roles tampoco: viven en los
+ * ajustes, que se abren desde la cuenta al pie.
  */
 
 const MODULES = [
   { title: 'Consola', icon: LayoutPanelLeftIcon, to: '/console', permission: null },
   { title: 'Servicios', icon: ClipboardListIcon, to: '/console/services', permission: null },
   { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
-  { title: 'Usuarios', icon: UsersIcon, to: '/console/users', permission: 'user:list' },
-  { title: 'Roles', icon: ShieldCheckIcon, to: '/console/roles', permission: 'role:read' },
 ] as const
 
 export default function AppSidebar({

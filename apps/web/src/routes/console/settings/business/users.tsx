@@ -6,6 +6,7 @@ import ChangeRolesDialog from '#/components/console/ChangeRolesDialog.tsx'
 import ConfirmDialog from '#/components/console/ConfirmDialog.tsx'
 import ConsoleHeader from '#/components/console/ConsoleHeader.tsx'
 import CreateUserDialog from '#/components/console/CreateUserDialog.tsx'
+import SettingsTabs from '#/components/console/SettingsTabs.tsx'
 import UsersTable from '#/components/console/UsersTable.tsx'
 import { Alert, AlertTitle } from '#/components/ui/alert.tsx'
 import { Button } from '#/components/ui/button.tsx'
@@ -13,7 +14,7 @@ import { toastManager } from '#/components/ui/toast.tsx'
 import { errorCopy } from '#/lib/console-copy.ts'
 import { createUserAccount, loadUsers, removeUser, updateUserRole } from '#/lib/console.ts'
 
-export const Route = createFileRoute('/console/users')({
+export const Route = createFileRoute('/console/settings/business/users')({
   head: () => ({ meta: [{ title: 'Usuarios · Séptima Beauty Clinic' }] }),
   loader: async () => ({ result: await loadUsers() }),
   component: UsersPage,
@@ -139,9 +140,11 @@ function UsersPage() {
         crumbs={[
           { label: 'Séptima Beauty Clinic', to: '/' },
           { label: 'Consola', to: '/console' },
+          { label: 'Configuración', to: '/console/settings' },
           { label: 'Usuarios' },
         ]}
         description="Quién entra al panel y con qué rol."
+        tabs={<SettingsTabs />}
         title="Usuarios"
       />
 

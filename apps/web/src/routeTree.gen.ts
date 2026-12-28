@@ -16,11 +16,13 @@ import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
 import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
-import { Route as ConsoleRolesRouteImport } from './routes/console/roles'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
-import { Route as ConsoleUsersRouteImport } from './routes/console/users'
 import { Route as SiteCatalogoIndexRouteImport } from './routes/_site/catalogo/index'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/auth/password/recovery'
+import { Route as ConsoleSettingsIndexRouteImport } from './routes/console/settings/index'
+import { Route as ConsoleSettingsAppearanceRouteImport } from './routes/console/settings/appearance'
+import { Route as ConsoleSettingsBusinessRolesRouteImport } from './routes/console/settings/business/roles'
+import { Route as ConsoleSettingsBusinessUsersRouteImport } from './routes/console/settings/business/users'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
@@ -56,19 +58,9 @@ const ConsoleClientsRoute = ConsoleClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => ConsoleRoute,
 } as any)
-const ConsoleRolesRoute = ConsoleRolesRouteImport.update({
-  id: '/roles',
-  path: '/roles',
-  getParentRoute: () => ConsoleRoute,
-} as any)
 const ConsoleServicesRoute = ConsoleServicesRouteImport.update({
   id: '/services',
   path: '/services',
-  getParentRoute: () => ConsoleRoute,
-} as any)
-const ConsoleUsersRoute = ConsoleUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => ConsoleRoute,
 } as any)
 const SiteCatalogoIndexRoute = SiteCatalogoIndexRouteImport.update({
@@ -81,6 +73,29 @@ const AuthPasswordRecoveryRoute = AuthPasswordRecoveryRouteImport.update({
   path: '/auth/password/recovery',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsoleSettingsIndexRoute = ConsoleSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => ConsoleRoute,
+} as any)
+const ConsoleSettingsAppearanceRoute =
+  ConsoleSettingsAppearanceRouteImport.update({
+    id: '/settings/appearance',
+    path: '/settings/appearance',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
+const ConsoleSettingsBusinessRolesRoute =
+  ConsoleSettingsBusinessRolesRouteImport.update({
+    id: '/settings/business/roles',
+    path: '/settings/business/roles',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
+const ConsoleSettingsBusinessUsersRoute =
+  ConsoleSettingsBusinessUsersRouteImport.update({
+    id: '/settings/business/users',
+    path: '/settings/business/users',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
@@ -88,24 +103,28 @@ export interface FileRoutesByFullPath {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
-  '/console/roles': typeof ConsoleRolesRoute
   '/console/services': typeof ConsoleServicesRoute
-  '/console/users': typeof ConsoleUsersRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
   '/catalogo/': typeof SiteCatalogoIndexRoute
+  '/console/settings/': typeof ConsoleSettingsIndexRoute
+  '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
+  '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
 }
 export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
-  '/console/roles': typeof ConsoleRolesRoute
   '/console/services': typeof ConsoleServicesRoute
-  '/console/users': typeof ConsoleUsersRoute
   '/': typeof SiteIndexRoute
   '/console': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
   '/catalogo': typeof SiteCatalogoIndexRoute
+  '/console/settings': typeof ConsoleSettingsIndexRoute
+  '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
+  '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,13 +133,15 @@ export interface FileRoutesById {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
   '/console/clients': typeof ConsoleClientsRoute
-  '/console/roles': typeof ConsoleRolesRoute
   '/console/services': typeof ConsoleServicesRoute
-  '/console/users': typeof ConsoleUsersRoute
   '/_site/': typeof SiteIndexRoute
   '/console/': typeof ConsoleIndexRoute
   '/auth/password/recovery': typeof AuthPasswordRecoveryRoute
+  '/console/settings/appearance': typeof ConsoleSettingsAppearanceRoute
   '/_site/catalogo/': typeof SiteCatalogoIndexRoute
+  '/console/settings/': typeof ConsoleSettingsIndexRoute
+  '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
+  '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,24 +151,28 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
-    | '/console/roles'
     | '/console/services'
-    | '/console/users'
     | '/console/'
     | '/auth/password/recovery'
+    | '/console/settings/appearance'
     | '/catalogo/'
+    | '/console/settings/'
+    | '/console/settings/business/roles'
+    | '/console/settings/business/users'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
-    | '/console/roles'
     | '/console/services'
-    | '/console/users'
     | '/'
     | '/console'
     | '/auth/password/recovery'
+    | '/console/settings/appearance'
     | '/catalogo'
+    | '/console/settings'
+    | '/console/settings/business/roles'
+    | '/console/settings/business/users'
   id:
     | '__root__'
     | '/_site'
@@ -155,13 +180,15 @@ export interface FileRouteTypes {
     | '/auth/signin'
     | '/auth/signup'
     | '/console/clients'
-    | '/console/roles'
     | '/console/services'
-    | '/console/users'
     | '/_site/'
     | '/console/'
     | '/auth/password/recovery'
+    | '/console/settings/appearance'
     | '/_site/catalogo/'
+    | '/console/settings/'
+    | '/console/settings/business/roles'
+    | '/console/settings/business/users'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -223,25 +250,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleClientsRouteImport
       parentRoute: typeof ConsoleRoute
     }
-    '/console/roles': {
-      id: '/console/roles'
-      path: '/roles'
-      fullPath: '/console/roles'
-      preLoaderRoute: typeof ConsoleRolesRouteImport
-      parentRoute: typeof ConsoleRoute
-    }
     '/console/services': {
       id: '/console/services'
       path: '/services'
       fullPath: '/console/services'
       preLoaderRoute: typeof ConsoleServicesRouteImport
-      parentRoute: typeof ConsoleRoute
-    }
-    '/console/users': {
-      id: '/console/users'
-      path: '/users'
-      fullPath: '/console/users'
-      preLoaderRoute: typeof ConsoleUsersRouteImport
       parentRoute: typeof ConsoleRoute
     }
     '/_site/catalogo/': {
@@ -257,6 +270,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/password/recovery'
       preLoaderRoute: typeof AuthPasswordRecoveryRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/console/settings/': {
+      id: '/console/settings/'
+      path: '/settings'
+      fullPath: '/console/settings/'
+      preLoaderRoute: typeof ConsoleSettingsIndexRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/console/settings/appearance': {
+      id: '/console/settings/appearance'
+      path: '/settings/appearance'
+      fullPath: '/console/settings/appearance'
+      preLoaderRoute: typeof ConsoleSettingsAppearanceRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/console/settings/business/roles': {
+      id: '/console/settings/business/roles'
+      path: '/settings/business/roles'
+      fullPath: '/console/settings/business/roles'
+      preLoaderRoute: typeof ConsoleSettingsBusinessRolesRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/console/settings/business/users': {
+      id: '/console/settings/business/users'
+      path: '/settings/business/users'
+      fullPath: '/console/settings/business/users'
+      preLoaderRoute: typeof ConsoleSettingsBusinessUsersRouteImport
+      parentRoute: typeof ConsoleRoute
     }
   }
 }
@@ -275,18 +316,22 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 interface ConsoleRouteChildren {
   ConsoleClientsRoute: typeof ConsoleClientsRoute
-  ConsoleRolesRoute: typeof ConsoleRolesRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
-  ConsoleUsersRoute: typeof ConsoleUsersRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
+  ConsoleSettingsAppearanceRoute: typeof ConsoleSettingsAppearanceRoute
+  ConsoleSettingsIndexRoute: typeof ConsoleSettingsIndexRoute
+  ConsoleSettingsBusinessRolesRoute: typeof ConsoleSettingsBusinessRolesRoute
+  ConsoleSettingsBusinessUsersRoute: typeof ConsoleSettingsBusinessUsersRoute
 }
 
 const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleClientsRoute: ConsoleClientsRoute,
-  ConsoleRolesRoute: ConsoleRolesRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
-  ConsoleUsersRoute: ConsoleUsersRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
+  ConsoleSettingsAppearanceRoute: ConsoleSettingsAppearanceRoute,
+  ConsoleSettingsIndexRoute: ConsoleSettingsIndexRoute,
+  ConsoleSettingsBusinessRolesRoute: ConsoleSettingsBusinessRolesRoute,
+  ConsoleSettingsBusinessUsersRoute: ConsoleSettingsBusinessUsersRoute,
 }
 
 const ConsoleRouteWithChildren =
