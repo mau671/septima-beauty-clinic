@@ -172,6 +172,11 @@ export function emptyRichTextValue(): RichTextValue {
   return [{ type: 'p', children: [{ text: '' }] }]
 }
 
+/** Un documento de un solo párrafo, para el texto que vino sin formato. */
+export function richTextFromPlainText(text: string): RichTextValue {
+  return [{ type: 'p', children: [{ text }] }]
+}
+
 /** El texto de un nodo, sin mirar el formato. */
 export function richTextNodeToPlainText(node: RichTextNode): string {
   return isElement(node)

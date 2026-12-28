@@ -185,6 +185,10 @@ export const clinic = sqliteTable('clinic', {
   slogan: text('slogan').notNull(),
   mission: text('mission').notNull(),
   vision: text('vision').notNull(),
+  // El documento con formato. El texto de arriba se deriva de acá al guardar.
+  sloganDoc: text('sloganDoc', { mode: 'json' }),
+  missionDoc: text('missionDoc', { mode: 'json' }),
+  visionDoc: text('visionDoc', { mode: 'json' }),
   // Van juntas y en orden, porque siempre se leen y se guardan todas a la vez.
   heroPhotos: text('heroPhotos', { mode: 'json' }).$type<Array<HeroPhoto>>().notNull(),
   userName: text('userName').notNull(),

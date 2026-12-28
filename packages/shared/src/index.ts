@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { richTextBodySchema, richTextTitleSchema } from './rich-text.ts'
 
 export * from './rich-text.ts'
 export * from './slug.ts'
@@ -638,6 +639,11 @@ export const homeContentSchema = z.object({
   slogan: z.string().trim().min(1).max(120),
   mission: z.string().trim().max(MAX_PURPOSE_LENGTH),
   vision: z.string().trim().max(MAX_PURPOSE_LENGTH),
+  // El texto sigue siendo el de arriba: de acá sale el formato y aquel se
+  // deriva al guardar, así la portada, la búsqueda y el PDF no cambian.
+  sloganDoc: richTextTitleSchema.nullish(),
+  missionDoc: richTextBodySchema.nullish(),
+  visionDoc: richTextBodySchema.nullish(),
   heroPhotos: z
     .array(heroPhotoSchema)
     .max(MAX_HERO_PHOTOS)

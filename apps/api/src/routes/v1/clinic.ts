@@ -20,6 +20,9 @@ async function findContent(db: Database) {
       slogan: clinicTable.slogan,
       mission: clinicTable.mission,
       vision: clinicTable.vision,
+      sloganDoc: clinicTable.sloganDoc,
+      missionDoc: clinicTable.missionDoc,
+      visionDoc: clinicTable.visionDoc,
       heroPhotos: clinicTable.heroPhotos,
     })
     .from(clinicTable)
