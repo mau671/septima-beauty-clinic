@@ -1,35 +1,24 @@
 import { useState } from 'react'
-import { useRouter } from '@tanstack/react-router'
-import { MAX_PURPOSE_LENGTH } from '@septima/shared'
-import type { HomeContent } from '@septima/shared'
+import { Link, useRouter } from '@tanstack/react-router'
+import type { HomeContent, RichTextValue } from '@septima/shared'
+import { richTextFromPlainText, richTextToPlainText } from '@septima/shared'
 import ActionButton from '#/components/console/ActionButton.tsx'
 import ErrorAlert from '#/components/console/ErrorAlert.tsx'
-import HeroPhotosField from '#/components/console/HeroPhotosField.tsx'
-import type { HeroPhotoDraft } from '#/components/console/HeroPhotosField.tsx'
-import { TextAreaField, TextField } from '#/components/console/TextField.tsx'
+import PhotoListField from '#/components/console/PhotoListField.tsx'
+import type { PhotoDraft } from '#/components/console/PhotoListField.tsx'
+import RichTextEditor from '#/components/rich-text/RichTextEditor.tsx'
+import { Button } from '#/components/ui/button.tsx'
+import { Field, FieldLabel } from '#/components/ui/field.tsx'
 import { toastManager } from '#/components/ui/toast.tsx'
-import { saveHomeContent, uploadHeroPhoto } from '#/lib/console.ts'
+import { saveHomeContent } from '#/lib/console.ts'
 import { heroPhotoUrl } from '#/lib/format.ts'
 
-async function uploadDraft(photo: HeroPhotoDraft): Promise<HeroPhotoDraft> {
-  if (!photo.file) {
-    return photo
-  }
-
-  const form = new FormData()
-  form.set('image', photo.file, 'foto.jpg')
-  const result = await uploadHeroPhoto({ data: form })
-
-  if (!result.ok) {
-    throw new Error(result.error)
-  }
-
-  URL.revokeObjectURL(photo.url)
-
-  return { ...photo, id: result.data, url: heroPhotoUrl(result.data), file: null }
-}
-
-/** Los textos y las fotos que se ven al entrar al sitio. */
+/**
+ * Los textos y las fotos que se ven al entrar al sitio. Los tres textos usan el
+ * mismo editor del panel: el eslogan como título y la misión y la visión como
+ * cuerpo. Al guardar viajan el documento y su texto plano, que es el que lee la
+ * portada.
+ */
 export default function HomeContentForm({
   content,
   canSave,
@@ -38,37 +27,53 @@ export default function HomeContentForm({
   canSave: boolean
 }) {
   const router = useRouter()
-  const [slogan, setSlogan] = useState(content.slogan)
-  const [mission, setMission] = useState(content.mission)
-  const [vision, setVision] = useState(content.vision)
-  const [photos, setPhotos] = useState<Array<HeroPhotoDraft>>(() =>
+  const [slogan, setSlogan] = useState<RichTextValue>(
+    () => content.sloganDoc ?? richTextFromPlainText(content.slogan),
+  )
+  const [mission, setMission] = useState<RichTextValue>(
+    () => content.missionDoc ?? richTextFromPlainText(content.mission),
+  )
+  const [vision, setVision] = useState<RichTextValue>(
+    () => content.visionDoc ?? richTextFromPlainText(content.vision),
+  )
+  const [photos, setPhotos] = useState<Array<PhotoDraft>>(() =>
     content.heroPhotos.map(({ imageKey, label }) => ({
       id: imageKey,
+      name: label,
       url: heroPhotoUrl(imageKey),
       label,
+      size: 0,
+      width: 0,
+      height: 0,
+      key: imageKey,
+      status: 'done' as const,
+      progress: 1,
       file: null,
     })),
   )
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const disabled = !canSave || pending
+  const uploading = photos.some((photo) => photo.status === 'uploading')
+  const disabled = !canSave || pending || uploading
+  const readOnly = canSave ? undefined : 'pointer-events-none opacity-64'
 
   async function save() {
     setPending(true)
     setError(null)
 
     try {
-      const uploaded = await Promise.all(photos.map(uploadDraft))
-
-      // Quedan como subidas aunque falle lo siguiente, para no subirlas dos veces.
-      setPhotos(uploaded)
+      // Las fotos se suben al agregarlas, así que acá solo viajan las que salieron.
+      const uploaded = photos.flatMap(({ key, label }) => (key ? [{ imageKey: key, label }] : []))
 
       const result = await saveHomeContent({
         data: {
-          slogan,
-          mission,
-          vision,
-          heroPhotos: uploaded.map(({ id, label }) => ({ imageKey: id, label })),
+          slogan: richTextToPlainText(slogan),
+          mission: richTextToPlainText(mission),
+          vision: richTextToPlainText(vision),
+          sloganDoc: slogan,
+          missionDoc: mission,
+          visionDoc: vision,
+          heroPhotos: uploaded,
         },
       })
 
@@ -87,54 +92,67 @@ export default function HomeContentForm({
 
   return (
     <form
-      className="grid max-w-3xl gap-6"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault()
         void save()
       }}
     >
-      <TextField
-        label="Eslogan"
-        disabled={disabled}
-        id="home-slogan"
-        maxLength={120}
-        onChange={setSlogan}
-        pattern=".*\S.*"
-        required
-        value={slogan}
-      />
-      <TextAreaField
-        label="Misión"
-        disabled={disabled}
-        id="home-mission"
-        maxLength={MAX_PURPOSE_LENGTH}
-        onChange={setMission}
-        placeholder="Si la dejas vacía, no se muestra en el sitio"
-        rows={4}
-        value={mission}
-      />
-      <TextAreaField
-        label="Visión"
-        disabled={disabled}
-        id="home-vision"
-        maxLength={MAX_PURPOSE_LENGTH}
-        onChange={setVision}
-        placeholder="Si la dejas vacía, no se muestra en el sitio"
-        rows={4}
-        value={vision}
-      />
-      <HeroPhotosField
-        disabled={disabled}
-        onChange={setPhotos}
-        onError={setError}
-        photos={photos}
-      />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button render={<Link to="/" />} variant="outline">
+          Previsualizar
+        </Button>
+        {canSave ? (
+          <ActionButton loading={pending} type="submit">
+            Guardar cambios
+          </ActionButton>
+        ) : null}
+      </div>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex flex-col gap-6">
+          <Field>
+            <FieldLabel htmlFor="home-slogan">Eslogan</FieldLabel>
+            <RichTextEditor
+              ariaLabel="Eslogan de la portada"
+              className={readOnly}
+              defaultValue={slogan}
+              onChange={setSlogan}
+              placeholder="Tratamiento antiedad"
+              profile="title"
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="home-mission">Misión</FieldLabel>
+            <RichTextEditor
+              ariaLabel="Misión de la portada"
+              className={readOnly}
+              defaultValue={mission}
+              onChange={setMission}
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="home-vision">Visión</FieldLabel>
+            <RichTextEditor
+              ariaLabel="Visión de la portada"
+              className={readOnly}
+              defaultValue={vision}
+              onChange={setVision}
+            />
+          </Field>
+        </div>
+
+        <PhotoListField
+          disabled={disabled}
+          onChange={setPhotos}
+          onError={setError}
+          photos={photos}
+        />
+      </div>
+
       <ErrorAlert code={error} />
-      {canSave ? (
-        <ActionButton className="justify-self-start" loading={pending} type="submit">
-          Guardar portada
-        </ActionButton>
-      ) : null}
     </form>
   )
 }
