@@ -57,6 +57,18 @@ export type OpeningRange = z.infer<typeof openingRangeSchema>
 
 export const openingRangesSchema = z.array(openingRangeSchema).max(70)
 
+/**
+ * El horario se guarda por ámbito y completo: el del negocio, con `userId`
+ * nulo, o el de una profesional. Reemplazar es idempotente, así que el panel
+ * manda la semana entera y no persigue filas.
+ */
+export const scheduleUpdateSchema = z.object({
+  userId: identifier.nullish(),
+  ranges: openingRangesSchema,
+})
+
+export type ScheduleUpdate = z.infer<typeof scheduleUpdateSchema>
+
 /** Un día cerrado, un tramo bloqueado o una apertura extraordinaria. */
 export const calendarExceptionSchema = z
   .object({
