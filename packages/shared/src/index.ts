@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { richTextBodySchema, richTextTitleSchema } from './rich-text.ts'
 
+export * from './agenda.ts'
 export * from './rich-text.ts'
 export * from './slug.ts'
 
