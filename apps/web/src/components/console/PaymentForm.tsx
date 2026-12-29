@@ -295,7 +295,7 @@ export default function PaymentForm({
                 ) : candidates.length === 0 ? (
                   <p className="text-muted-foreground text-sm">
                     {booking
-                      ? 'No hay citas con esa clienta en la ventana de cobro.'
+                      ? 'No hay citas con esa clienta.'
                       : 'No hay citas agendadas para ese día.'}
                   </p>
                 ) : null}
