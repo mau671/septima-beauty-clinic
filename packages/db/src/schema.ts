@@ -8,7 +8,15 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
-import { CONTENT_STATUS, POST_KINDS, REVIEW_STATUS, SUPPLY_MOVEMENT_KINDS } from '@septima/shared'
+import {
+  APPOINTMENT_STATUS,
+  CALENDAR_EXCEPTION_KINDS,
+  CONTENT_STATUS,
+  PAYMENT_METHODS,
+  POST_KINDS,
+  REVIEW_STATUS,
+  SUPPLY_MOVEMENT_KINDS,
+} from '@septima/shared'
 import type { HeroPhoto } from '@septima/shared'
 
 /**
@@ -343,3 +351,167 @@ export const schema = {
   rolePermission,
   rateLimit,
 }
+
+/**
+ * Los tramos del horario semanal. Sin `userId` valen para el negocio entero y
+ * son los que publica el sitio; con `userId`, la profesional tiene los suyos y
+ * no los hereda. Un día puede tener varios tramos, que es cómo se abre de
+ * mañana y de tarde.
+ */
+export const openingRange = sqliteTable(
+  'openingRange',
+  {
+    id: text('id').primaryKey(),
+    userId: text('userId').references(() => user.id, { onDelete: 'cascade' }),
+    weekday: integer('weekday').notNull(),
+    opens: text('opens').notNull(),
+    closes: text('closes').notNull(),
+  },
+  (table) => [
+    uniqueIndex('openingRange_owner_unique').on(table.userId, table.weekday, table.opens),
+    // Sin dueña los nulos no chocan entre sí, así que el horario del negocio
+    // necesita su propio índice para no guardarse dos veces.
+    uniqueIndex('openingRange_clinic_unique')
+      .on(table.weekday, table.opens)
+      .where(sql`userId is null`),
+    check('openingRange_order', sql`opens < closes`),
+  ],
+)
+
+/**
+ * Lo que se sale del horario semanal: un día cerrado, un tramo bloqueado con su
+ * motivo o una apertura que el horario no tiene, que es la que permite atender
+ * a las 8 aunque se abra a las 9.
+ */
+export const calendarException = sqliteTable(
+  'calendarException',
+  {
+    id: text('id').primaryKey(),
+    userId: text('userId').references(() => user.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: [...CALENDAR_EXCEPTION_KINDS] }).notNull(),
+    startsAt: integer('startsAt', { mode: 'timestamp' }).notNull(),
+    endsAt: integer('endsAt', { mode: 'timestamp' }).notNull(),
+    reason: text('reason'),
+    // Quién lo registró, como en el historial de insumos: el nombre sobrevive a la cuenta.
+    userName: text('userName').notNull(),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index('calendarException_window').on(table.userId, table.startsAt),
+    check('calendarException_order', sql`startsAt < endsAt`),
+  ],
+)
+
+/** Una cita con la clienta, el servicio y la profesional. */
+export const appointment = sqliteTable(
+  'appointment',
+  {
+    id: text('id').primaryKey(),
+    clientId: text('clientId')
+      .notNull()
+      .references(() => client.id, { onDelete: 'cascade' }),
+    serviceId: text('serviceId')
+      .notNull()
+      .references(() => service.id, { onDelete: 'restrict' }),
+    professionalId: text('professionalId')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    startsAt: integer('startsAt', { mode: 'timestamp' }).notNull(),
+    endsAt: integer('endsAt', { mode: 'timestamp' }).notNull(),
+    status: text('status', { enum: [...APPOINTMENT_STATUS] })
+      .notNull()
+      .default('scheduled'),
+    notes: text('notes'),
+    // Lo que valía el servicio cuando se agendó: la cita no cambia si después
+    // le suben el precio o le cambian el nombre.
+    serviceName: text('serviceName').notNull(),
+    durationMinutes: integer('durationMinutes').notNull(),
+    priceCents: integer('priceCents').notNull(),
+    userName: text('userName').notNull(),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index('appointment_professional').on(table.professionalId, table.startsAt),
+    index('appointment_client').on(table.clientId, table.startsAt),
+    check('appointment_order', sql`startsAt < endsAt`),
+  ],
+)
+
+/**
+ * Una fila por cada unidad de agenda ocupada, con la clave de la profesional y
+ * el inicio. Es lo que impide dos citas a la misma hora: la cita y sus filas se
+ * escriben en el mismo lote y un choque deshace el lote entero, sin depender de
+ * leer y después escribir. Las excepciones ocupan filas de la misma tabla, así
+ * que bloquean igual que una cita.
+ */
+export const agendaSlot = sqliteTable(
+  'agendaSlot',
+  {
+    professionalId: text('professionalId')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    startsAt: integer('startsAt', { mode: 'timestamp' }).notNull(),
+    appointmentId: text('appointmentId').references(() => appointment.id, {
+      onDelete: 'cascade',
+    }),
+    exceptionId: text('exceptionId').references(() => calendarException.id, {
+      onDelete: 'cascade',
+    }),
+  },
+  (table) => [primaryKey({ columns: [table.professionalId, table.startsAt] })],
+)
+
+/**
+ * Un cobro. No guarda el total: sale de sumar sus líneas, así no hay dos
+ * verdades. Se anula con su motivo en vez de borrarse.
+ */
+export const payment = sqliteTable(
+  'payment',
+  {
+    id: text('id').primaryKey(),
+    method: text('method', { enum: [...PAYMENT_METHODS] }).notNull(),
+    reference: text('reference'),
+    paidAt: integer('paidAt', { mode: 'timestamp' }).notNull(),
+    notes: text('notes'),
+    takenById: text('takenById').references(() => user.id, { onDelete: 'set null' }),
+    takenByName: text('takenByName').notNull(),
+    voidedAt: integer('voidedAt', { mode: 'timestamp' }),
+    voidedReason: text('voidedReason'),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index('payment_paid').on(table.paidAt)],
+)
+
+/**
+ * El detalle de un cobro: una cita o un concepto suelto con su monto. Es lo que
+ * permite cobrar en partes y cobrar una cita junto con algo de mostrador sin
+ * que este archivo sepa qué es un producto.
+ */
+export const paymentLine = sqliteTable(
+  'paymentLine',
+  {
+    id: text('id').primaryKey(),
+    paymentId: text('paymentId')
+      .notNull()
+      .references(() => payment.id, { onDelete: 'cascade' }),
+    appointmentId: text('appointmentId').references(() => appointment.id, {
+      onDelete: 'set null',
+    }),
+    concept: text('concept'),
+    amountCents: integer('amountCents').notNull(),
+  },
+  (table) => [
+    index('paymentLine_payment').on(table.paymentId),
+    index('paymentLine_appointment').on(table.appointmentId),
+    check('paymentLine_amount', sql`amountCents > 0`),
+  ],
+)

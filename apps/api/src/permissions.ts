@@ -19,6 +19,9 @@ export const statement = {
   supply: ['read', 'create', 'update'],
   post: ['read', 'create', 'update'],
   report: ['read'],
+  schedule: ['read', 'update'],
+  appointment: ['read', 'create', 'update', 'override'],
+  payment: ['read', 'create', 'void'],
   role: ['read', 'create', 'update', 'delete'],
 } as const
 
@@ -95,6 +98,16 @@ export const permissionRequires: Record<string, Array<string>> = {
   'review:submit': ['review:read'],
   'review:moderate': ['review:read'],
   'review:delete': ['review:read', 'review:moderate'],
+
+  'schedule:update': ['schedule:read'],
+
+  'appointment:create': ['appointment:read'],
+  'appointment:update': ['appointment:read'],
+  // Agendar fuera de horario no sirve sin poder ver la agenda.
+  'appointment:override': ['appointment:read'],
+
+  'payment:create': ['payment:read'],
+  'payment:void': ['payment:read', 'payment:create'],
 
   'client:create': ['client:read'],
   'client:update': ['client:read'],
