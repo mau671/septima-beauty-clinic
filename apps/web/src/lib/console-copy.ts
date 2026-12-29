@@ -35,6 +35,7 @@ const ERRORS: Record<string, string> = {
   export_failed: 'No se pudo crear el archivo. Vuelve a intentar.',
   invalid_period: 'La fecha de fin no puede ser anterior a la de inicio.',
   invalid_image: 'Ese archivo no se admite. Usa una imagen JPG, PNG o WebP.',
+  failed_photo: 'Hay una foto que no se subió. Reintenta o quítala para guardar.',
   too_many_photos: 'El carrusel llegó a su máximo de fotos. Quita alguna para agregar otra.',
   unknown_image: 'Una de las fotos ya no existe. Quítala y vuelve a agregarla.',
   consent_required: 'Marca el consentimiento de la clienta. Sin él no se puede guardar la ficha.',

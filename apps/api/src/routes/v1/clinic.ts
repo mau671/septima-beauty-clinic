@@ -2,7 +2,8 @@ import { Hono } from 'hono'
 import { eq } from 'drizzle-orm'
 import { clinic as clinicTable, createDb } from '@septima/db'
 import type { Database } from '@septima/db'
-import { homeContentSchema } from '@septima/shared'
+import { homeContentSchema, richTextFromPlainText, richTextToPlainText } from '@septima/shared'
+import type { HomeContent } from '@septima/shared'
 import { serveImage, storeImage } from '../../lib/image'
 import { parseBody } from '../../lib/request'
 import { requirePermission } from '../../middleware/session'
@@ -14,7 +15,7 @@ export const clinic = new Hono<AppEnv>()
 const CLINIC_ID = 'clinic'
 const IMAGE_FOLDER = 'clinic'
 
-async function findContent(db: Database) {
+async function findContent(db: Database): Promise<HomeContent | null> {
   const [row] = await db
     .select({
       slogan: clinicTable.slogan,
@@ -29,7 +30,17 @@ async function findContent(db: Database) {
     .where(eq(clinicTable.id, CLINIC_ID))
     .limit(1)
 
-  return row ?? null
+  if (!row) {
+    return null
+  }
+
+  // Lo guardado antes de tener formato solo tiene el texto.
+  return {
+    sloganDoc: row.sloganDoc ?? richTextFromPlainText(row.slogan),
+    missionDoc: row.missionDoc ?? richTextFromPlainText(row.mission),
+    visionDoc: row.visionDoc ?? richTextFromPlainText(row.vision),
+    heroPhotos: row.heroPhotos,
+  }
 }
 
 clinic.get('/', async (c) => c.json({ data: await findContent(createDb(c.env.DB)) }))
@@ -72,7 +83,14 @@ clinic.put('/', requirePermission({ post: ['update'] }), async (c) => {
     return c.json({ error: 'unknown_image' }, 400)
   }
 
-  const values = { ...body.data, userName: session.user.name, updatedAt: new Date() }
+  const values = {
+    ...body.data,
+    slogan: richTextToPlainText(body.data.sloganDoc),
+    mission: richTextToPlainText(body.data.missionDoc),
+    vision: richTextToPlainText(body.data.visionDoc),
+    userName: session.user.name,
+    updatedAt: new Date(),
+  }
 
   await db
     .insert(clinicTable)

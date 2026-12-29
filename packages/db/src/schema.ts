@@ -9,7 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { CONTENT_STATUS, POST_KINDS, REVIEW_STATUS, SUPPLY_MOVEMENT_KINDS } from '@septima/shared'
-import type { HeroPhoto } from '@septima/shared'
+import type { HeroPhoto, RichTextValue } from '@septima/shared'
 
 /**
  * Tablas de Better Auth. Los nombres de columna siguen la convención de la
@@ -185,10 +185,10 @@ export const clinic = sqliteTable('clinic', {
   slogan: text('slogan').notNull(),
   mission: text('mission').notNull(),
   vision: text('vision').notNull(),
-  // El documento con formato. El texto de arriba se deriva de acá al guardar.
-  sloganDoc: text('sloganDoc', { mode: 'json' }),
-  missionDoc: text('missionDoc', { mode: 'json' }),
-  visionDoc: text('visionDoc', { mode: 'json' }),
+  // El documento con formato. La API deriva de acá el texto de arriba al guardar.
+  sloganDoc: text('sloganDoc', { mode: 'json' }).$type<RichTextValue>(),
+  missionDoc: text('missionDoc', { mode: 'json' }).$type<RichTextValue>(),
+  visionDoc: text('visionDoc', { mode: 'json' }).$type<RichTextValue>(),
   // Van juntas y en orden, porque siempre se leen y se guardan todas a la vez.
   heroPhotos: text('heroPhotos', { mode: 'json' }).$type<Array<HeroPhoto>>().notNull(),
   userName: text('userName').notNull(),

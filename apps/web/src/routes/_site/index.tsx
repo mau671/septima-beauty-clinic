@@ -26,6 +26,7 @@ function LandingPage() {
       <Hero
         mission={storefront.mission}
         slides={storefront.heroSlides}
+        slogan={storefront.slogan}
         vision={storefront.vision}
       />
       <Promotions promotions={storefront.promotions} />

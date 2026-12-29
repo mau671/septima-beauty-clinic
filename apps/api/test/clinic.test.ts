@@ -5,10 +5,18 @@ import { beforeAll, expect, it } from 'vitest'
 const API = 'http://localhost:8788/api/v1'
 const WEB_ORIGIN = 'http://localhost:3000'
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
-const TEXTS = { slogan: 'Belleza consciente', mission: 'Cuidar', vision: 'Crecer' }
+const TEXTS = {
+  sloganDoc: paragraph('Belleza consciente', { bold: true }),
+  missionDoc: paragraph('Cuidar'),
+  visionDoc: paragraph('Crecer'),
+}
 
 let owner = ''
 let staff = ''
+
+function paragraph(text: string, marks: object = {}) {
+  return [{ type: 'p', children: [{ text, ...marks }] }]
+}
 
 function request(cookie: string, path: string, method = 'GET', body?: BodyInit) {
   const headers = new Headers({ origin: WEB_ORIGIN, cookie })
@@ -73,9 +81,18 @@ it('guarda los textos y las fotos en orden, y cualquiera los lee', async () => {
   const second = await uploadPhoto('Masajes')
 
   expect((await save({ heroPhotos: [first, second] })).status).toBe(200)
-  expect((await save({ heroPhotos: [second, first], vision: '' })).status).toBe(200)
+  expect((await save({ heroPhotos: [second, first], visionDoc: paragraph('') })).status).toBe(200)
   expect(await read()).toEqual({
-    data: { ...TEXTS, vision: '', heroPhotos: [second, first] },
+    data: { ...TEXTS, visionDoc: paragraph(''), heroPhotos: [second, first] },
+  })
+})
+
+it('lee con formato lo que se guardó solo como texto', async () => {
+  await save({})
+  await env.DB.prepare('UPDATE clinic SET sloganDoc = NULL').run()
+
+  expect(await read()).toEqual({
+    data: { ...TEXTS, sloganDoc: paragraph('Belleza consciente'), heroPhotos: [] },
   })
 })
 
@@ -94,8 +111,10 @@ it('rechaza datos y archivos inválidos sin cambiar lo guardado', async () => {
   await save({})
   const photo = await uploadPhoto('Foto')
   const invalid = [
-    { slogan: ' ' },
-    { mission: 'x'.repeat(301) },
+    { sloganDoc: paragraph(' ') },
+    { sloganDoc: paragraph('x'.repeat(121)) },
+    { missionDoc: paragraph('x'.repeat(301)) },
+    { visionDoc: [{ type: 'script', children: [{ text: 'x' }] }] },
     { heroPhotos: [photo, photo] },
     { heroPhotos: [{ ...photo, label: '' }] },
     { heroPhotos: [{ ...photo, imageKey: crypto.randomUUID() }] },

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import type { RichTextValue } from '@septima/shared'
 import { emptyRichTextValue, freeSlug, richTextIsEmpty, richTextToSlug } from '@septima/shared'
 import { EyeIcon } from 'lucide-react'
@@ -35,6 +35,11 @@ import {
 import { Textarea } from '#/components/ui/textarea.tsx'
 
 export const Route = createFileRoute('/console/test')({
+  beforeLoad: ({ context }) => {
+    if (!context.session?.permissions.includes('post:update')) {
+      throw redirect({ to: '/console' })
+    }
+  },
   head: () => ({ meta: [{ title: 'Texto enriquecido · Séptima Beauty Clinic' }] }),
   component: RichTextPage,
 })
