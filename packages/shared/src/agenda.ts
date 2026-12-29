@@ -164,3 +164,124 @@ export const paymentVoidSchema = z.object({
 })
 
 export type PaymentVoid = z.infer<typeof paymentVoidSchema>
+
+/*
+ * Lo que la API devuelve. Las filas salen tal cual de la base, con las fechas
+ * ya serializadas como instantes ISO, así el panel y la API hablan del mismo
+ * contrato y el panel no arma sus propios tipos.
+ */
+
+export const openingRangeRowSchema = z.object({
+  id: z.string(),
+  userId: z.string().nullable(),
+  weekday: z.number().int(),
+  opens: z.string(),
+  closes: z.string(),
+})
+
+export type OpeningRangeRow = z.infer<typeof openingRangeRowSchema>
+
+export const calendarExceptionRowSchema = z.object({
+  id: z.string(),
+  userId: z.string().nullable(),
+  kind: z.enum(CALENDAR_EXCEPTION_KINDS),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  reason: z.string().nullable(),
+  userName: z.string(),
+})
+
+export type CalendarExceptionRow = z.infer<typeof calendarExceptionRowSchema>
+
+export const scheduleResponseSchema = z.object({
+  data: z.object({
+    ranges: z.array(openingRangeRowSchema),
+    settings: scheduleSettingsSchema,
+  }),
+})
+
+export type Schedule = z.infer<typeof scheduleResponseSchema>['data']
+
+export const scheduleExceptionsSchema = z.object({ data: z.array(calendarExceptionRowSchema) })
+
+export const calendarExceptionResponseSchema = z.object({ data: calendarExceptionRowSchema })
+
+/**
+ * Una cita con lo que hace falta para dibujarla y cobrarla sin cruzar tablas:
+ * el nombre de la clienta y el de la profesional viajan con la fila, y el
+ * servicio va con la copia de lo que valía cuando se agendó.
+ */
+export const appointmentRowSchema = z.object({
+  id: z.string(),
+  clientId: z.string(),
+  serviceId: z.string(),
+  professionalId: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+  status: z.enum(APPOINTMENT_STATUS),
+  notes: z.string().nullable(),
+  serviceName: z.string(),
+  durationMinutes: z.number().int(),
+  priceCents: z.number().int(),
+  userName: z.string(),
+  clientName: z.string(),
+  professionalName: z.string(),
+})
+
+export type AppointmentRow = z.infer<typeof appointmentRowSchema>
+
+export const appointmentListSchema = z.object({ data: z.array(appointmentRowSchema) })
+
+export const appointmentResponseSchema = z.object({ data: appointmentRowSchema })
+
+/** Un tramo del día, con la profesional a la que pertenece. */
+export const agendaWindowSchema = z.object({
+  professionalId: z.string(),
+  startsAt: z.string(),
+  endsAt: z.string(),
+})
+
+export type AgendaWindow = z.infer<typeof agendaWindowSchema>
+
+/**
+ * Lo que se puede ofrecer en un rango: las ventanas abiertas ya recortadas por
+ * las excepciones y los tramos ocupados por citas o bloqueos.
+ */
+export const availabilityResponseSchema = z.object({
+  data: z.object({
+    windows: z.array(agendaWindowSchema),
+    busy: z.array(agendaWindowSchema),
+  }),
+})
+
+export type Availability = z.infer<typeof availabilityResponseSchema>['data']
+
+export const paymentLineRowSchema = z.object({
+  id: z.string(),
+  appointmentId: z.string().nullable(),
+  concept: z.string().nullable(),
+  amountCents: z.number().int(),
+})
+
+export type PaymentLineRow = z.infer<typeof paymentLineRowSchema>
+
+export const paymentRowSchema = z.object({
+  id: z.string(),
+  method: z.enum(PAYMENT_METHODS),
+  reference: z.string().nullable(),
+  paidAt: z.string(),
+  notes: z.string().nullable(),
+  takenById: z.string().nullable(),
+  takenByName: z.string(),
+  voidedAt: z.string().nullable(),
+  voidedReason: z.string().nullable(),
+  /** Sale de sumar las líneas: un cobro no guarda su total. */
+  totalCents: z.number().int(),
+  lines: z.array(paymentLineRowSchema),
+})
+
+export type PaymentRow = z.infer<typeof paymentRowSchema>
+
+export const paymentListSchema = z.object({ data: z.array(paymentRowSchema) })
+
+export const paymentResponseSchema = z.object({ data: paymentRowSchema })
