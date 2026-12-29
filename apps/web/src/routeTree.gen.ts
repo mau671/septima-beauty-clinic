@@ -15,7 +15,9 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthSigninRouteImport } from './routes/auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as ConsoleIndexRouteImport } from './routes/console/index'
+import { Route as ConsoleAppointmentsRouteImport } from './routes/console/appointments'
 import { Route as ConsoleClientsRouteImport } from './routes/console/clients'
+import { Route as ConsolePaymentsRouteImport } from './routes/console/payments'
 import { Route as ConsoleReportsRouteImport } from './routes/console/reports'
 import { Route as ConsoleServicesRouteImport } from './routes/console/services'
 import { Route as ConsoleSuppliesRouteImport } from './routes/console/supplies'
@@ -30,6 +32,7 @@ import { Route as ConsoleSettingsIndexRouteImport } from './routes/console/setti
 import { Route as ConsoleSettingsAppearanceRouteImport } from './routes/console/settings/appearance'
 import { Route as MediaClinicKeyRouteImport } from './routes/media/clinic/$key'
 import { Route as ConsoleSettingsBusinessRolesRouteImport } from './routes/console/settings/business/roles'
+import { Route as ConsoleSettingsBusinessScheduleRouteImport } from './routes/console/settings/business/schedule'
 import { Route as ConsoleSettingsBusinessUsersRouteImport } from './routes/console/settings/business/users'
 
 const SiteRoute = SiteRouteImport.update({
@@ -61,9 +64,19 @@ const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ConsoleRoute,
 } as any)
+const ConsoleAppointmentsRoute = ConsoleAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => ConsoleRoute,
+} as any)
 const ConsoleClientsRoute = ConsoleClientsRouteImport.update({
   id: '/clients',
   path: '/clients',
+  getParentRoute: () => ConsoleRoute,
+} as any)
+const ConsolePaymentsRoute = ConsolePaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
   getParentRoute: () => ConsoleRoute,
 } as any)
 const ConsoleReportsRoute = ConsoleReportsRouteImport.update({
@@ -138,6 +151,12 @@ const ConsoleSettingsBusinessRolesRoute =
     path: '/settings/business/roles',
     getParentRoute: () => ConsoleRoute,
   } as any)
+const ConsoleSettingsBusinessScheduleRoute =
+  ConsoleSettingsBusinessScheduleRouteImport.update({
+    id: '/settings/business/schedule',
+    path: '/settings/business/schedule',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
 const ConsoleSettingsBusinessUsersRoute =
   ConsoleSettingsBusinessUsersRouteImport.update({
     id: '/settings/business/users',
@@ -150,7 +169,9 @@ export interface FileRoutesByFullPath {
   '/console': typeof ConsoleRouteWithChildren
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/appointments': typeof ConsoleAppointmentsRoute
   '/console/clients': typeof ConsoleClientsRoute
+  '/console/payments': typeof ConsolePaymentsRoute
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
@@ -166,12 +187,15 @@ export interface FileRoutesByFullPath {
   '/console/content/': typeof ConsoleContentIndexRoute
   '/console/settings/': typeof ConsoleSettingsIndexRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
+  '/console/settings/business/schedule': typeof ConsoleSettingsBusinessScheduleRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
 }
 export interface FileRoutesByTo {
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/appointments': typeof ConsoleAppointmentsRoute
   '/console/clients': typeof ConsoleClientsRoute
+  '/console/payments': typeof ConsolePaymentsRoute
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
@@ -188,6 +212,7 @@ export interface FileRoutesByTo {
   '/console/content': typeof ConsoleContentIndexRoute
   '/console/settings': typeof ConsoleSettingsIndexRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
+  '/console/settings/business/schedule': typeof ConsoleSettingsBusinessScheduleRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
 }
 export interface FileRoutesById {
@@ -196,7 +221,9 @@ export interface FileRoutesById {
   '/console': typeof ConsoleRouteWithChildren
   '/auth/signin': typeof AuthSigninRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/console/appointments': typeof ConsoleAppointmentsRoute
   '/console/clients': typeof ConsoleClientsRoute
+  '/console/payments': typeof ConsolePaymentsRoute
   '/console/reports': typeof ConsoleReportsRoute
   '/console/services': typeof ConsoleServicesRoute
   '/console/supplies': typeof ConsoleSuppliesRoute
@@ -213,6 +240,7 @@ export interface FileRoutesById {
   '/console/content/': typeof ConsoleContentIndexRoute
   '/console/settings/': typeof ConsoleSettingsIndexRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
+  '/console/settings/business/schedule': typeof ConsoleSettingsBusinessScheduleRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
 }
 export interface FileRouteTypes {
@@ -222,7 +250,9 @@ export interface FileRouteTypes {
     | '/console'
     | '/auth/signin'
     | '/auth/signup'
+    | '/console/appointments'
     | '/console/clients'
+    | '/console/payments'
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
@@ -238,12 +268,15 @@ export interface FileRouteTypes {
     | '/console/content/'
     | '/console/settings/'
     | '/console/settings/business/roles'
+    | '/console/settings/business/schedule'
     | '/console/settings/business/users'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth/signin'
     | '/auth/signup'
+    | '/console/appointments'
     | '/console/clients'
+    | '/console/payments'
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
@@ -260,6 +293,7 @@ export interface FileRouteTypes {
     | '/console/content'
     | '/console/settings'
     | '/console/settings/business/roles'
+    | '/console/settings/business/schedule'
     | '/console/settings/business/users'
   id:
     | '__root__'
@@ -267,7 +301,9 @@ export interface FileRouteTypes {
     | '/console'
     | '/auth/signin'
     | '/auth/signup'
+    | '/console/appointments'
     | '/console/clients'
+    | '/console/payments'
     | '/console/reports'
     | '/console/services'
     | '/console/supplies'
@@ -284,6 +320,7 @@ export interface FileRouteTypes {
     | '/console/content/'
     | '/console/settings/'
     | '/console/settings/business/roles'
+    | '/console/settings/business/schedule'
     | '/console/settings/business/users'
   fileRoutesById: FileRoutesById
 }
@@ -342,11 +379,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleIndexRouteImport
       parentRoute: typeof ConsoleRoute
     }
+    '/console/appointments': {
+      id: '/console/appointments'
+      path: '/appointments'
+      fullPath: '/console/appointments'
+      preLoaderRoute: typeof ConsoleAppointmentsRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/console/clients': {
       id: '/console/clients'
       path: '/clients'
       fullPath: '/console/clients'
       preLoaderRoute: typeof ConsoleClientsRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
+    '/console/payments': {
+      id: '/console/payments'
+      path: '/payments'
+      fullPath: '/console/payments'
+      preLoaderRoute: typeof ConsolePaymentsRouteImport
       parentRoute: typeof ConsoleRoute
     }
     '/console/reports': {
@@ -447,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsoleSettingsBusinessRolesRouteImport
       parentRoute: typeof ConsoleRoute
     }
+    '/console/settings/business/schedule': {
+      id: '/console/settings/business/schedule'
+      path: '/settings/business/schedule'
+      fullPath: '/console/settings/business/schedule'
+      preLoaderRoute: typeof ConsoleSettingsBusinessScheduleRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/console/settings/business/users': {
       id: '/console/settings/business/users'
       path: '/settings/business/users'
@@ -470,7 +528,9 @@ const SiteRouteChildren: SiteRouteChildren = {
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 interface ConsoleRouteChildren {
+  ConsoleAppointmentsRoute: typeof ConsoleAppointmentsRoute
   ConsoleClientsRoute: typeof ConsoleClientsRoute
+  ConsolePaymentsRoute: typeof ConsolePaymentsRoute
   ConsoleReportsRoute: typeof ConsoleReportsRoute
   ConsoleServicesRoute: typeof ConsoleServicesRoute
   ConsoleSuppliesRoute: typeof ConsoleSuppliesRoute
@@ -481,11 +541,14 @@ interface ConsoleRouteChildren {
   ConsoleContentIndexRoute: typeof ConsoleContentIndexRoute
   ConsoleSettingsIndexRoute: typeof ConsoleSettingsIndexRoute
   ConsoleSettingsBusinessRolesRoute: typeof ConsoleSettingsBusinessRolesRoute
+  ConsoleSettingsBusinessScheduleRoute: typeof ConsoleSettingsBusinessScheduleRoute
   ConsoleSettingsBusinessUsersRoute: typeof ConsoleSettingsBusinessUsersRoute
 }
 
 const ConsoleRouteChildren: ConsoleRouteChildren = {
+  ConsoleAppointmentsRoute: ConsoleAppointmentsRoute,
   ConsoleClientsRoute: ConsoleClientsRoute,
+  ConsolePaymentsRoute: ConsolePaymentsRoute,
   ConsoleReportsRoute: ConsoleReportsRoute,
   ConsoleServicesRoute: ConsoleServicesRoute,
   ConsoleSuppliesRoute: ConsoleSuppliesRoute,
@@ -496,6 +559,7 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleContentIndexRoute: ConsoleContentIndexRoute,
   ConsoleSettingsIndexRoute: ConsoleSettingsIndexRoute,
   ConsoleSettingsBusinessRolesRoute: ConsoleSettingsBusinessRolesRoute,
+  ConsoleSettingsBusinessScheduleRoute: ConsoleSettingsBusinessScheduleRoute,
   ConsoleSettingsBusinessUsersRoute: ConsoleSettingsBusinessUsersRoute,
 }
 

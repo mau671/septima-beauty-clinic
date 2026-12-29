@@ -1,6 +1,6 @@
 import { useLocation } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
-import { PaletteIcon, ShieldCheckIcon, StoreIcon, UsersIcon } from 'lucide-react'
+import { CalendarClockIcon, PaletteIcon, ShieldCheckIcon, StoreIcon, UsersIcon } from 'lucide-react'
 import TabLine from '#/components/console/TabLine.tsx'
 
 /**
@@ -17,6 +17,7 @@ import TabLine from '#/components/console/TabLine.tsx'
 type SettingsPath =
   | '/console/settings/appearance'
   | '/console/settings/business/roles'
+  | '/console/settings/business/schedule'
   | '/console/settings/business/users'
 
 type SettingsPage = { title: string; icon: LucideIcon; to: SettingsPath }
@@ -28,6 +29,11 @@ const SECTIONS: ReadonlyArray<SettingsSection> = [
     title: 'Negocio',
     icon: StoreIcon,
     pages: [
+      {
+        title: 'Horario',
+        icon: CalendarClockIcon,
+        to: '/console/settings/business/schedule',
+      },
       { title: 'Usuarios', icon: UsersIcon, to: '/console/settings/business/users' },
       { title: 'Roles', icon: ShieldCheckIcon, to: '/console/settings/business/roles' },
     ],

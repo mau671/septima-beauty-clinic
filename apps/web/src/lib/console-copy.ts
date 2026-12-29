@@ -38,6 +38,15 @@ const ERRORS: Record<string, string> = {
   too_many_photos: 'El carrusel llegó a su máximo de fotos. Quita alguna para agregar otra.',
   unknown_image: 'Una de las fotos ya no existe. Quítala y vuelve a agregarla.',
   consent_required: 'Marca el consentimiento de la clienta. Sin él no se puede guardar la ficha.',
+  slot_taken: 'Ese horario ya está tomado, elige otro.',
+  outside_schedule:
+    'Ese turno queda fuera del horario de atención, elige uno de la grilla o abre una apertura para ese día.',
+  too_soon: 'Falta muy poco para ese turno, elige uno con más anticipación.',
+  override_required:
+    'Ese turno es muy pronto o queda fuera del horario, marca la casilla para agendarlo igual.',
+  service_not_offered:
+    'Esa profesional no atiende este servicio, cambia de profesional o de servicio.',
+  invalid_range: 'Esas fechas no forman un rango válido, vuelve a elegir el periodo.',
   not_found: 'Ese registro ya no existe. Recarga la página.',
   unexpected: 'No pudimos guardar el cambio. Vuelve a intentar en un momento.',
 }
@@ -73,6 +82,9 @@ export const RESOURCE_LABELS: Record<string, string> = {
   supply: 'Insumos',
   post: 'Contenido del sitio',
   report: 'Reportes',
+  schedule: 'Horario',
+  appointment: 'Citas',
+  payment: 'Cobros',
   role: 'Roles',
 }
 
@@ -93,6 +105,8 @@ export const ACTION_LABELS: Record<string, string> = {
   submit: 'Enviar',
   moderate: 'Moderar',
   revoke: 'Cerrar sesiones',
+  override: 'Agendar fuera de horario',
+  void: 'Anular',
 }
 
 export function resourceLabel(resource: string): string {

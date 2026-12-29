@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { SERVICE_ADMIN_PERMISSIONS } from '@septima/shared'
 import type { SessionUser } from '@septima/shared'
 import {
+  CalendarDaysIcon,
   ChartColumnIcon,
   ContactIcon,
   ClipboardListIcon,
@@ -10,6 +11,7 @@ import {
   MenuIcon,
   NewspaperIcon,
   PackageIcon,
+  WalletIcon,
 } from 'lucide-react'
 import BrandLogo from '#/components/BrandLogo.tsx'
 import NavMain from '#/components/console/NavMain.tsx'
@@ -52,10 +54,17 @@ import { useIsMobile } from '#/hooks/use-media-query.ts'
 
 const MODULES = [
   { title: 'Consola', icon: LayoutPanelLeftIcon, to: '/console', permission: null },
+  {
+    title: 'Agenda',
+    icon: CalendarDaysIcon,
+    to: '/console/appointments',
+    permission: 'appointment:read',
+  },
   { title: 'Servicios', icon: ClipboardListIcon, to: '/console/services', permission: null },
   { title: 'Clientas', icon: ContactIcon, to: '/console/clients', permission: 'client:read' },
   { title: 'Insumos', icon: PackageIcon, to: '/console/supplies', permission: 'supply:read' },
   { title: 'Contenido', icon: NewspaperIcon, to: '/console/content', permission: 'post:read' },
+  { title: 'Cobros', icon: WalletIcon, to: '/console/payments', permission: 'payment:read' },
   { title: 'Reportes', icon: ChartColumnIcon, to: '/console/reports', permission: 'report:read' },
 ] as const
 

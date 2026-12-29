@@ -1,15 +1,23 @@
 import { env } from 'cloudflare:workers'
 import { appendResponseHeader, getRequestHeaders } from '@tanstack/react-start/server'
 import {
+  appointmentListSchema,
+  appointmentResponseSchema,
+  availabilityResponseSchema,
   clientDuplicateSchema,
   clientListSchema,
   clientsReportSchema,
   homeContentResponseSchema,
   imageUploadSchema,
+  paymentListSchema,
+  paymentResponseSchema,
   permissionCatalogResponseSchema,
+  calendarExceptionResponseSchema,
   postListSchema,
   reviewListSchema,
   roleListSchema,
+  scheduleExceptionsSchema,
+  scheduleResponseSchema,
   serviceListSchema,
   serviceCategoryListSchema,
   serviceProfessionalListSchema,
@@ -24,8 +32,16 @@ import {
   userListSchema,
 } from '@septima/shared'
 import type {
+  AppointmentCreate,
+  AppointmentRow,
+  AppointmentUpdate,
+  Availability,
+  CalendarException,
+  CalendarExceptionRow,
   ClientCreate,
   ClientUpdate,
+  PaymentCreate,
+  PaymentRow,
   PermissionCatalog,
   Post,
   HomeContent,
@@ -43,6 +59,8 @@ import type {
   ServiceSupply,
   ServiceSupplyItem,
   SessionUser,
+  Schedule,
+  ScheduleUpdate,
   Supplier,
   SupplierCreate,
   SupplierUpdate,
@@ -826,4 +844,156 @@ export async function uploadImage(form: FormData): Promise<ApiResult<string>> {
   )
 
   return result.ok ? { ok: true, data: result.data.data.imageKey } : result
+}
+
+/*
+ * La agenda y los cobros. Las fechas entran y salen como instantes ISO, que es
+ * lo que ya hablan la API y el contrato compartido.
+ */
+
+export async function readSchedule(): Promise<ApiResult<Schedule>> {
+  const result = await fetchParsed('/api/v1/schedule', scheduleResponseSchema)
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+/** Reemplaza la semana del ámbito y, si vienen, los ajustes del negocio. */
+export async function saveSchedule(input: ScheduleUpdate): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe('/api/v1/schedule', withSessionJson('PUT', input))
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function listScheduleExceptions(
+  from: string,
+  to: string,
+): Promise<ApiResult<Array<CalendarExceptionRow>>> {
+  const params = new URLSearchParams({ from, to })
+  const result = await fetchParsed(
+    `/api/v1/schedule/exceptions?${params}`,
+    scheduleExceptionsSchema,
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function createScheduleException(
+  input: CalendarException,
+): Promise<ApiResult<CalendarExceptionRow>> {
+  const result = await fetchParsed(
+    '/api/v1/schedule/exceptions',
+    calendarExceptionResponseSchema,
+    withSessionJson('POST', input),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function deleteScheduleException(id: string): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe(
+    `/api/v1/schedule/exceptions/${id}`,
+    withSessionJson('DELETE'),
+  )
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function listAppointments(
+  from: string,
+  to: string,
+  professionalId?: string,
+): Promise<ApiResult<Array<AppointmentRow>>> {
+  const params = new URLSearchParams({ from, to })
+
+  if (professionalId) {
+    params.set('professionalId', professionalId)
+  }
+
+  const result = await fetchParsed(`/api/v1/appointments?${params}`, appointmentListSchema)
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function createAppointment(
+  input: AppointmentCreate,
+): Promise<ApiResult<AppointmentRow>> {
+  const result = await fetchParsed(
+    '/api/v1/appointments',
+    appointmentResponseSchema,
+    withSessionJson('POST', input),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function updateAppointment(
+  id: string,
+  changes: AppointmentUpdate,
+): Promise<ApiResult<AppointmentRow>> {
+  const result = await fetchParsed(
+    `/api/v1/appointments/${id}`,
+    appointmentResponseSchema,
+    withSessionJson('PATCH', changes),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function readAvailability(
+  from: string,
+  days: number,
+  professionalId?: string,
+): Promise<ApiResult<Availability>> {
+  const params = new URLSearchParams({ from, days: String(days) })
+
+  if (professionalId) {
+    params.set('professionalId', professionalId)
+  }
+
+  const result = await fetchParsed(
+    `/api/v1/appointments/availability?${params}`,
+    availabilityResponseSchema,
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function listPayments({
+  from,
+  to,
+  appointmentId,
+}: {
+  from: string
+  to: string
+  appointmentId?: string
+}): Promise<ApiResult<Array<PaymentRow>>> {
+  const params = new URLSearchParams({ from, to })
+
+  if (appointmentId) {
+    params.set('appointmentId', appointmentId)
+  }
+
+  const result = await fetchParsed(`/api/v1/payments?${params}`, paymentListSchema)
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function createPayment(input: PaymentCreate): Promise<ApiResult<PaymentRow>> {
+  const result = await fetchParsed(
+    '/api/v1/payments',
+    paymentResponseSchema,
+    withSessionJson('POST', input),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function voidPayment(id: string, reason: string): Promise<ApiResult<PaymentRow>> {
+  const result = await fetchParsed(
+    `/api/v1/payments/${id}/void`,
+    paymentResponseSchema,
+    withSessionJson('POST', { reason }),
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
 }

@@ -1,18 +1,29 @@
 import { createServerFn } from '@tanstack/react-start'
+import { DEFAULT_MIN_LEAD_MINUTES, DEFAULT_SLOT_MINUTES } from '@septima/shared'
 import type {
+  AgendaWindow,
+  AppointmentCreate,
+  AppointmentRow,
+  AppointmentUpdate,
+  CalendarException,
+  CalendarExceptionRow,
   Client,
   ContentStatus,
   Post,
   HomeContent,
+  OpeningRangeRow,
   PostKind,
   ReportPeriod,
   ReportType,
+  ScheduleSettings,
   Service,
   ServiceCreate,
   ServiceUpdate,
   ServiceProfessional,
   ServiceSupply,
   ServiceSupplyItem,
+  Schedule,
+  ScheduleUpdate,
   Supplier,
   SupplierCreate,
   Supply,
@@ -23,6 +34,8 @@ import type {
   SupplyView,
   ClientCreate,
   ClientUpdate,
+  PaymentCreate,
+  PaymentRow,
   PermissionCatalog,
   Role,
   RoleCreate,
@@ -397,4 +410,172 @@ export const saveHomeContent = createServerFn({ method: 'POST' })
     const server = await import('./api.server.ts')
 
     return server.saveHomeContent(data)
+  })
+
+/** El horario semanal entero: el del negocio y el de cada profesional. */
+export const loadSchedule = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<Schedule>> => {
+    const server = await import('./api.server.ts')
+
+    return server.readSchedule()
+  },
+)
+
+export const saveSchedule = createServerFn({ method: 'POST' })
+  .validator((input: ScheduleUpdate) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.saveSchedule(data)
+  })
+
+/** Las excepciones que empiezan entre dos instantes ISO, en orden de fecha. */
+export const loadScheduleExceptions = createServerFn({ method: 'GET' })
+  .validator((input: { from: string; to: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Array<CalendarExceptionRow>>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listScheduleExceptions(data.from, data.to)
+  })
+
+export const createScheduleException = createServerFn({ method: 'POST' })
+  .validator((input: CalendarException) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<CalendarExceptionRow>> => {
+    const server = await import('./api.server.ts')
+
+    return server.createScheduleException(data)
+  })
+
+export const deleteScheduleException = createServerFn({ method: 'POST' })
+  .validator((input: { id: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.deleteScheduleException(data.id)
+  })
+
+/** Los cobros que cayeron entre dos instantes, del más nuevo al más viejo. */
+export const loadPayments = createServerFn({ method: 'GET' })
+  .validator((input: { from: string; to: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Array<PaymentRow>>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listPayments(data)
+  })
+
+/**
+ * Las citas de una ventana. El panel de registro las usa para nombrar las
+ * líneas de un cobro y para ofrecer las del día o las de una clienta.
+ */
+export const loadAppointmentsWindow = createServerFn({ method: 'GET' })
+  .validator((input: { from: string; to: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Array<AppointmentRow>>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listAppointments(data.from, data.to)
+  })
+
+export const registerPayment = createServerFn({ method: 'POST' })
+  .validator((input: PaymentCreate) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<PaymentRow>> => {
+    const server = await import('./api.server.ts')
+
+    return server.createPayment(data)
+  })
+
+export const voidPaymentRecord = createServerFn({ method: 'POST' })
+  .validator((input: { id: string; reason: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<PaymentRow>> => {
+    const server = await import('./api.server.ts')
+
+    return server.voidPayment(data.id, data.reason)
+  })
+
+/*
+ * La agenda. La pantalla pide una sola vez todo lo que necesita para dibujar
+ * el rango visible, porque la grilla no se puede armar por partes: la altura
+ * sale de las ventanas abiertas, los bloques de las citas y los tramos
+ * bloqueados de las excepciones.
+ */
+
+export type AgendaQuery = {
+  /** Instantes ISO del comienzo del primer día y del final del último. */
+  from: string
+  to: string
+  /**
+   * El primer día del rango como fecha, `2026-12-29`. La disponibilidad se pide
+   * por día de calendario y no por instante, porque el horario se guarda así.
+   */
+  day: string
+  /** Cuántos días cubre el rango. */
+  days: number
+  professionalId?: string
+}
+
+export type AgendaData = {
+  appointments: Array<AppointmentRow>
+  windows: Array<AgendaWindow>
+  busy: Array<AgendaWindow>
+  exceptions: Array<CalendarExceptionRow>
+  services: Array<Service>
+  professionals: Array<UserSummary>
+  settings: ScheduleSettings
+  ranges: Array<OpeningRangeRow>
+}
+
+export const loadAgenda = createServerFn({ method: 'GET' })
+  .validator((input: AgendaQuery) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<AgendaData>> => {
+    const server = await import('./api.server.ts')
+    const [appointments, availability, schedule, exceptions] = await Promise.all([
+      server.listAppointments(data.from, data.to, data.professionalId),
+      server.readAvailability(data.day, data.days, data.professionalId),
+      server.readSchedule(),
+      server.listScheduleExceptions(data.from, data.to),
+    ])
+
+    // Sin citas o sin ventanas no hay agenda que dibujar; el resto acompaña.
+    if (!appointments.ok) {
+      return appointments
+    }
+
+    if (!availability.ok) {
+      return availability
+    }
+
+    const [services, professionals] = await Promise.all([server.listServices(), server.listUsers()])
+
+    return {
+      ok: true,
+      data: {
+        appointments: appointments.data,
+        windows: availability.data.windows,
+        busy: availability.data.busy,
+        exceptions: exceptions.ok ? exceptions.data : [],
+        services: services.ok ? services.data : [],
+        professionals: professionals.ok ? professionals.data : [],
+        // Ver la agenda y cambiar el horario son permisos distintos: quien solo
+        // agenda igual entra, con la cadencia que trae el contrato por omisión.
+        settings: schedule.ok
+          ? schedule.data.settings
+          : { slotMinutes: DEFAULT_SLOT_MINUTES, minLeadMinutes: DEFAULT_MIN_LEAD_MINUTES },
+        ranges: schedule.ok ? schedule.data.ranges : [],
+      },
+    }
+  })
+
+export const scheduleAppointment = createServerFn({ method: 'POST' })
+  .validator((input: AppointmentCreate) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<AppointmentRow>> => {
+    const server = await import('./api.server.ts')
+
+    return server.createAppointment(data)
+  })
+
+export const rescheduleAppointment = createServerFn({ method: 'POST' })
+  .validator((input: { id: string; changes: AppointmentUpdate }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<AppointmentRow>> => {
+    const server = await import('./api.server.ts')
+
+    return server.updateAppointment(data.id, data.changes)
   })

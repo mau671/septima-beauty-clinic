@@ -10,10 +10,12 @@ import {
 
 type ConsolePath =
   | '/console'
+  | '/console/appointments'
   | '/console/clients'
   | '/console/services'
   | '/console/supplies'
   | '/console/content'
+  | '/console/payments'
   | '/console/reports'
 
 /**
