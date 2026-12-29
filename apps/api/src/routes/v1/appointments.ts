@@ -234,10 +234,12 @@ appointments.post('/', requirePermission({ appointment: ['create'] }), async (c)
     return c.json({ error: 'service_not_offered' }, 400)
   }
 
+  const endsAt = new Date(startsAt.getTime() + serviceRow.durationMinutes * MINUTE_MS)
   const violation = startViolation({
     snapshot,
     professionalId: professional.id,
     startsAt,
+    endsAt,
     mayOverride: can(authz, session.user.role, { appointment: ['override'] }),
     override: body.data.override,
   })
@@ -247,7 +249,6 @@ appointments.post('/', requirePermission({ appointment: ['create'] }), async (c)
   }
 
   const id = crypto.randomUUID()
-  const endsAt = new Date(startsAt.getTime() + serviceRow.durationMinutes * MINUTE_MS)
   const record = {
     id,
     clientId: clientRow.id,
@@ -367,18 +368,23 @@ appointments.patch('/:id', requirePermission({ appointment: ['update'] }), async
       return c.json({ error: 'service_not_offered' }, 400)
     }
 
-    // Mover la cita es agendar de nuevo: valen la anticipación y la ventana, con
-    // la misma excepción que al crearla.
-    const violation = startViolation({
-      snapshot,
-      professionalId: professional.id,
-      startsAt,
-      mayOverride: can(authz, session.user.role, { appointment: ['override'] }),
-      override: body.data.override ?? false,
-    })
+    // Mover la cita es agendar de nuevo, así que valen la anticipación y la
+    // ventana con la misma excepción que al crearla. Revivir una cita que no se
+    // movió no pasa por acá: corregir el estado de ayer es rutina, y su horario
+    // ya se ganó el día que se agendó.
+    if (moved) {
+      const violation = startViolation({
+        snapshot,
+        professionalId: professional.id,
+        startsAt,
+        endsAt,
+        mayOverride: can(authz, session.user.role, { appointment: ['override'] }),
+        override: body.data.override ?? false,
+      })
 
-    if (violation) {
-      return c.json({ error: violation }, 400)
+      if (violation) {
+        return c.json({ error: violation }, 400)
+      }
     }
 
     slots = slotsOf(startsAt, endsAt, snapshot.settings.slotMinutes)

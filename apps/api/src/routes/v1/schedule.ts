@@ -1,11 +1,12 @@
 import { Hono } from 'hono'
-import { and, asc, eq, gte, isNull, lte } from 'drizzle-orm'
+import { and, asc, eq, gt, isNull, lt } from 'drizzle-orm'
 import {
   agendaSettings as agendaSettingsTable,
   agendaSlot,
   calendarException,
   createDb,
   openingRange,
+  user,
 } from '@septima/db'
 import {
   DEFAULT_MIN_LEAD_MINUTES,
@@ -111,8 +112,8 @@ schedule.get('/exceptions', requirePermission({ schedule: ['read'] }), async (c)
   const window =
     from && to
       ? and(
-          gte(calendarException.startsAt, new Date(from)),
-          lte(calendarException.startsAt, new Date(to)),
+          lt(calendarException.startsAt, new Date(to)),
+          gt(calendarException.endsAt, new Date(from)),
         )
       : undefined
   const exceptions = await db
@@ -138,6 +139,19 @@ schedule.post('/exceptions', requirePermission({ schedule: ['update'] }), async 
   }
 
   const db = createDb(c.env.DB)
+
+  if (body.data.userId) {
+    const [owner] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, body.data.userId))
+      .limit(1)
+
+    if (!owner) {
+      return c.json({ error: 'not_found' }, 404)
+    }
+  }
+
   const exception = {
     id: crypto.randomUUID(),
     userId: body.data.userId ?? null,

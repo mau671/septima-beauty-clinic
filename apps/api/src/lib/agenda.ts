@@ -344,15 +344,21 @@ export function busyOf(
   blocks: ReadonlyArray<AgendaException>,
   professionals: ReadonlyArray<{ id: string }>,
 ): Array<AgendaWindow> {
+  const wanted = new Set(professionals.map((professional) => professional.id))
+  // Preguntar por una profesional es preguntar por su agenda: lo de las demás
+  // no ocupa su día.
+  const own = occupied.filter((item) => wanted.has(item.professionalId))
   const blocked = blocks.flatMap((block) =>
-    (block.userId ? [{ id: block.userId }] : professionals).map((professional) => ({
-      professionalId: professional.id,
-      startsAt: block.startsAt,
-      endsAt: block.endsAt,
-    })),
+    (block.userId ? [{ id: block.userId }] : professionals)
+      .filter((professional) => wanted.has(professional.id))
+      .map((professional) => ({
+        professionalId: professional.id,
+        startsAt: block.startsAt,
+        endsAt: block.endsAt,
+      })),
   )
 
-  return [...occupied, ...blocked].sort(
+  return [...own, ...blocked].sort(
     (left, right) => left.startsAt.getTime() - right.startsAt.getTime(),
   )
 }
@@ -363,6 +369,8 @@ export type StartRequest = {
   snapshot: AgendaSnapshot
   professionalId: string
   startsAt: Date
+  /** El final de la cita: no alcanza con que el inicio caiga en la ventana. */
+  endsAt: Date
   /** Si la sesión tiene `appointment:override`, que es lo único que abre la excepción. */
   mayOverride: boolean
   override?: boolean | undefined
@@ -379,6 +387,7 @@ export function startViolation({
   snapshot,
   professionalId,
   startsAt,
+  endsAt,
   mayOverride,
   override = false,
   now = new Date(),
@@ -399,8 +408,15 @@ export function startViolation({
   }
 
   const windows = windowsOnDay(snapshot, localDay(startsAt), [{ id: professionalId }])
+  // La cita ocupa hasta su final: una de una hora a las 16:30 con cierre a las
+  // 17:00 no entra, aunque su inicio sí.
+  const fits = windows.some(
+    (window) =>
+      startsAt.getTime() >= window.startsAt.getTime() &&
+      endsAt.getTime() <= window.endsAt.getTime(),
+  )
 
-  return inside(windows, startsAt) ? null : allowed('outside_schedule')
+  return fits ? null : allowed('outside_schedule')
 }
 
 /** Los inicios de los tramos de agenda que toca una cita, empezando en su inicio. */

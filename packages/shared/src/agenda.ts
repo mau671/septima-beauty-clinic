@@ -55,7 +55,17 @@ export const openingRangeSchema = z
 
 export type OpeningRange = z.infer<typeof openingRangeSchema>
 
-export const openingRangesSchema = z.array(openingRangeSchema).max(70)
+export const openingRangesSchema = z
+  .array(openingRangeSchema)
+  .max(70)
+  // Dos tramos que abren a la misma hora chocan con la llave de la tabla, así
+  // que se rechazan acá y el panel recibe un 400 en vez de un error de la base.
+  .refine(
+    (ranges) =>
+      new Set(ranges.map((range) => `${range.userId ?? ''}|${range.weekday}|${range.opens}`))
+        .size === ranges.length,
+    { message: 'a weekday cannot open twice at the same time' },
+  )
 
 /** Cómo late la agenda. Son datos del negocio, no constantes del código. */
 export const DEFAULT_SLOT_MINUTES = 15
