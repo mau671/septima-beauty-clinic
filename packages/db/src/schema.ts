@@ -353,6 +353,20 @@ export const schema = {
 }
 
 /**
+ * Cómo late la agenda: cada cuánto puede empezar un turno y con cuánta
+ * anticipación se reserva. Una sola fila, aparte de la portada, porque existe
+ * desde el primer día y la portada solo existe cuando la propietaria la guarda.
+ */
+export const agendaSettings = sqliteTable('agendaSettings', {
+  id: text('id').primaryKey(),
+  slotMinutes: integer('slotMinutes').notNull().default(15),
+  minLeadMinutes: integer('minLeadMinutes').notNull().default(30),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+})
+
+/**
  * Los tramos del horario semanal. Sin `userId` valen para el negocio entero y
  * son los que publica el sitio; con `userId`, la profesional tiene los suyos y
  * no los hereda. Un día puede tener varios tramos, que es cómo se abre de

@@ -57,6 +57,19 @@ export type OpeningRange = z.infer<typeof openingRangeSchema>
 
 export const openingRangesSchema = z.array(openingRangeSchema).max(70)
 
+/** Cómo late la agenda. Son datos del negocio, no constantes del código. */
+export const DEFAULT_SLOT_MINUTES = 15
+export const DEFAULT_MIN_LEAD_MINUTES = 30
+
+export const scheduleSettingsSchema = z.object({
+  /** Cada cuánto puede empezar un turno: 15 deja turnos a las 9:00 y 9:15. */
+  slotMinutes: z.number().int().min(5).max(120),
+  /** Con cuánta anticipación se puede reservar. Cero deja reservar para ya. */
+  minLeadMinutes: z.number().int().min(0).max(10_080),
+})
+
+export type ScheduleSettings = z.infer<typeof scheduleSettingsSchema>
+
 /**
  * El horario se guarda por ámbito y completo: el del negocio, con `userId`
  * nulo, o el de una profesional. Reemplazar es idempotente, así que el panel
@@ -65,6 +78,8 @@ export const openingRangesSchema = z.array(openingRangeSchema).max(70)
 export const scheduleUpdateSchema = z.object({
   userId: identifier.nullish(),
   ranges: openingRangesSchema,
+  /** Solo se toca cuando el panel manda cómo late la agenda. */
+  settings: scheduleSettingsSchema.partial().nullish(),
 })
 
 export type ScheduleUpdate = z.infer<typeof scheduleUpdateSchema>
