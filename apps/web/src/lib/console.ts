@@ -3,6 +3,7 @@ import type {
   Client,
   ContentStatus,
   Post,
+  ClinicSettings,
   HomeContent,
   PostKind,
   ReportPeriod,
@@ -397,4 +398,20 @@ export const saveHomeContent = createServerFn({ method: 'POST' })
     const server = await import('./api.server.ts')
 
     return server.saveHomeContent(data)
+  })
+
+export const loadClinicSettings = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<ClinicSettings>> => {
+    const server = await import('./api.server.ts')
+
+    return server.readClinicSettings()
+  },
+)
+
+export const saveClinicSettings = createServerFn({ method: 'POST' })
+  .validator((input: ClinicSettings) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.saveClinicSettings(data)
   })

@@ -11,11 +11,13 @@ export const Route = createFileRoute('/console/settings/')({
     const permissions = context.session?.permissions ?? []
 
     throw redirect({
-      to: permissions.includes('user:list')
-        ? '/console/settings/business/users'
-        : permissions.includes('role:read')
-          ? '/console/settings/business/roles'
-          : '/console/settings/appearance',
+      to: permissions.includes('clinic:update')
+        ? '/console/settings/business/clinic'
+        : permissions.includes('user:list')
+          ? '/console/settings/business/users'
+          : permissions.includes('role:read')
+            ? '/console/settings/business/roles'
+            : '/console/settings/appearance',
     })
   },
 })

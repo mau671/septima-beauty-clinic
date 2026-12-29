@@ -74,6 +74,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   supply: 'Insumos',
   post: 'Contenido del sitio',
   report: 'Reportes',
+  clinic: 'Configuración del centro',
   role: 'Roles',
 }
 

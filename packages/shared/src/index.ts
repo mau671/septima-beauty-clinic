@@ -558,8 +558,8 @@ export const clinicSchema = z.object({
   // Con código de país, sin espacios ni +.
   whatsapp: z.string().regex(/^\d+$/).nullable(),
   email: z.email().nullable(),
-  instagram: z.url(),
-  instagramHandle: z.string(),
+  instagram: z.url().nullable(),
+  instagramHandle: z.string().nullable(),
   facebook: z.url().nullable(),
   facebookHandle: z.string().nullable(),
   hours: z.array(openingHoursSchema),
@@ -625,6 +625,14 @@ export const suppliesReportSchema = z.object({
 
 export type SuppliesReport = z.infer<typeof suppliesReportSchema>['data']
 
+// Con código de país, sin espacios ni +.
+export const WHATSAPP_PATTERN = /^\d{10,15}$/
+// Admite lo que agrega el botón de compartir de Instagram después del usuario.
+export const INSTAGRAM_PATTERN = /^https:\/\/(www\.)?instagram\.com\/[\w.]+\/?(\?\S*)?$/
+// Un mes, para que un cero de más no deje la agenda cerrada.
+export const MAX_ADVANCE_MINUTES = 43_200
+export const MAX_CANCEL_HOURS = 720
+
 export const MAX_HERO_PHOTOS = 6
 export const MAX_SLOGAN_LENGTH = 120
 export const MAX_PURPOSE_LENGTH = 300
@@ -650,4 +658,21 @@ export type HomeContent = z.infer<typeof homeContentSchema>
 
 // Es null mientras nadie haya guardado la portada.
 export const homeContentResponseSchema = z.object({ data: homeContentSchema.nullable() })
+
+/** Lo que la propietaria configura del centro: sus datos y sus políticas de cita. */
+export const clinicSettingsSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  nameRest: z.string().trim().max(60),
+  about: z.string().trim().min(1).max(300),
+  place: z.string().trim().min(1).max(80),
+  address: z.string().trim().min(1).max(160),
+  whatsapp: z.string().regex(WHATSAPP_PATTERN).nullable(),
+  instagram: z.string().max(200).regex(INSTAGRAM_PATTERN).nullable(),
+  minAdvanceMinutes: z.number().int().min(0).max(MAX_ADVANCE_MINUTES),
+  cancelHours: z.number().int().min(0).max(MAX_CANCEL_HOURS),
+})
+
+export type ClinicSettings = z.infer<typeof clinicSettingsSchema>
+
+export const clinicSettingsResponseSchema = z.object({ data: clinicSettingsSchema })
 export const imageUploadSchema = z.object({ data: z.object({ imageKey: z.uuid() }) })

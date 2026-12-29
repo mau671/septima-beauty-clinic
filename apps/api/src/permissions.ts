@@ -19,6 +19,7 @@ export const statement = {
   supply: ['read', 'create', 'update'],
   post: ['read', 'create', 'update'],
   report: ['read'],
+  clinic: ['update'],
   role: ['read', 'create', 'update', 'delete'],
 } as const
 

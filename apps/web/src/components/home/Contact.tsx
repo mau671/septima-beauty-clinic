@@ -59,7 +59,7 @@ export function Contact() {
   if (clinic.instagram) {
     channels.push({
       label: 'Instagram',
-      value: clinic.instagramHandle,
+      value: clinic.instagramHandle ?? 'Instagram',
       href: clinic.instagram,
       mark: 'instagram',
     })
@@ -79,11 +79,7 @@ export function Contact() {
   }
 
   return (
-    <section
-      id="contacto"
-      aria-labelledby="contacto-title"
-      className="scroll-mt-20 py-16 md:py-28"
-    >
+    <section id="contacto" aria-labelledby="contacto-title" className="scroll-mt-20 py-16 md:py-28">
       <Reveal>
         <SectionHeading id="contacto-title" title="Contacto" />
 

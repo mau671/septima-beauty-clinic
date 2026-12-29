@@ -2,18 +2,38 @@ import { Hono } from 'hono'
 import { eq } from 'drizzle-orm'
 import { clinic as clinicTable, createDb } from '@septima/db'
 import type { Database } from '@septima/db'
-import { homeContentSchema, richTextFromPlainText, richTextToPlainText } from '@septima/shared'
+import {
+  clinicSettingsSchema,
+  homeContentSchema,
+  richTextFromPlainText,
+  richTextToPlainText,
+} from '@septima/shared'
 import type { HomeContent } from '@septima/shared'
 import { serveImage, storeImage } from '../../lib/image'
 import { parseBody } from '../../lib/request'
 import { requirePermission } from '../../middleware/session'
 import type { AppEnv } from '../../env'
 
-/** Los textos y las fotos de la portada. Cualquiera los lee; los cambia quien edita el contenido. */
+/**
+ * El centro. Cualquiera lo lee. La portada la cambia quien edita el contenido, y
+ * los datos y las políticas de cita, quien tiene permiso sobre la configuración.
+ */
 export const clinic = new Hono<AppEnv>()
 
 const CLINIC_ID = 'clinic'
 const IMAGE_FOLDER = 'clinic'
+
+const SETTINGS_COLUMNS = {
+  name: clinicTable.name,
+  nameRest: clinicTable.nameRest,
+  about: clinicTable.about,
+  place: clinicTable.place,
+  address: clinicTable.address,
+  whatsapp: clinicTable.whatsapp,
+  instagram: clinicTable.instagram,
+  minAdvanceMinutes: clinicTable.minAdvanceMinutes,
+  cancelHours: clinicTable.cancelHours,
+}
 
 async function findContent(db: Database): Promise<HomeContent | null> {
   const [row] = await db
@@ -44,6 +64,37 @@ async function findContent(db: Database): Promise<HomeContent | null> {
 }
 
 clinic.get('/', async (c) => c.json({ data: await findContent(createDb(c.env.DB)) }))
+
+clinic.get('/settings', async (c) => {
+  const [settings] = await createDb(c.env.DB)
+    .select(SETTINGS_COLUMNS)
+    .from(clinicTable)
+    .where(eq(clinicTable.id, CLINIC_ID))
+    .limit(1)
+
+  return settings ? c.json({ data: settings }) : c.json({ error: 'not_found' }, 404)
+})
+
+clinic.put('/settings', requirePermission({ clinic: ['update'] }), async (c) => {
+  const session = c.get('session')
+  const body = await parseBody(c, clinicSettingsSchema)
+
+  if (!body.ok) {
+    return body.response
+  }
+
+  if (!session) {
+    return c.json({ error: 'unauthorized' }, 401)
+  }
+
+  const [settings] = await createDb(c.env.DB)
+    .update(clinicTable)
+    .set({ ...body.data, userName: session.user.name, updatedAt: new Date() })
+    .where(eq(clinicTable.id, CLINIC_ID))
+    .returning(SETTINGS_COLUMNS)
+
+  return settings ? c.json({ data: settings }) : c.json({ error: 'not_found' }, 404)
+})
 
 clinic.get('/images/:key', (c) => serveImage(c, IMAGE_FOLDER))
 

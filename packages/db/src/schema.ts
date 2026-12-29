@@ -179,7 +179,7 @@ export const post = sqliteTable(
   (table) => [index('post_kind_status').on(table.kind, table.status)],
 )
 
-/** Los textos y las fotos del centro. Es una sola fila, porque hay un solo centro. */
+/** Todo lo que se configura del centro. Es una sola fila, porque hay un solo centro. */
 export const clinic = sqliteTable('clinic', {
   id: text('id').primaryKey(),
   slogan: text('slogan').notNull(),
@@ -191,6 +191,16 @@ export const clinic = sqliteTable('clinic', {
   visionDoc: text('visionDoc', { mode: 'json' }).$type<RichTextValue>(),
   // Van juntas y en orden, porque siempre se leen y se guardan todas a la vez.
   heroPhotos: text('heroPhotos', { mode: 'json' }).$type<Array<HeroPhoto>>().notNull(),
+  // SQLite exige un valor por defecto al agregar columnas; los reales los pone la migración 0016.
+  name: text('name').notNull().default(''),
+  nameRest: text('nameRest').notNull().default(''),
+  about: text('about').notNull().default(''),
+  place: text('place').notNull().default(''),
+  address: text('address').notNull().default(''),
+  whatsapp: text('whatsapp'),
+  instagram: text('instagram'),
+  minAdvanceMinutes: integer('minAdvanceMinutes').notNull().default(30),
+  cancelHours: integer('cancelHours').notNull().default(24),
   userName: text('userName').notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
 })

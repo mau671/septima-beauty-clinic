@@ -75,8 +75,6 @@ beforeAll(async () => {
 })
 
 it('guarda los textos y las fotos en orden, y cualquiera los lee', async () => {
-  expect(await read()).toEqual({ data: null })
-
   const first = await uploadPhoto('Faciales')
   const second = await uploadPhoto('Masajes')
 
@@ -133,4 +131,63 @@ it('solo deja cambiarla a quien puede editar el contenido', async () => {
   expect((await save({}, '')).status).toBe(401)
   expect((await save({}, staff)).status).toBe(403)
   expect((await upload(staff, PNG)).status).toBe(403)
+})
+
+const SETTINGS = {
+  name: 'Séptima',
+  nameRest: 'Beauty Clinic',
+  about: 'Un espacio de bienestar.',
+  place: 'Heredia centro',
+  address: '100 m norte del parque',
+  whatsapp: '50688887777',
+  instagram: 'https://www.instagram.com/septima_beauty_clinic',
+  minAdvanceMinutes: 60,
+  cancelHours: 48,
+}
+
+function saveSettings(content: object, cookie = owner) {
+  return request(cookie, '/clinic/settings', 'PUT', JSON.stringify({ ...SETTINGS, ...content }))
+}
+
+async function readSettings() {
+  return (await request('', '/clinic/settings')).json()
+}
+
+it('parte con las políticas de siempre y guarda las nuevas con su responsable', async () => {
+  expect(await readSettings()).toMatchObject({ data: { minAdvanceMinutes: 30, cancelHours: 24 } })
+
+  await save({})
+  const home = await read()
+
+  expect((await saveSettings({})).status).toBe(200)
+  expect(await readSettings()).toEqual({ data: SETTINGS })
+  expect(await read()).toEqual(home)
+  expect(await env.DB.prepare('SELECT userName FROM clinic').first('userName')).toBe(
+    'Prueba de portada',
+  )
+})
+
+it('rechaza una configuración inválida sin cambiar ningún valor', async () => {
+  await saveSettings({})
+  const invalid = [
+    { address: ' ' },
+    { whatsapp: '506ABC87777' },
+    { whatsapp: '88887777' },
+    { instagram: 'https://example.com/septima' },
+    { minAdvanceMinutes: -1 },
+    { cancelHours: -1 },
+    { cancelHours: 1.5 },
+  ]
+
+  for (const content of invalid) {
+    expect((await saveSettings({ name: 'Otro', ...content })).status).toBe(400)
+  }
+
+  expect(await readSettings()).toEqual({ data: SETTINGS })
+  expect((await saveSettings({ whatsapp: null, instagram: null })).status).toBe(200)
+})
+
+it('solo la propietaria cambia la configuración', async () => {
+  expect((await saveSettings({}, '')).status).toBe(401)
+  expect((await saveSettings({}, staff)).status).toBe(403)
 })
