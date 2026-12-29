@@ -88,7 +88,7 @@ export async function downloadQuotePdf(lines: Array<QuoteLine>, clinic: Clinic):
   for (const row of [
     `${clinic.address}, ${clinic.place}`,
     ...hoursSummary(clinic.hours).map((hours) => `${hours.days}: ${hours.time}`),
-    clinic.instagramHandle,
+    ...(clinic.instagramHandle ? [clinic.instagramHandle] : []),
   ]) {
     y += 5
     doc.text(toPdfText(row), left, y)

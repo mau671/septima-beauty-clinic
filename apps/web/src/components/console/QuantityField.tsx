@@ -15,6 +15,7 @@ export default function QuantityField({
   label,
   value,
   min = 0,
+  max = MAX_SUPPLY_QUANTITY,
   disabled,
   onChange,
 }: {
@@ -22,11 +23,12 @@ export default function QuantityField({
   label: string
   value: number | null
   min?: number
+  max?: number
   disabled?: boolean
   onChange: (value: number | null) => void
 }) {
   const [submitted, setSubmitted] = useState(false)
-  const outOfRange = value !== null && (value < min || value > MAX_SUPPLY_QUANTITY)
+  const outOfRange = value !== null && (value < min || value > max)
   const invalid = outOfRange || (submitted && value === null)
 
   return (
@@ -46,7 +48,7 @@ export default function QuantityField({
         format={{ maximumFractionDigits: 0 }}
         id={id}
         locale="es-CR"
-        max={MAX_SUPPLY_QUANTITY}
+        max={max}
         min={min}
         onValueChange={onChange}
         required
@@ -59,7 +61,7 @@ export default function QuantityField({
         </NumberFieldGroup>
       </NumberField>
       <FieldError match={invalid}>
-        Escribe un número entero de {formatQuantity(min)} a {formatQuantity(MAX_SUPPLY_QUANTITY)}.
+        Escribe un número entero de {formatQuantity(min)} a {formatQuantity(max)}.
       </FieldError>
     </Field>
   )

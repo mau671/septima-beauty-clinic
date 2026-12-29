@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DEFAULT_MIN_LEAD_MINUTES, DEFAULT_SLOT_MINUTES } from '@septima/shared'
+import { DEFAULT_SLOT_MINUTES } from '@septima/shared'
 import type {
   CalendarExceptionRow,
   OpeningRange,
@@ -20,7 +20,6 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from '#/components/ui/menu.tsx
 import { toastManager } from '#/components/ui/toast.tsx'
 import { errorCopy } from '#/lib/console-copy.ts'
 import { saveSchedule } from '#/lib/console.ts'
-import { formatDuration } from '#/lib/format.ts'
 
 /**
  * El horario de atención del negocio y el de cada profesional, en una grilla
@@ -52,7 +51,6 @@ const WEEKDAY_LABELS: Record<number, string> = {
 const MINUTES_IN_DAY = 1440
 const MAX_SLOT_MINUTES = 120
 const MIN_SLOT_MINUTES = 5
-const MAX_LEAD_MINUTES = 10_080
 const NINE_AM = 9 * 60
 
 type RangeDraft = { opens: string; closes: string }
@@ -62,7 +60,6 @@ type Draft = {
   week: WeekDraft
   /** Los ajustes se editan como texto para poder borrar el campo y volver a escribir. */
   slotMinutes: string
-  leadMinutes: string
 }
 
 function emptyWeek(): WeekDraft {
@@ -87,7 +84,6 @@ function draftOf(
   return {
     week,
     slotMinutes: String(settings.slotMinutes),
-    leadMinutes: String(settings.minLeadMinutes),
   }
 }
 
@@ -150,25 +146,6 @@ function slotExample(value: string): string {
   return `Con ${slot} minutos, un turno puede empezar a las 9:00 o a las ${clockText(NINE_AM + slot)}.`
 }
 
-/** Qué significa la anticipación mínima, con un ejemplo del mismo día. */
-function leadExample(value: string): string {
-  const minutes = Number(value)
-  const lead =
-    Number.isInteger(minutes) && minutes >= 0 && minutes <= MAX_LEAD_MINUTES
-      ? minutes
-      : DEFAULT_MIN_LEAD_MINUTES
-
-  if (lead === 0) {
-    return 'Sin anticipación, una clienta puede reservar para dentro de un rato.'
-  }
-
-  if (lead < MINUTES_IN_DAY) {
-    return `Con ${lead} minutos, a las 9:00 lo más pronto que se puede reservar es a las ${clockText(NINE_AM + lead)}.`
-  }
-
-  return `Con ${lead} minutos, a las 9:00 lo más pronto que se puede reservar es ${formatDuration(lead)} después.`
-}
-
 export default function BusinessSchedule({
   ranges,
   settings,
@@ -223,7 +200,7 @@ export default function BusinessSchedule({
     setWeek({ ...draft.week, [day]: next })
   }
 
-  function setSetting(key: 'slotMinutes' | 'leadMinutes', value: string) {
+  function setSetting(key: 'slotMinutes', value: string) {
     setDrafts((current) => ({
       ...current,
       [active]: { ...current[active], [key]: value },
@@ -277,7 +254,6 @@ export default function BusinessSchedule({
     }
 
     const slot = Number(draft.slotMinutes)
-    const lead = Number(draft.leadMinutes)
 
     if (
       isBusiness &&
@@ -286,11 +262,6 @@ export default function BusinessSchedule({
       setIssue(
         'Los turnos pueden empezar cada 5 a 120 minutos, elige un valor dentro de ese rango.',
       )
-      return
-    }
-
-    if (isBusiness && (!Number.isInteger(lead) || lead < 0 || lead > MAX_LEAD_MINUTES)) {
-      setIssue('La anticipación va de 0 a 7 días, elige un valor dentro de ese rango.')
       return
     }
 
@@ -322,8 +293,8 @@ export default function BusinessSchedule({
         data: {
           userId: owner,
           ranges: rows,
-          // Cómo late la agenda es del negocio, así que no viaja en otro ámbito.
-          settings: isBusiness ? { slotMinutes: slot, minLeadMinutes: lead } : null,
+          // La grilla de los turnos es del negocio, así que no viaja en otro ámbito.
+          settings: isBusiness ? { slotMinutes: slot } : null,
         },
       })
 
@@ -477,21 +448,6 @@ export default function BusinessSchedule({
                 value={draft.slotMinutes}
               />
               <FieldDescription>{slotExample(draft.slotMinutes)}</FieldDescription>
-            </Field>
-            <Field className="sm:max-w-72">
-              <FieldLabel htmlFor="lead-minutes">
-                Con cuánta anticipación se puede reservar
-              </FieldLabel>
-              <Input
-                disabled={!canUpdate}
-                id="lead-minutes"
-                max={MAX_LEAD_MINUTES}
-                min={0}
-                onChange={(event) => setSetting('leadMinutes', event.target.value)}
-                type="number"
-                value={draft.leadMinutes}
-              />
-              <FieldDescription>{leadExample(draft.leadMinutes)}</FieldDescription>
             </Field>
           </div>
         ) : null}

@@ -1,15 +1,14 @@
 import { Hono } from 'hono'
 import { and, asc, eq, gt, isNull, lt } from 'drizzle-orm'
 import {
-  agendaSettings as agendaSettingsTable,
   agendaSlot,
   calendarException,
+  clinic as clinicTable,
   createDb,
   openingRange,
   user,
 } from '@septima/db'
 import {
-  DEFAULT_MIN_LEAD_MINUTES,
   DEFAULT_SLOT_MINUTES,
   calendarExceptionSchema,
   scheduleUpdateSchema,
@@ -19,6 +18,7 @@ import { parseBody } from '../../lib/request'
 import { requirePermission } from '../../middleware/session'
 import type { AppEnv } from '../../env'
 import type { Database } from '@septima/db'
+import type { ScheduleSettings } from '@septima/shared'
 
 /**
  * El horario de atención y lo que se sale de él. Los tramos semanales se
@@ -33,18 +33,18 @@ export const schedule = new Hono<AppEnv>()
 
 const SETTINGS_ID = 'clinic'
 
-/** Cómo late la agenda. Sin fila guardada valen los valores por omisión. */
-async function findSettings(db: Database) {
+/**
+ * Cada cuánto puede empezar un turno. Vive en la fila del centro, junto a las
+ * políticas de cita, y acá solo se lee y se escribe ese dato.
+ */
+async function findSettings(db: Database): Promise<ScheduleSettings> {
   const [row] = await db
-    .select({
-      slotMinutes: agendaSettingsTable.slotMinutes,
-      minLeadMinutes: agendaSettingsTable.minLeadMinutes,
-    })
-    .from(agendaSettingsTable)
-    .where(eq(agendaSettingsTable.id, SETTINGS_ID))
+    .select({ slotMinutes: clinicTable.slotMinutes })
+    .from(clinicTable)
+    .where(eq(clinicTable.id, SETTINGS_ID))
     .limit(1)
 
-  return row ?? { slotMinutes: DEFAULT_SLOT_MINUTES, minLeadMinutes: DEFAULT_MIN_LEAD_MINUTES }
+  return row ?? { slotMinutes: DEFAULT_SLOT_MINUTES }
 }
 
 schedule.get('/', requirePermission({ schedule: ['read'] }), async (c) => {
@@ -80,20 +80,13 @@ schedule.put('/', requirePermission({ schedule: ['update'] }), async (c) => {
   const statements: Array<Parameters<Database['batch']>[0][number]> =
     rows.length === 0 ? [remove] : [remove, db.insert(openingRange).values(rows)]
 
-  // Cómo late la agenda es del negocio, así que solo viaja en su ámbito.
-  if (!owner && body.data.settings) {
-    const current = await findSettings(db)
-    const values = {
-      slotMinutes: body.data.settings.slotMinutes ?? current.slotMinutes,
-      minLeadMinutes: body.data.settings.minLeadMinutes ?? current.minLeadMinutes,
-      updatedAt: new Date(),
-    }
-
+  // La grilla de los turnos es del negocio, así que solo viaja en su ámbito.
+  if (!owner && body.data.settings?.slotMinutes) {
     statements.push(
       db
-        .insert(agendaSettingsTable)
-        .values({ id: SETTINGS_ID, ...values })
-        .onConflictDoUpdate({ target: agendaSettingsTable.id, set: values }),
+        .update(clinicTable)
+        .set({ slotMinutes: body.data.settings.slotMinutes, updatedAt: new Date() })
+        .where(eq(clinicTable.id, SETTINGS_ID)),
     )
   }
 

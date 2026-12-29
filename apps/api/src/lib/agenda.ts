@@ -1,14 +1,14 @@
 import { and, asc, eq, gt, inArray, lt } from 'drizzle-orm'
 import {
-  agendaSettings as agendaSettingsTable,
   appointment,
   calendarException,
+  clinic as clinicTable,
   openingRange,
   user,
 } from '@septima/db'
 import {
   ACTIVE_APPOINTMENT_STATUS,
-  DEFAULT_MIN_LEAD_MINUTES,
+  DEFAULT_MIN_ADVANCE_MINUTES,
   DEFAULT_SLOT_MINUTES,
   dayInCostaRica,
 } from '@septima/shared'
@@ -94,23 +94,31 @@ export type AgendaException = Interval & {
 
 /** Lo que hace falta para dibujar un día: cómo late la agenda, sus tramos y sus excepciones. */
 export type AgendaSnapshot = {
-  settings: ScheduleSettings
+  settings: AgendaSettings
   ranges: Array<AgendaRange>
   exceptions: Array<AgendaException>
 }
 
-/** Cómo late la agenda. Sin fila guardada valen los valores por omisión. */
-export async function readSettings(db: Database): Promise<ScheduleSettings> {
+/**
+ * Cómo late la agenda, que son dos datos del centro: la grilla de los turnos y
+ * la anticipación con la que se puede reservar. Van juntos porque la agenda los
+ * necesita juntos, aunque cada uno se edite en su pantalla.
+ */
+export type AgendaSettings = ScheduleSettings & { minAdvanceMinutes: number }
+
+export async function readSettings(db: Database): Promise<AgendaSettings> {
   const [row] = await db
     .select({
-      slotMinutes: agendaSettingsTable.slotMinutes,
-      minLeadMinutes: agendaSettingsTable.minLeadMinutes,
+      slotMinutes: clinicTable.slotMinutes,
+      minAdvanceMinutes: clinicTable.minAdvanceMinutes,
     })
-    .from(agendaSettingsTable)
-    .where(eq(agendaSettingsTable.id, SETTINGS_ID))
+    .from(clinicTable)
+    .where(eq(clinicTable.id, SETTINGS_ID))
     .limit(1)
 
-  return row ?? { slotMinutes: DEFAULT_SLOT_MINUTES, minLeadMinutes: DEFAULT_MIN_LEAD_MINUTES }
+  return (
+    row ?? { slotMinutes: DEFAULT_SLOT_MINUTES, minAdvanceMinutes: DEFAULT_MIN_ADVANCE_MINUTES }
+  )
 }
 
 /**
@@ -401,7 +409,7 @@ export function startViolation({
     return override ? null : 'override_required'
   }
 
-  const limit = now.getTime() + snapshot.settings.minLeadMinutes * MINUTE_MS
+  const limit = now.getTime() + snapshot.settings.minAdvanceMinutes * MINUTE_MS
 
   if (startsAt.getTime() < limit) {
     return allowed('too_soon')

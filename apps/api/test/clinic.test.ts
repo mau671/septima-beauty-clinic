@@ -5,10 +5,18 @@ import { beforeAll, expect, it } from 'vitest'
 const API = 'http://localhost:8788/api/v1'
 const WEB_ORIGIN = 'http://localhost:3000'
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
-const TEXTS = { slogan: 'Belleza consciente', mission: 'Cuidar', vision: 'Crecer' }
+const TEXTS = {
+  sloganDoc: paragraph('Belleza consciente', { bold: true }),
+  missionDoc: paragraph('Cuidar'),
+  visionDoc: paragraph('Crecer'),
+}
 
 let owner = ''
 let staff = ''
+
+function paragraph(text: string, marks: object = {}) {
+  return [{ type: 'p', children: [{ text, ...marks }] }]
+}
 
 function request(cookie: string, path: string, method = 'GET', body?: BodyInit) {
   const headers = new Headers({ origin: WEB_ORIGIN, cookie })
@@ -67,22 +75,22 @@ beforeAll(async () => {
 })
 
 it('guarda los textos y las fotos en orden, y cualquiera los lee', async () => {
-  expect(await read()).toEqual({ data: null })
-
   const first = await uploadPhoto('Faciales')
   const second = await uploadPhoto('Masajes')
 
   expect((await save({ heroPhotos: [first, second] })).status).toBe(200)
-  expect((await save({ heroPhotos: [second, first], vision: '' })).status).toBe(200)
+  expect((await save({ heroPhotos: [second, first], visionDoc: paragraph('') })).status).toBe(200)
   expect(await read()).toEqual({
-    data: {
-      ...TEXTS,
-      vision: '',
-      sloganDoc: null,
-      missionDoc: null,
-      visionDoc: null,
-      heroPhotos: [second, first],
-    },
+    data: { ...TEXTS, visionDoc: paragraph(''), heroPhotos: [second, first] },
+  })
+})
+
+it('lee con formato lo que se guardó solo como texto', async () => {
+  await save({})
+  await env.DB.prepare('UPDATE clinic SET sloganDoc = NULL').run()
+
+  expect(await read()).toEqual({
+    data: { ...TEXTS, sloganDoc: paragraph('Belleza consciente'), heroPhotos: [] },
   })
 })
 
@@ -101,8 +109,10 @@ it('rechaza datos y archivos inválidos sin cambiar lo guardado', async () => {
   await save({})
   const photo = await uploadPhoto('Foto')
   const invalid = [
-    { slogan: ' ' },
-    { mission: 'x'.repeat(301) },
+    { sloganDoc: paragraph(' ') },
+    { sloganDoc: paragraph('x'.repeat(121)) },
+    { missionDoc: paragraph('x'.repeat(301)) },
+    { visionDoc: [{ type: 'script', children: [{ text: 'x' }] }] },
     { heroPhotos: [photo, photo] },
     { heroPhotos: [{ ...photo, label: '' }] },
     { heroPhotos: [{ ...photo, imageKey: crypto.randomUUID() }] },
@@ -114,13 +124,70 @@ it('rechaza datos y archivos inválidos sin cambiar lo guardado', async () => {
 
   expect((await upload(owner, 'no es una imagen')).status).toBe(400)
   expect((await request(owner, '/clinic/images', 'POST', '{}')).status).toBe(400)
-  expect(await read()).toEqual({
-    data: { ...TEXTS, sloganDoc: null, missionDoc: null, visionDoc: null, heroPhotos: [] },
-  })
+  expect(await read()).toEqual({ data: { ...TEXTS, heroPhotos: [] } })
 })
 
 it('solo deja cambiarla a quien puede editar el contenido', async () => {
   expect((await save({}, '')).status).toBe(401)
   expect((await save({}, staff)).status).toBe(403)
   expect((await upload(staff, PNG)).status).toBe(403)
+})
+
+const SETTINGS = {
+  name: 'Séptima',
+  nameRest: 'Beauty Clinic',
+  about: 'Un espacio de bienestar.',
+  place: 'Heredia centro',
+  address: '100 m norte del parque',
+  whatsapp: '50688887777',
+  instagram: 'https://www.instagram.com/septima_beauty_clinic',
+  minAdvanceMinutes: 60,
+  cancelHours: 48,
+}
+
+function saveSettings(content: object, cookie = owner) {
+  return request(cookie, '/clinic/settings', 'PUT', JSON.stringify({ ...SETTINGS, ...content }))
+}
+
+async function readSettings() {
+  return (await request('', '/clinic/settings')).json()
+}
+
+it('parte con las políticas de siempre y guarda las nuevas con su responsable', async () => {
+  expect(await readSettings()).toMatchObject({ data: { minAdvanceMinutes: 30, cancelHours: 24 } })
+
+  await save({})
+  const home = await read()
+
+  expect((await saveSettings({})).status).toBe(200)
+  expect(await readSettings()).toEqual({ data: SETTINGS })
+  expect(await read()).toEqual(home)
+  expect(await env.DB.prepare('SELECT userName FROM clinic').first('userName')).toBe(
+    'Prueba de portada',
+  )
+})
+
+it('rechaza una configuración inválida sin cambiar ningún valor', async () => {
+  await saveSettings({})
+  const invalid = [
+    { address: ' ' },
+    { whatsapp: '506ABC87777' },
+    { whatsapp: '88887777' },
+    { instagram: 'https://example.com/septima' },
+    { minAdvanceMinutes: -1 },
+    { cancelHours: -1 },
+    { cancelHours: 1.5 },
+  ]
+
+  for (const content of invalid) {
+    expect((await saveSettings({ name: 'Otro', ...content })).status).toBe(400)
+  }
+
+  expect(await readSettings()).toEqual({ data: SETTINGS })
+  expect((await saveSettings({ whatsapp: null, instagram: null })).status).toBe(200)
+})
+
+it('solo la propietaria cambia la configuración', async () => {
+  expect((await saveSettings({}, '')).status).toBe(401)
+  expect((await saveSettings({}, staff)).status).toBe(403)
 })

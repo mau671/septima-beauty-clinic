@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "8bebd6e2-c28d-4fa7-82ee-fb1509443aa7",
+  "id": "481b6a62-9275-4f25-9f0e-dc53a59d3bb6",
   "prevId": "3506226a-80a5-4d0e-96e5-d00df86f42b1",
   "tables": {
     "account": {
@@ -118,357 +118,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
-    },
-    "agendaSlot": {
-      "name": "agendaSlot",
-      "columns": {
-        "professionalId": {
-          "name": "professionalId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "startsAt": {
-          "name": "startsAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "appointmentId": {
-          "name": "appointmentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "exceptionId": {
-          "name": "exceptionId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "agendaSlot_professionalId_user_id_fk": {
-          "name": "agendaSlot_professionalId_user_id_fk",
-          "tableFrom": "agendaSlot",
-          "tableTo": "user",
-          "columnsFrom": [
-            "professionalId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "agendaSlot_appointmentId_appointment_id_fk": {
-          "name": "agendaSlot_appointmentId_appointment_id_fk",
-          "tableFrom": "agendaSlot",
-          "tableTo": "appointment",
-          "columnsFrom": [
-            "appointmentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "agendaSlot_exceptionId_calendarException_id_fk": {
-          "name": "agendaSlot_exceptionId_calendarException_id_fk",
-          "tableFrom": "agendaSlot",
-          "tableTo": "calendarException",
-          "columnsFrom": [
-            "exceptionId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "agendaSlot_professionalId_startsAt_pk": {
-          "columns": [
-            "professionalId",
-            "startsAt"
-          ],
-          "name": "agendaSlot_professionalId_startsAt_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "appointment": {
-      "name": "appointment",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "clientId": {
-          "name": "clientId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "serviceId": {
-          "name": "serviceId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "professionalId": {
-          "name": "professionalId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "startsAt": {
-          "name": "startsAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "endsAt": {
-          "name": "endsAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'scheduled'"
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "serviceName": {
-          "name": "serviceName",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "durationMinutes": {
-          "name": "durationMinutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "priceCents": {
-          "name": "priceCents",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "userName": {
-          "name": "userName",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "appointment_professional": {
-          "name": "appointment_professional",
-          "columns": [
-            "professionalId",
-            "startsAt"
-          ],
-          "isUnique": false
-        },
-        "appointment_client": {
-          "name": "appointment_client",
-          "columns": [
-            "clientId",
-            "startsAt"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "appointment_clientId_client_id_fk": {
-          "name": "appointment_clientId_client_id_fk",
-          "tableFrom": "appointment",
-          "tableTo": "client",
-          "columnsFrom": [
-            "clientId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "appointment_serviceId_service_id_fk": {
-          "name": "appointment_serviceId_service_id_fk",
-          "tableFrom": "appointment",
-          "tableTo": "service",
-          "columnsFrom": [
-            "serviceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "appointment_professionalId_user_id_fk": {
-          "name": "appointment_professionalId_user_id_fk",
-          "tableFrom": "appointment",
-          "tableTo": "user",
-          "columnsFrom": [
-            "professionalId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "appointment_order": {
-          "name": "appointment_order",
-          "value": "startsAt < endsAt"
-        }
-      }
-    },
-    "calendarException": {
-      "name": "calendarException",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "userId": {
-          "name": "userId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "startsAt": {
-          "name": "startsAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "endsAt": {
-          "name": "endsAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "reason": {
-          "name": "reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "userName": {
-          "name": "userName",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "calendarException_window": {
-          "name": "calendarException_window",
-          "columns": [
-            "userId",
-            "startsAt"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "calendarException_userId_user_id_fk": {
-          "name": "calendarException_userId_user_id_fk",
-          "tableFrom": "calendarException",
-          "tableTo": "user",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "calendarException_order": {
-          "name": "calendarException_order",
-          "value": "startsAt < endsAt"
-        }
-      }
     },
     "client": {
       "name": "client",
@@ -619,6 +268,76 @@
           "notNull": true,
           "autoincrement": false
         },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "nameRest": {
+          "name": "nameRest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "about": {
+          "name": "about",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "place": {
+          "name": "place",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "whatsapp": {
+          "name": "whatsapp",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "instagram": {
+          "name": "instagram",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "minAdvanceMinutes": {
+          "name": "minAdvanceMinutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 30
+        },
+        "cancelHours": {
+          "name": "cancelHours",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 24
+        },
         "userName": {
           "name": "userName",
           "type": "text",
@@ -639,283 +358,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
-    },
-    "openingRange": {
-      "name": "openingRange",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "userId": {
-          "name": "userId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "weekday": {
-          "name": "weekday",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "opens": {
-          "name": "opens",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "closes": {
-          "name": "closes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "openingRange_owner_unique": {
-          "name": "openingRange_owner_unique",
-          "columns": [
-            "userId",
-            "weekday",
-            "opens"
-          ],
-          "isUnique": true
-        },
-        "openingRange_clinic_unique": {
-          "name": "openingRange_clinic_unique",
-          "columns": [
-            "weekday",
-            "opens"
-          ],
-          "isUnique": true,
-          "where": "userId is null"
-        }
-      },
-      "foreignKeys": {
-        "openingRange_userId_user_id_fk": {
-          "name": "openingRange_userId_user_id_fk",
-          "tableFrom": "openingRange",
-          "tableTo": "user",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "openingRange_order": {
-          "name": "openingRange_order",
-          "value": "opens < closes"
-        }
-      }
-    },
-    "payment": {
-      "name": "payment",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "method": {
-          "name": "method",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "reference": {
-          "name": "reference",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "paidAt": {
-          "name": "paidAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "takenById": {
-          "name": "takenById",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "takenByName": {
-          "name": "takenByName",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "voidedAt": {
-          "name": "voidedAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "voidedReason": {
-          "name": "voidedReason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "payment_paid": {
-          "name": "payment_paid",
-          "columns": [
-            "paidAt"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "payment_takenById_user_id_fk": {
-          "name": "payment_takenById_user_id_fk",
-          "tableFrom": "payment",
-          "tableTo": "user",
-          "columnsFrom": [
-            "takenById"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "paymentLine": {
-      "name": "paymentLine",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "paymentId": {
-          "name": "paymentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "appointmentId": {
-          "name": "appointmentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "concept": {
-          "name": "concept",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "amountCents": {
-          "name": "amountCents",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "paymentLine_payment": {
-          "name": "paymentLine_payment",
-          "columns": [
-            "paymentId"
-          ],
-          "isUnique": false
-        },
-        "paymentLine_appointment": {
-          "name": "paymentLine_appointment",
-          "columns": [
-            "appointmentId"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "paymentLine_paymentId_payment_id_fk": {
-          "name": "paymentLine_paymentId_payment_id_fk",
-          "tableFrom": "paymentLine",
-          "tableTo": "payment",
-          "columnsFrom": [
-            "paymentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "paymentLine_appointmentId_appointment_id_fk": {
-          "name": "paymentLine_appointmentId_appointment_id_fk",
-          "tableFrom": "paymentLine",
-          "tableTo": "appointment",
-          "columnsFrom": [
-            "appointmentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "paymentLine_amount": {
-          "name": "paymentLine_amount",
-          "value": "amountCents > 0"
-        }
-      }
     },
     "post": {
       "name": "post",

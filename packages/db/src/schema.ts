@@ -17,7 +17,7 @@ import {
   REVIEW_STATUS,
   SUPPLY_MOVEMENT_KINDS,
 } from '@septima/shared'
-import type { HeroPhoto } from '@septima/shared'
+import type { HeroPhoto, RichTextValue } from '@septima/shared'
 
 /**
  * Tablas de Better Auth. Los nombres de columna siguen la convención de la
@@ -187,18 +187,30 @@ export const post = sqliteTable(
   (table) => [index('post_kind_status').on(table.kind, table.status)],
 )
 
-/** Los textos y las fotos del centro. Es una sola fila, porque hay un solo centro. */
+/** Todo lo que se configura del centro. Es una sola fila, porque hay un solo centro. */
 export const clinic = sqliteTable('clinic', {
   id: text('id').primaryKey(),
   slogan: text('slogan').notNull(),
   mission: text('mission').notNull(),
   vision: text('vision').notNull(),
-  // El documento con formato. El texto de arriba se deriva de acá al guardar.
-  sloganDoc: text('sloganDoc', { mode: 'json' }),
-  missionDoc: text('missionDoc', { mode: 'json' }),
-  visionDoc: text('visionDoc', { mode: 'json' }),
+  // El documento con formato. La API deriva de acá el texto de arriba al guardar.
+  sloganDoc: text('sloganDoc', { mode: 'json' }).$type<RichTextValue>(),
+  missionDoc: text('missionDoc', { mode: 'json' }).$type<RichTextValue>(),
+  visionDoc: text('visionDoc', { mode: 'json' }).$type<RichTextValue>(),
   // Van juntas y en orden, porque siempre se leen y se guardan todas a la vez.
   heroPhotos: text('heroPhotos', { mode: 'json' }).$type<Array<HeroPhoto>>().notNull(),
+  // SQLite exige un valor por defecto al agregar columnas; los reales los pone la migración 0016.
+  name: text('name').notNull().default(''),
+  nameRest: text('nameRest').notNull().default(''),
+  about: text('about').notNull().default(''),
+  place: text('place').notNull().default(''),
+  address: text('address').notNull().default(''),
+  whatsapp: text('whatsapp'),
+  instagram: text('instagram'),
+  minAdvanceMinutes: integer('minAdvanceMinutes').notNull().default(30),
+  cancelHours: integer('cancelHours').notNull().default(24),
+  // Cada cuánto puede empezar un turno: con 15, la agenda ofrece las 9:00 y las 9:15.
+  slotMinutes: integer('slotMinutes').notNull().default(15),
   userName: text('userName').notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
 })
@@ -351,20 +363,6 @@ export const schema = {
   rolePermission,
   rateLimit,
 }
-
-/**
- * Cómo late la agenda: cada cuánto puede empezar un turno y con cuánta
- * anticipación se reserva. Una sola fila, aparte de la portada, porque existe
- * desde el primer día y la portada solo existe cuando la propietaria la guarda.
- */
-export const agendaSettings = sqliteTable('agendaSettings', {
-  id: text('id').primaryKey(),
-  slotMinutes: integer('slotMinutes').notNull().default(15),
-  minLeadMinutes: integer('minLeadMinutes').notNull().default(30),
-  updatedAt: integer('updatedAt', { mode: 'timestamp' })
-    .notNull()
-    .$defaultFn(() => new Date()),
-})
 
 /**
  * Los tramos del horario semanal. Sin `userId` valen para el negocio entero y

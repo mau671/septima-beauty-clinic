@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
-import { DEFAULT_MIN_LEAD_MINUTES, DEFAULT_SLOT_MINUTES } from '@septima/shared'
+import { DEFAULT_MIN_ADVANCE_MINUTES, DEFAULT_SLOT_MINUTES } from '@septima/shared'
 import type {
   AppointmentCreate,
   AppointmentRow,
@@ -112,9 +112,10 @@ function AppointmentsPage() {
   const agenda = appointments.filter((item) => item.status !== 'cancelled')
   const services = result.ok ? result.data.services : []
   const professionals = result.ok ? result.data.professionals : []
-  const settings = result.ok
-    ? result.data.settings
-    : { slotMinutes: DEFAULT_SLOT_MINUTES, minLeadMinutes: DEFAULT_MIN_LEAD_MINUTES }
+  const settings = {
+    slotMinutes: result.ok ? result.data.settings.slotMinutes : DEFAULT_SLOT_MINUTES,
+    minAdvanceMinutes: result.ok ? result.data.minAdvanceMinutes : DEFAULT_MIN_ADVANCE_MINUTES,
+  }
   const opened = appointments.find((item) => item.id === openId) ?? null
   const professionalItems = [
     { value: ALL_PROFESSIONALS, label: 'Todas las profesionales' },

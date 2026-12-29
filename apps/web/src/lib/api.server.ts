@@ -7,6 +7,7 @@ import {
   clientDuplicateSchema,
   clientListSchema,
   clientsReportSchema,
+  clinicSettingsResponseSchema,
   homeContentResponseSchema,
   imageUploadSchema,
   paymentListSchema,
@@ -44,6 +45,7 @@ import type {
   PaymentRow,
   PermissionCatalog,
   Post,
+  ClinicSettings,
   HomeContent,
   PostKind,
   ReportPeriod,
@@ -828,6 +830,18 @@ export async function readHomeContent(): Promise<ApiResult<HomeContent | null>> 
 
 export async function saveHomeContent(content: HomeContent): Promise<ApiResult<null>> {
   const response = await apiFetchSafe('/api/v1/clinic', withSessionJson('PUT', content))
+
+  return response?.ok ? { ok: true, data: null } : readError(response)
+}
+
+export async function readClinicSettings(): Promise<ApiResult<ClinicSettings>> {
+  const result = await fetchParsed('/api/v1/clinic/settings', clinicSettingsResponseSchema, {})
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function saveClinicSettings(settings: ClinicSettings): Promise<ApiResult<null>> {
+  const response = await apiFetchSafe('/api/v1/clinic/settings', withSessionJson('PUT', settings))
 
   return response?.ok ? { ok: true, data: null } : readError(response)
 }

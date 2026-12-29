@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import type { HomeContent, RichTextValue } from '@septima/shared'
-import { richTextFromPlainText, richTextToPlainText } from '@septima/shared'
+import { MAX_PURPOSE_LENGTH, MAX_SLOGAN_LENGTH, richTextFits } from '@septima/shared'
 import ActionButton from '#/components/console/ActionButton.tsx'
 import ErrorAlert from '#/components/console/ErrorAlert.tsx'
 import PhotoListField from '#/components/console/PhotoListField.tsx'
 import type { PhotoDraft } from '#/components/console/PhotoListField.tsx'
-import RichTextEditor from '#/components/rich-text/RichTextEditor.tsx'
+import RichTextField from '#/components/console/RichTextField.tsx'
 import { Button } from '#/components/ui/button.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
 import { toastManager } from '#/components/ui/toast.tsx'
 import { saveHomeContent } from '#/lib/console.ts'
 import { heroPhotoUrl } from '#/lib/format.ts'
@@ -16,8 +15,7 @@ import { heroPhotoUrl } from '#/lib/format.ts'
 /**
  * Los textos y las fotos que se ven al entrar al sitio. Los tres textos usan el
  * mismo editor del panel: el eslogan como título y la misión y la visión como
- * cuerpo. Al guardar viajan el documento y su texto plano, que es el que lee la
- * portada.
+ * cuerpo.
  */
 export default function HomeContentForm({
   content,
@@ -27,15 +25,9 @@ export default function HomeContentForm({
   canSave: boolean
 }) {
   const router = useRouter()
-  const [slogan, setSlogan] = useState<RichTextValue>(
-    () => content.sloganDoc ?? richTextFromPlainText(content.slogan),
-  )
-  const [mission, setMission] = useState<RichTextValue>(
-    () => content.missionDoc ?? richTextFromPlainText(content.mission),
-  )
-  const [vision, setVision] = useState<RichTextValue>(
-    () => content.visionDoc ?? richTextFromPlainText(content.vision),
-  )
+  const [slogan, setSlogan] = useState<RichTextValue>(content.sloganDoc)
+  const [mission, setMission] = useState<RichTextValue>(content.missionDoc)
+  const [vision, setVision] = useState<RichTextValue>(content.visionDoc)
   const [photos, setPhotos] = useState<Array<PhotoDraft>>(() =>
     content.heroPhotos.map(({ imageKey, label }) => ({
       id: imageKey,
@@ -55,21 +47,26 @@ export default function HomeContentForm({
   const [pending, setPending] = useState(false)
   const uploading = photos.some((photo) => photo.status === 'uploading')
   const disabled = !canSave || pending || uploading
-  const readOnly = canSave ? undefined : 'pointer-events-none opacity-64'
+  const isValid =
+    richTextFits(slogan, MAX_SLOGAN_LENGTH, 1) &&
+    richTextFits(mission, MAX_PURPOSE_LENGTH) &&
+    richTextFits(vision, MAX_PURPOSE_LENGTH)
 
   async function save() {
+    if (photos.some((photo) => photo.status === 'error')) {
+      setError('failed_photo')
+      return
+    }
+
     setPending(true)
     setError(null)
 
     try {
-      // Las fotos se suben al agregarlas, así que acá solo viajan las que salieron.
+      // Las fotos ya se subieron al agregarlas, así que acá solo viajan sus nombres.
       const uploaded = photos.flatMap(({ key, label }) => (key ? [{ imageKey: key, label }] : []))
 
       const result = await saveHomeContent({
         data: {
-          slogan: richTextToPlainText(slogan),
-          mission: richTextToPlainText(mission),
-          vision: richTextToPlainText(vision),
           sloganDoc: slogan,
           missionDoc: mission,
           visionDoc: vision,
@@ -103,7 +100,7 @@ export default function HomeContentForm({
           Previsualizar
         </Button>
         {canSave ? (
-          <ActionButton loading={pending} type="submit">
+          <ActionButton disabled={!isValid || uploading} loading={pending} type="submit">
             Guardar cambios
           </ActionButton>
         ) : null}
@@ -111,37 +108,31 @@ export default function HomeContentForm({
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
-          <Field>
-            <FieldLabel htmlFor="home-slogan">Eslogan</FieldLabel>
-            <RichTextEditor
-              ariaLabel="Eslogan de la portada"
-              className={readOnly}
-              defaultValue={slogan}
-              onChange={setSlogan}
-              placeholder="Tratamiento antiedad"
-              profile="title"
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="home-mission">Misión</FieldLabel>
-            <RichTextEditor
-              ariaLabel="Misión de la portada"
-              className={readOnly}
-              defaultValue={mission}
-              onChange={setMission}
-            />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="home-vision">Visión</FieldLabel>
-            <RichTextEditor
-              ariaLabel="Visión de la portada"
-              className={readOnly}
-              defaultValue={vision}
-              onChange={setVision}
-            />
-          </Field>
+          <RichTextField
+            disabled={!canSave}
+            label="Eslogan"
+            max={MAX_SLOGAN_LENGTH}
+            onChange={setSlogan}
+            placeholder="Escribe el eslogan para poder guardar"
+            profile="title"
+            value={slogan}
+          />
+          <RichTextField
+            disabled={!canSave}
+            label="Misión"
+            max={MAX_PURPOSE_LENGTH}
+            onChange={setMission}
+            placeholder="Si la dejas vacía, no se muestra en el sitio"
+            value={mission}
+          />
+          <RichTextField
+            disabled={!canSave}
+            label="Visión"
+            max={MAX_PURPOSE_LENGTH}
+            onChange={setVision}
+            placeholder="Si la dejas vacía, no se muestra en el sitio"
+            value={vision}
+          />
         </div>
 
         <PhotoListField

@@ -1,4 +1,10 @@
-import { dayInCostaRica, serviceCategorySlug, storefrontSchema } from '@septima/shared'
+import {
+  dayInCostaRica,
+  richTextFromPlainText,
+  richTextIsEmpty,
+  serviceCategorySlug,
+  storefrontSchema,
+} from '@septima/shared'
 import type {
   CatalogItem,
   Clinic,
@@ -6,21 +12,28 @@ import type {
   Post,
   PublicReview,
   Review,
+  RichTextValue,
   Service,
   Storefront,
 } from '@septima/shared'
 import demo from '#/content/demo/storefront.json'
 import { heroPhotoUrl, postImageUrl } from './format.ts'
-import { listPublicPosts, listReviews, listServices, readHomeContent } from './api.server.ts'
+import {
+  listPublicPosts,
+  listReviews,
+  listServices,
+  readClinicSettings,
+  readHomeContent,
+} from './api.server.ts'
 
 // Se valida al arrancar con el mismo esquema que usará la API.
 const DEMO: Storefront = storefrontSchema.parse(demo)
 
 /** Lo que se ve hasta que la propietaria guarda la portada por primera vez. */
 export const DEFAULT_HOME_CONTENT: HomeContent = {
-  slogan: DEMO.clinic.slogan,
-  mission: '',
-  vision: '',
+  sloganDoc: richTextFromPlainText(DEMO.clinic.slogan),
+  missionDoc: richTextFromPlainText(''),
+  visionDoc: richTextFromPlainText(''),
   heroPhotos: [],
 }
 
@@ -68,8 +81,9 @@ export type NewsItem = {
 }
 export type FaqItem = Pick<Post, 'id' | 'title' | 'body'>
 export type LandingData = Omit<Storefront, 'catalog' | 'clinic'> & {
-  mission: string
-  vision: string
+  slogan: RichTextValue
+  mission: RichTextValue | null
+  vision: RichTextValue | null
   news: Array<NewsItem>
   faqs: Array<FaqItem>
 }
@@ -77,11 +91,28 @@ export type CatalogData = Pick<Storefront, 'catalog' | 'categories'> & {
   servicesUnavailable: boolean
 }
 
-// La API solo guarda el eslogan: el resto sale de la demo.
+// Lo que se configura en la consola manda; el resto, como el horario, sale de la demo.
 export async function readClinic(): Promise<Clinic> {
-  const { slogan } = await readHome()
+  const result = await readClinicSettings()
 
-  return { ...DEMO.clinic, slogan }
+  if (!result.ok) {
+    return DEMO.clinic
+  }
+
+  const { name, nameRest, about, place, address, whatsapp, instagram } = result.data
+  const user = instagram && new URL(instagram).pathname.split('/')[1]
+
+  return {
+    ...DEMO.clinic,
+    name,
+    nameRest,
+    about,
+    place,
+    address,
+    whatsapp,
+    instagram,
+    instagramHandle: user ? `@${user}` : null,
+  }
 }
 
 // Las categorías del catálogo: la cabecera las usa para el menú.
@@ -117,8 +148,9 @@ export async function readLanding(): Promise<LandingData> {
 
   return {
     ...landing,
-    mission: home.mission,
-    vision: home.vision,
+    slogan: home.sloganDoc,
+    mission: richTextIsEmpty(home.missionDoc) ? null : home.missionDoc,
+    vision: richTextIsEmpty(home.visionDoc) ? null : home.visionDoc,
     heroSlides:
       home.heroPhotos.length > 0
         ? home.heroPhotos.map(({ imageKey, label }) => ({ label, image: heroPhotoUrl(imageKey) }))

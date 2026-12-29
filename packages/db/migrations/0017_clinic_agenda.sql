@@ -85,4 +85,5 @@ CREATE TABLE `paymentLine` (
 );
 --> statement-breakpoint
 CREATE INDEX `paymentLine_payment` ON `paymentLine` (`paymentId`);--> statement-breakpoint
-CREATE INDEX `paymentLine_appointment` ON `paymentLine` (`appointmentId`);
+CREATE INDEX `paymentLine_appointment` ON `paymentLine` (`appointmentId`);--> statement-breakpoint
+ALTER TABLE `clinic` ADD `slotMinutes` integer DEFAULT 15 NOT NULL;

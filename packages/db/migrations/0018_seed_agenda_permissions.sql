@@ -1,5 +1,6 @@
--- La agenda y la caja para quien atiende, y el permiso de agendar fuera de
--- horario solo para la propietaria, que es quien lo hace de forma extraordinaria.
+-- La agenda y la caja para quien atiende, y los dos permisos que solo tiene la
+-- propietaria: agendar fuera de horario, que es lo que hace de forma
+-- extraordinaria, y anular un cobro.
 INSERT OR IGNORE INTO `rolePermission` (`roleSlug`, `resource`, `action`)
 SELECT `slug`, 'schedule', 'read' FROM `role` WHERE `slug` IN ('owner', 'staff');
 

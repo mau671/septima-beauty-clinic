@@ -23,7 +23,7 @@ type OpeningRange = {
   closes: string
 }
 type Weekday = { weekday: number; opens: string; closes: string }
-type Settings = { slotMinutes: number; minLeadMinutes: number }
+type Settings = { slotMinutes: number }
 type ScheduleBody = { data: { ranges: Array<OpeningRange>; settings: Settings } }
 type ExceptionRow = {
   id: string
@@ -113,6 +113,26 @@ async function settingsOf() {
   return (await schedule()).settings
 }
 
+type Policies = {
+  name: string
+  nameRest: string
+  about: string
+  place: string
+  address: string
+  whatsapp: string | null
+  instagram: string | null
+  minAdvanceMinutes: number
+  cancelHours: number
+}
+
+/** Las políticas del centro, que es donde vive la anticipación de la agenda. */
+async function policiesOf() {
+  const response = await request(owner, '/clinic/settings')
+  expect(response.status).toBe(200)
+
+  return (await response.json<{ data: Policies }>()).data
+}
+
 async function exceptionsIn(day: string) {
   const from = at(day, '00:00').toISOString()
   const to = at(day, '23:59').toISOString()
@@ -156,18 +176,22 @@ beforeAll(async () => {
 beforeEach(async () => {
   // Los tramos del bloqueo se van con su excepción, pero se borran primero para
   // no depender del orden en que D1 resuelve las claves foráneas.
-  for (const table of ['agendaSlot', 'calendarException', 'openingRange', 'agendaSettings']) {
+  for (const table of ['agendaSlot', 'calendarException', 'openingRange']) {
     await env.DB.prepare(`DELETE FROM ${table}`).run()
   }
+
+  // Cómo late la agenda vive en la fila del centro, junto a sus políticas, así
+  // que se vuelve a lo que trae el despliegue antes de cada prueba.
+  await env.DB.prepare('UPDATE clinic SET slotMinutes = 15, minAdvanceMinutes = 30').run()
 })
 
 it('lee el horario vacío con los ajustes por omisión', async () => {
   const response = await request(owner, '/schedule')
 
   expect(response.status).toBe(200)
-  // Sin fila guardada la agenda late cada 15 minutos y pide media hora de aviso.
+  // Sin nada guardado, la agenda late cada 15 minutos.
   expect(await response.json()).toEqual({
-    data: { ranges: [], settings: { slotMinutes: 15, minLeadMinutes: 30 } },
+    data: { ranges: [], settings: { slotMinutes: 15 } },
   })
 })
 
@@ -203,7 +227,7 @@ it('guarda la semana de una profesional sin tocar la del negocio', async () => {
   expect(response.status).toBe(200)
   expect(await weekOf(null)).toEqual([{ weekday: 1, opens: '09:00', closes: '13:00' }])
   expect(await weekOf(staffId)).toEqual([{ weekday: 3, opens: '14:00', closes: '19:00' }])
-  expect(await settingsOf()).toEqual({ slotMinutes: 20, minLeadMinutes: 30 })
+  expect(await settingsOf()).toEqual({ slotMinutes: 20 })
 })
 
 it('rechaza un tramo que cierra antes de abrir o que no dura nada', async () => {
@@ -223,37 +247,46 @@ it('rechaza un tramo que cierra antes de abrir o que no dura nada', async () => 
   expect(await weekOf(null)).toEqual([])
 })
 
-it('guarda los ajustes del negocio y los conserva al cambiar la semana', async () => {
+it('guarda la grilla de los turnos y la conserva al cambiar la semana', async () => {
   const response = await request(owner, '/schedule', 'PUT', {
     ranges: [],
-    settings: { slotMinutes: 20, minLeadMinutes: 45 },
+    settings: { slotMinutes: 20 },
   })
 
   expect(response.status).toBe(200)
-  expect(await settingsOf()).toEqual({ slotMinutes: 20, minLeadMinutes: 45 })
+  expect(await settingsOf()).toEqual({ slotMinutes: 20 })
 
-  // Mandar un solo ajuste no reinicia el otro.
-  await request(owner, '/schedule', 'PUT', { ranges: [], settings: { slotMinutes: 30 } })
-  expect(await settingsOf()).toEqual({ slotMinutes: 30, minLeadMinutes: 45 })
-
-  // Cambiar la semana sin ajustes tampoco los toca.
+  // Cambiar la semana sin ajustes no la toca.
   await request(owner, '/schedule', 'PUT', {
     ranges: [{ weekday: 2, opens: '09:00', closes: '10:00' }],
   })
-  expect(await settingsOf()).toEqual({ slotMinutes: 30, minLeadMinutes: 45 })
+  expect(await settingsOf()).toEqual({ slotMinutes: 20 })
 
-  for (const invalid of [
-    { slotMinutes: 4 },
-    { slotMinutes: 121 },
-    { minLeadMinutes: -1 },
-    { minLeadMinutes: 10_081 },
-  ]) {
+  for (const invalid of [{ slotMinutes: 4 }, { slotMinutes: 121 }]) {
     const rejected = await request(owner, '/schedule', 'PUT', { ranges: [], settings: invalid })
 
     expect(rejected.status).toBe(400)
   }
 
-  expect(await settingsOf()).toEqual({ slotMinutes: 30, minLeadMinutes: 45 })
+  expect(await settingsOf()).toEqual({ slotMinutes: 20 })
+
+  // La anticipación se guarda con las políticas del centro, no con el horario.
+  const policies = await request(owner, '/clinic/settings', 'PUT', {
+    ...(await policiesOf()),
+    minAdvanceMinutes: 45,
+  })
+
+  expect(policies.status).toBe(200)
+  expect((await policiesOf()).minAdvanceMinutes).toBe(45)
+})
+
+it('rechaza una anticipación que se sale de los días que admite', async () => {
+  const rejected = await request(owner, '/clinic/settings', 'PUT', {
+    ...(await policiesOf()),
+    minAdvanceMinutes: -1,
+  })
+
+  expect(rejected.status).toBe(400)
 })
 
 it('no deja que una profesional sin el permiso cambie el horario ni los ajustes', async () => {
@@ -306,7 +339,7 @@ it('no deja que una profesional sin el permiso cambie el horario ni los ajustes'
 
   expect(exception.status).toBe(403)
   expect(await weekOf(null)).toEqual([])
-  expect(await settingsOf()).toEqual({ slotMinutes: 15, minLeadMinutes: 30 })
+  expect(await settingsOf()).toEqual({ slotMinutes: 15 })
 })
 
 it('crea y borra las tres clases de excepción', async () => {

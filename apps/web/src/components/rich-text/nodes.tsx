@@ -3,6 +3,7 @@
 import { getLinkAttributes } from '@platejs/link'
 import type { PlateElementProps, PlateLeafProps } from 'platejs/react'
 import { PlateElement, PlateLeaf, useEditorRef } from 'platejs/react'
+import { RICH_TEXT_CLASS, RICH_TEXT_COLOR_CLASS } from './styles.ts'
 
 /**
  * Cómo se ve cada nodo del texto enriquecido, escrito sobre los componentes de
@@ -12,15 +13,9 @@ import { PlateElement, PlateLeaf, useEditorRef } from 'platejs/react'
  * Los colores se guardan por nombre y la clase se resuelve acá, así el
  * documento no lleva valores de color y el modo oscuro sigue funcionando.
  */
-const COLOR_CLASS: Record<string, string> = {
-  gold: 'text-brand-gold dark:text-brand-gold-light',
-  muted: 'text-muted-foreground',
-  destructive: 'text-destructive',
-}
-
 export function ParagraphElement({ children, ...props }: PlateElementProps) {
   return (
-    <PlateElement as="p" className="my-1.5 first:mt-0 last:mb-0" {...props}>
+    <PlateElement as="p" className={RICH_TEXT_CLASS.p} {...props}>
       {children}
     </PlateElement>
   )
@@ -28,11 +23,7 @@ export function ParagraphElement({ children, ...props }: PlateElementProps) {
 
 export function HeadingTwoElement({ children, ...props }: PlateElementProps) {
   return (
-    <PlateElement
-      as="h2"
-      className="mt-5 mb-2 font-heading font-semibold text-lg tracking-tight first:mt-0"
-      {...props}
-    >
+    <PlateElement as="h2" className={RICH_TEXT_CLASS.h2} {...props}>
       {children}
     </PlateElement>
   )
@@ -40,7 +31,7 @@ export function HeadingTwoElement({ children, ...props }: PlateElementProps) {
 
 export function HeadingThreeElement({ children, ...props }: PlateElementProps) {
   return (
-    <PlateElement as="h3" className="mt-4 mb-1.5 font-medium text-base first:mt-0" {...props}>
+    <PlateElement as="h3" className={RICH_TEXT_CLASS.h3} {...props}>
       {children}
     </PlateElement>
   )
@@ -48,11 +39,7 @@ export function HeadingThreeElement({ children, ...props }: PlateElementProps) {
 
 export function BlockquoteElement({ children, ...props }: PlateElementProps) {
   return (
-    <PlateElement
-      as="blockquote"
-      className="my-2 border-brand-gold border-s-2 ps-4 text-muted-foreground italic first:mt-0 last:mb-0"
-      {...props}
-    >
+    <PlateElement as="blockquote" className={RICH_TEXT_CLASS.blockquote} {...props}>
       {children}
     </PlateElement>
   )
@@ -64,12 +51,7 @@ export function LinkElement({ children, ...props }: PlateElementProps) {
   const attributes = url === '' ? {} : getLinkAttributes(editor, { ...props.element, url })
 
   return (
-    <PlateElement
-      as="a"
-      {...attributes}
-      className="text-brand-gold underline underline-offset-2 hover:text-brand-gold-dark"
-      {...props}
-    >
+    <PlateElement as="a" {...attributes} className={RICH_TEXT_CLASS.a} {...props}>
       {children}
     </PlateElement>
   )
@@ -77,7 +59,7 @@ export function LinkElement({ children, ...props }: PlateElementProps) {
 
 export function BoldLeaf({ children, ...props }: PlateLeafProps) {
   return (
-    <PlateLeaf as="strong" className="font-semibold" {...props}>
+    <PlateLeaf as="strong" className={RICH_TEXT_CLASS.bold} {...props}>
       {children}
     </PlateLeaf>
   )
@@ -109,11 +91,7 @@ export function StrikethroughLeaf({ children, ...props }: PlateLeafProps) {
 
 export function CodeLeaf({ children, ...props }: PlateLeafProps) {
   return (
-    <PlateLeaf
-      as="code"
-      className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.85em]"
-      {...props}
-    >
+    <PlateLeaf as="code" className={RICH_TEXT_CLASS.code} {...props}>
       {children}
     </PlateLeaf>
   )
@@ -121,7 +99,7 @@ export function CodeLeaf({ children, ...props }: PlateLeafProps) {
 
 export function ColorLeaf({ children, leaf, ...props }: PlateLeafProps) {
   const color = leaf.color
-  const className = typeof color === 'string' ? COLOR_CLASS[color] : undefined
+  const className = typeof color === 'string' ? RICH_TEXT_COLOR_CLASS[color] : undefined
 
   return (
     <PlateLeaf className={className} leaf={leaf} {...props}>

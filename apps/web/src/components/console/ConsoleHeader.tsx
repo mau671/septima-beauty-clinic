@@ -17,6 +17,7 @@ type Crumb = {
     | '/console/content'
     | '/console/settings'
     | '/console/settings/appearance'
+    | '/console/settings/business/clinic'
     | '/console/settings/business/roles'
     | '/console/settings/business/users'
 }

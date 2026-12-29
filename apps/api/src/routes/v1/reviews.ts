@@ -13,6 +13,11 @@ function parseReviewStatus(value: string | undefined) {
   return REVIEW_STATUS.find((status) => status === value)
 }
 
+/** Lo que ve quien no modera: el correo de la autora no se publica. */
+function withoutEmail({ authorEmail: _authorEmail, ...row }: typeof review.$inferSelect) {
+  return row
+}
+
 /**
  * Reseñas. Leer es público: la landing muestra solo las aprobadas. Escribir
  * requiere sesión, y moderar es de la propietaria y las colaboradoras. La
@@ -42,7 +47,7 @@ reviews.get('/', async (c) => {
     .limit(limit)
     .offset(offset)
 
-  return c.json({ data: rows, limit, offset })
+  return c.json({ data: moderates ? rows : rows.map(withoutEmail), limit, offset })
 })
 
 reviews.get('/:id', async (c) => {
@@ -59,7 +64,7 @@ reviews.get('/:id', async (c) => {
     return c.json({ error: 'not_found' }, 404)
   }
 
-  return c.json({ data: row })
+  return c.json({ data: moderates ? row : withoutEmail(row) })
 })
 
 reviews.post('/', requirePermission({ review: ['submit'] }), async (c) => {

@@ -1,6 +1,13 @@
-import { useLocation } from '@tanstack/react-router'
+import { getRouteApi, useLocation } from '@tanstack/react-router'
 import type { LucideIcon } from 'lucide-react'
-import { CalendarClockIcon, PaletteIcon, ShieldCheckIcon, StoreIcon, UsersIcon } from 'lucide-react'
+import {
+  Building2Icon,
+  CalendarClockIcon,
+  PaletteIcon,
+  ShieldCheckIcon,
+  StoreIcon,
+  UsersIcon,
+} from 'lucide-react'
 import TabLine from '#/components/console/TabLine.tsx'
 
 /**
@@ -16,11 +23,12 @@ import TabLine from '#/components/console/TabLine.tsx'
 
 type SettingsPath =
   | '/console/settings/appearance'
+  | '/console/settings/business/clinic'
   | '/console/settings/business/roles'
   | '/console/settings/business/schedule'
   | '/console/settings/business/users'
 
-type SettingsPage = { title: string; icon: LucideIcon; to: SettingsPath }
+type SettingsPage = { title: string; icon: LucideIcon; to: SettingsPath; permission?: string }
 
 type SettingsSection = { title: string; icon: LucideIcon; pages: ReadonlyArray<SettingsPage> }
 
@@ -30,12 +38,29 @@ const SECTIONS: ReadonlyArray<SettingsSection> = [
     icon: StoreIcon,
     pages: [
       {
+        title: 'Centro',
+        icon: Building2Icon,
+        to: '/console/settings/business/clinic',
+        permission: 'clinic:update',
+      },
+      {
         title: 'Horario',
         icon: CalendarClockIcon,
         to: '/console/settings/business/schedule',
+        permission: 'schedule:read',
       },
-      { title: 'Usuarios', icon: UsersIcon, to: '/console/settings/business/users' },
-      { title: 'Roles', icon: ShieldCheckIcon, to: '/console/settings/business/roles' },
+      {
+        title: 'Usuarios',
+        icon: UsersIcon,
+        to: '/console/settings/business/users',
+        permission: 'user:list',
+      },
+      {
+        title: 'Roles',
+        icon: ShieldCheckIcon,
+        to: '/console/settings/business/roles',
+        permission: 'role:read',
+      },
     ],
   },
   {
@@ -45,16 +70,22 @@ const SECTIONS: ReadonlyArray<SettingsSection> = [
   },
 ]
 
-// La sección se elige por su primera pantalla: es la que se abre al entrar.
-const SECTION_TABS = SECTIONS.map((section) => ({
-  title: section.title,
-  icon: section.icon,
-  to: section.pages[0].to,
-}))
+const consoleRoute = getRouteApi('/console')
 
 export default function SettingsTabs() {
   const pathname = useLocation({ select: (location) => location.pathname })
-  const section = SECTIONS.find((candidate) => candidate.pages.some((page) => page.to === pathname))
+  const { session } = consoleRoute.useRouteContext()
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    pages: section.pages.filter(
+      ({ permission }) => !permission || session?.permissions.includes(permission),
+    ),
+  }))
+  const section = sections.find((candidate) => candidate.pages.some((page) => page.to === pathname))
+  // La sección se elige por su primera pantalla: es la que se abre al entrar.
+  const sectionTabs = sections.flatMap(({ title, icon, pages: [first] }) =>
+    first ? [{ title, icon, to: first.to }] : [],
+  )
 
   if (!section) {
     return null
@@ -62,12 +93,8 @@ export default function SettingsTabs() {
 
   return (
     <div className="flex flex-col gap-4">
-      {SECTION_TABS.length > 1 ? (
-        <TabLine
-          items={SECTION_TABS}
-          label="Secciones de los ajustes"
-          value={section.pages[0].to}
-        />
+      {sectionTabs.length > 1 ? (
+        <TabLine items={sectionTabs} label="Secciones de los ajustes" value={section.pages[0].to} />
       ) : null}
       {section.pages.length > 1 ? (
         <TabLine items={section.pages} label="Pantallas de la sección" value={pathname} />

@@ -196,6 +196,13 @@ export function richTextToPlainText(value: RichTextValue): string {
     .join('\n')
 }
 
+/** Si el texto del documento, sin contar el formato, mide lo permitido. */
+export function richTextFits(value: RichTextValue, max: number, min = 0): boolean {
+  const { length } = richTextToPlainText(value)
+
+  return length >= min && length <= max
+}
+
 export function richTextIsEmpty(value: RichTextValue): boolean {
   return richTextToPlainText(value).length === 0
 }

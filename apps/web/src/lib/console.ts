@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { DEFAULT_MIN_LEAD_MINUTES, DEFAULT_SLOT_MINUTES } from '@septima/shared'
+import { DEFAULT_MIN_ADVANCE_MINUTES, DEFAULT_SLOT_MINUTES } from '@septima/shared'
 import type {
   AgendaWindow,
   AppointmentCreate,
@@ -10,6 +10,7 @@ import type {
   Client,
   ContentStatus,
   Post,
+  ClinicSettings,
   HomeContent,
   OpeningRangeRow,
   PostKind,
@@ -520,6 +521,8 @@ export type AgendaData = {
   services: Array<Service>
   professionals: Array<UserSummary>
   settings: ScheduleSettings
+  /** La anticipación mínima, que es una política del centro y no del horario. */
+  minAdvanceMinutes: number
   ranges: Array<OpeningRangeRow>
 }
 
@@ -527,11 +530,12 @@ export const loadAgenda = createServerFn({ method: 'GET' })
   .validator((input: AgendaQuery) => input)
   .handler(async ({ data }): Promise<ConsoleResult<AgendaData>> => {
     const server = await import('./api.server.ts')
-    const [appointments, availability, schedule, exceptions] = await Promise.all([
+    const [appointments, availability, schedule, exceptions, clinic] = await Promise.all([
       server.listAppointments(data.from, data.to, data.professionalId),
       server.readAvailability(data.day, data.days, data.professionalId),
       server.readSchedule(),
       server.listScheduleExceptions(data.from, data.to),
+      server.readClinicSettings(),
     ])
 
     // Sin citas o sin ventanas no hay agenda que dibujar; el resto acompaña.
@@ -556,9 +560,9 @@ export const loadAgenda = createServerFn({ method: 'GET' })
         professionals: professionals.ok ? professionals.data : [],
         // Ver la agenda y cambiar el horario son permisos distintos: quien solo
         // agenda igual entra, con la cadencia que trae el contrato por omisión.
-        settings: schedule.ok
-          ? schedule.data.settings
-          : { slotMinutes: DEFAULT_SLOT_MINUTES, minLeadMinutes: DEFAULT_MIN_LEAD_MINUTES },
+        settings: schedule.ok ? schedule.data.settings : { slotMinutes: DEFAULT_SLOT_MINUTES },
+        // La anticipación es una política del centro, no del horario.
+        minAdvanceMinutes: clinic.ok ? clinic.data.minAdvanceMinutes : DEFAULT_MIN_ADVANCE_MINUTES,
         ranges: schedule.ok ? schedule.data.ranges : [],
       },
     }
@@ -578,4 +582,20 @@ export const rescheduleAppointment = createServerFn({ method: 'POST' })
     const server = await import('./api.server.ts')
 
     return server.updateAppointment(data.id, data.changes)
+  })
+
+export const loadClinicSettings = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<ConsoleResult<ClinicSettings>> => {
+    const server = await import('./api.server.ts')
+
+    return server.readClinicSettings()
+  },
+)
+
+export const saveClinicSettings = createServerFn({ method: 'POST' })
+  .validator((input: ClinicSettings) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<null>> => {
+    const server = await import('./api.server.ts')
+
+    return server.saveClinicSettings(data)
   })

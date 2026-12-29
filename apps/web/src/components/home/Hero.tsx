@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Icon } from '#/components/Icon.tsx'
 import { ImageSlot } from '#/components/ImageSlot.tsx'
-import type { HeroSlide } from '@septima/shared'
+import type { HeroSlide, RichTextValue } from '@septima/shared'
+import RichTextView from '#/components/rich-text/RichTextView.tsx'
 import { bookingUrl, mapsUrl, useClinic } from '#/lib/clinic.ts'
 import { cn } from '#/lib/utils.ts'
 import { PillLink, pillClass } from './PillLink'
@@ -11,12 +12,14 @@ const SLIDE_MS = 6500
 
 export function Hero({
   slides,
+  slogan,
   mission,
   vision,
 }: {
   slides: Array<HeroSlide>
-  mission: string
-  vision: string
+  slogan: RichTextValue
+  mission: RichTextValue | null
+  vision: RichTextValue | null
 }) {
   const clinic = useClinic()
 
@@ -37,22 +40,27 @@ export function Hero({
 
           {/* Una sola línea de posicionamiento: las categorías viven en el menú
               de la cabecera y el párrafo largo, en el pie. */}
-          <p className="mt-10 max-w-lg text-pretty font-logo text-sm uppercase leading-relaxed tracking-[0.18em]">
-            {clinic.slogan}
-          </p>
+          <RichTextView
+            className="mt-10 max-w-lg text-pretty font-logo uppercase leading-relaxed tracking-[0.18em]"
+            value={slogan}
+          />
 
           {/* Sin título a la vista: la letra y el tamaño distinguen la misión de la visión. */}
           {mission ? (
-            <p className="mt-6 max-w-lg whitespace-pre-line text-pretty break-words font-display text-2xl text-brand-ink-strong leading-snug sm:text-[1.75rem] dark:text-foreground">
-              <span className="sr-only">Misión: </span>
-              {mission}
-            </p>
+            <section aria-label="Misión">
+              <RichTextView
+                className="mt-6 max-w-lg whitespace-pre-line text-pretty break-words font-display text-2xl text-brand-ink-strong leading-snug sm:text-[1.75rem] dark:text-foreground"
+                value={mission}
+              />
+            </section>
           ) : null}
           {vision ? (
-            <p className="mt-6 max-w-md whitespace-pre-line text-pretty break-words border-brand-gold border-s-2 ps-5 text-muted-foreground leading-relaxed">
-              <span className="sr-only">Visión: </span>
-              {vision}
-            </p>
+            <section aria-label="Visión">
+              <RichTextView
+                className="mt-6 max-w-md whitespace-pre-line text-pretty break-words border-brand-gold border-s-2 ps-5 text-base text-muted-foreground leading-relaxed"
+                value={vision}
+              />
+            </section>
           ) : null}
 
           <div className="mt-10">

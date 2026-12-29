@@ -69,13 +69,11 @@ export const openingRangesSchema = z
 
 /** Cómo late la agenda. Son datos del negocio, no constantes del código. */
 export const DEFAULT_SLOT_MINUTES = 15
-export const DEFAULT_MIN_LEAD_MINUTES = 30
+export const DEFAULT_MIN_ADVANCE_MINUTES = 30
 
 export const scheduleSettingsSchema = z.object({
   /** Cada cuánto puede empezar un turno: 15 deja turnos a las 9:00 y 9:15. */
   slotMinutes: z.number().int().min(5).max(120),
-  /** Con cuánta anticipación se puede reservar. Cero deja reservar para ya. */
-  minLeadMinutes: z.number().int().min(0).max(10_080),
 })
 
 export type ScheduleSettings = z.infer<typeof scheduleSettingsSchema>

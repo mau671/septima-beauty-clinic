@@ -427,12 +427,12 @@ export function spansOfDay(
  */
 export function nextSlot(
   now: Date,
-  { slotMinutes, minLeadMinutes }: { slotMinutes: number; minLeadMinutes: number },
+  { slotMinutes, minAdvanceMinutes }: { slotMinutes: number; minAdvanceMinutes: number },
 ): { day: string; minutes: number } {
   // El minuto en curso ya se está gastando: si corre un segundo de más, el
   // turno se cuenta desde el siguiente, o la anticipación queda corta por uno.
   const partial = now.getSeconds() > 0 || now.getMilliseconds() > 0 ? 1 : 0
-  const aligned = snapUp(minutesOfDay(now) + partial + minLeadMinutes, slotMinutes)
+  const aligned = snapUp(minutesOfDay(now) + partial + minAdvanceMinutes, slotMinutes)
 
   return aligned >= MINUTES_IN_DAY
     ? { day: addDays(localDay(now), 1), minutes: 0 }

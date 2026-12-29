@@ -31,6 +31,7 @@ import { Route as ConsoleContentHomeRouteImport } from './routes/console/content
 import { Route as ConsoleSettingsIndexRouteImport } from './routes/console/settings/index'
 import { Route as ConsoleSettingsAppearanceRouteImport } from './routes/console/settings/appearance'
 import { Route as MediaClinicKeyRouteImport } from './routes/media/clinic/$key'
+import { Route as ConsoleSettingsBusinessClinicRouteImport } from './routes/console/settings/business/clinic'
 import { Route as ConsoleSettingsBusinessRolesRouteImport } from './routes/console/settings/business/roles'
 import { Route as ConsoleSettingsBusinessScheduleRouteImport } from './routes/console/settings/business/schedule'
 import { Route as ConsoleSettingsBusinessUsersRouteImport } from './routes/console/settings/business/users'
@@ -145,6 +146,12 @@ const MediaClinicKeyRoute = MediaClinicKeyRouteImport.update({
   path: '/media/clinic/$key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsoleSettingsBusinessClinicRoute =
+  ConsoleSettingsBusinessClinicRouteImport.update({
+    id: '/settings/business/clinic',
+    path: '/settings/business/clinic',
+    getParentRoute: () => ConsoleRoute,
+  } as any)
 const ConsoleSettingsBusinessRolesRoute =
   ConsoleSettingsBusinessRolesRouteImport.update({
     id: '/settings/business/roles',
@@ -186,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/catalogo/': typeof SiteCatalogoIndexRoute
   '/console/content/': typeof ConsoleContentIndexRoute
   '/console/settings/': typeof ConsoleSettingsIndexRoute
+  '/console/settings/business/clinic': typeof ConsoleSettingsBusinessClinicRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
   '/console/settings/business/schedule': typeof ConsoleSettingsBusinessScheduleRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
@@ -211,6 +219,7 @@ export interface FileRoutesByTo {
   '/catalogo': typeof SiteCatalogoIndexRoute
   '/console/content': typeof ConsoleContentIndexRoute
   '/console/settings': typeof ConsoleSettingsIndexRoute
+  '/console/settings/business/clinic': typeof ConsoleSettingsBusinessClinicRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
   '/console/settings/business/schedule': typeof ConsoleSettingsBusinessScheduleRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
@@ -239,6 +248,7 @@ export interface FileRoutesById {
   '/_site/catalogo/': typeof SiteCatalogoIndexRoute
   '/console/content/': typeof ConsoleContentIndexRoute
   '/console/settings/': typeof ConsoleSettingsIndexRoute
+  '/console/settings/business/clinic': typeof ConsoleSettingsBusinessClinicRoute
   '/console/settings/business/roles': typeof ConsoleSettingsBusinessRolesRoute
   '/console/settings/business/schedule': typeof ConsoleSettingsBusinessScheduleRoute
   '/console/settings/business/users': typeof ConsoleSettingsBusinessUsersRoute
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/catalogo/'
     | '/console/content/'
     | '/console/settings/'
+    | '/console/settings/business/clinic'
     | '/console/settings/business/roles'
     | '/console/settings/business/schedule'
     | '/console/settings/business/users'
@@ -292,6 +303,7 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/console/content'
     | '/console/settings'
+    | '/console/settings/business/clinic'
     | '/console/settings/business/roles'
     | '/console/settings/business/schedule'
     | '/console/settings/business/users'
@@ -319,6 +331,7 @@ export interface FileRouteTypes {
     | '/_site/catalogo/'
     | '/console/content/'
     | '/console/settings/'
+    | '/console/settings/business/clinic'
     | '/console/settings/business/roles'
     | '/console/settings/business/schedule'
     | '/console/settings/business/users'
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaClinicKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/console/settings/business/clinic': {
+      id: '/console/settings/business/clinic'
+      path: '/settings/business/clinic'
+      fullPath: '/console/settings/business/clinic'
+      preLoaderRoute: typeof ConsoleSettingsBusinessClinicRouteImport
+      parentRoute: typeof ConsoleRoute
+    }
     '/console/settings/business/roles': {
       id: '/console/settings/business/roles'
       path: '/settings/business/roles'
@@ -540,6 +560,7 @@ interface ConsoleRouteChildren {
   ConsoleSettingsAppearanceRoute: typeof ConsoleSettingsAppearanceRoute
   ConsoleContentIndexRoute: typeof ConsoleContentIndexRoute
   ConsoleSettingsIndexRoute: typeof ConsoleSettingsIndexRoute
+  ConsoleSettingsBusinessClinicRoute: typeof ConsoleSettingsBusinessClinicRoute
   ConsoleSettingsBusinessRolesRoute: typeof ConsoleSettingsBusinessRolesRoute
   ConsoleSettingsBusinessScheduleRoute: typeof ConsoleSettingsBusinessScheduleRoute
   ConsoleSettingsBusinessUsersRoute: typeof ConsoleSettingsBusinessUsersRoute
@@ -558,6 +579,7 @@ const ConsoleRouteChildren: ConsoleRouteChildren = {
   ConsoleSettingsAppearanceRoute: ConsoleSettingsAppearanceRoute,
   ConsoleContentIndexRoute: ConsoleContentIndexRoute,
   ConsoleSettingsIndexRoute: ConsoleSettingsIndexRoute,
+  ConsoleSettingsBusinessClinicRoute: ConsoleSettingsBusinessClinicRoute,
   ConsoleSettingsBusinessRolesRoute: ConsoleSettingsBusinessRolesRoute,
   ConsoleSettingsBusinessScheduleRoute: ConsoleSettingsBusinessScheduleRoute,
   ConsoleSettingsBusinessUsersRoute: ConsoleSettingsBusinessUsersRoute,

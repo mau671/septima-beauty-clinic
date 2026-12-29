@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MAX_HERO_PHOTOS, MAX_POST_IMAGE_BYTES, POST_IMAGE_TYPES } from '@septima/shared'
+import { MAX_HERO_PHOTOS, POST_IMAGE_TYPES } from '@septima/shared'
 import { CheckIcon, RotateCcwIcon, XIcon } from 'lucide-react'
 import MoveButtons from '#/components/console/MoveButtons.tsx'
 import { Button } from '#/components/ui/button.tsx'
@@ -8,6 +8,9 @@ import { DitherUpload } from '#/components/ui/chatcn/dither-upload.tsx'
 import { errorCopy } from '#/lib/console-copy.ts'
 import { shrinkPhoto } from '#/lib/image.ts'
 import { uploadImage } from '#/lib/upload.ts'
+
+// Se mide la foto original: antes de subirla se achica, y ahí sí cabe en los 5 MB de la API.
+const MAX_ORIGINAL_BYTES = 25_000_000
 
 /**
  * Una foto del carrusel. Se sube apenas se agrega, así que cada fila lleva su
@@ -120,7 +123,7 @@ export default function PhotoListField({
       <DitherUpload
         accept={POST_IMAGE_TYPES.join(',')}
         disabled={isLocked || slotsLeft === 0}
-        maxSize={MAX_POST_IMAGE_BYTES}
+        maxSize={MAX_ORIGINAL_BYTES}
         multiple
         onFiles={(files) => {
           void addPhotos(files)
@@ -167,7 +170,7 @@ export default function PhotoListField({
 
                   <div className="flex h-[18px] min-w-0 items-center">
                     {photo.status === 'error' ? (
-                      <span className="flex items-center gap-2 text-[13px]">
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-2 text-[13px]">
                         <span className="text-destructive min-w-0 truncate">
                           {errorCopy(photo.error ?? 'unexpected')}
                         </span>

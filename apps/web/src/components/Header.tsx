@@ -158,7 +158,7 @@ export default function SiteHeader() {
             aria-label="Séptima Beauty Clinic, ir al inicio"
             className="flex shrink-0 items-center rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
           >
-            <BrandWordmark />
+            <BrandWordmark name={clinic.name} nameRest={clinic.nameRest} />
           </Link>
 
           <MegaNav className="hidden lg:flex" sections={sections} />
