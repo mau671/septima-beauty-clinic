@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { and, asc, eq, gte, isNull, lte } from 'drizzle-orm'
 import {
   agendaSettings as agendaSettingsTable,
+  agendaSlot,
   calendarException,
   createDb,
   openingRange,
@@ -12,6 +13,7 @@ import {
   calendarExceptionSchema,
   scheduleUpdateSchema,
 } from '@septima/shared'
+import { readProfessionals, slotTaken, slotsOf } from '../../lib/agenda'
 import { parseBody } from '../../lib/request'
 import { requirePermission } from '../../middleware/session'
 import type { AppEnv } from '../../env'
@@ -145,8 +147,47 @@ schedule.post('/exceptions', requirePermission({ schedule: ['update'] }), async 
     reason: body.data.reason ?? null,
     userName: session.user.name,
   }
+  const statements: Array<Parameters<Database['batch']>[0][number]> = [
+    db.insert(calendarException).values(exception),
+  ]
 
-  await db.insert(calendarException).values(exception)
+  /*
+   * Un bloqueo ocupa la agenda igual que una cita, y sus tramos son los que
+   * impiden que alguien agende encima. Van en el mismo lote que la excepción
+   * para que no quede un bloqueo sin tramos; un bloqueo sin dueña vale para
+   * todas, así que ocupa el tramo de cada profesional.
+   */
+  if (exception.kind === 'block') {
+    const [settings, professionals] = await Promise.all([
+      findSettings(db),
+      readProfessionals(db, c.get('authz')),
+    ])
+    const scope = exception.userId ? [{ id: exception.userId }] : professionals
+    const slots = scope.flatMap((professional) =>
+      slotsOf(exception.startsAt, exception.endsAt, settings.slotMinutes).map((startsAt) => ({
+        professionalId: professional.id,
+        startsAt,
+        exceptionId: exception.id,
+      })),
+    )
+
+    if (slots.length > 0) {
+      statements.push(db.insert(agendaSlot).values(slots))
+    }
+  }
+
+  const [first, ...rest] = statements
+
+  try {
+    await (rest.length === 0 ? first : db.batch([first, ...rest]))
+  } catch (error) {
+    // El tramo ya estaba ocupado por una cita o por otro bloqueo.
+    if (slotTaken(error)) {
+      return c.json({ error: 'slot_taken' }, 409)
+    }
+
+    throw error
+  }
 
   return c.json({ data: exception }, 201)
 })
@@ -155,6 +196,8 @@ schedule.delete('/exceptions/:id', requirePermission({ schedule: ['update'] }), 
   const db = createDb(c.env.DB)
   const id = c.req.param('id')
 
+  // Los tramos del bloqueo se van solos: D1 corre con las claves foráneas
+  // encendidas y la de `agendaSlot.exceptionId` borra en cascada.
   await db.delete(calendarException).where(eq(calendarException.id, id))
 
   return c.body(null, 204)

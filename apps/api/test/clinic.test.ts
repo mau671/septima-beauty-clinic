@@ -75,7 +75,14 @@ it('guarda los textos y las fotos en orden, y cualquiera los lee', async () => {
   expect((await save({ heroPhotos: [first, second] })).status).toBe(200)
   expect((await save({ heroPhotos: [second, first], vision: '' })).status).toBe(200)
   expect(await read()).toEqual({
-    data: { ...TEXTS, vision: '', heroPhotos: [second, first] },
+    data: {
+      ...TEXTS,
+      vision: '',
+      sloganDoc: null,
+      missionDoc: null,
+      visionDoc: null,
+      heroPhotos: [second, first],
+    },
   })
 })
 
@@ -107,7 +114,9 @@ it('rechaza datos y archivos inválidos sin cambiar lo guardado', async () => {
 
   expect((await upload(owner, 'no es una imagen')).status).toBe(400)
   expect((await request(owner, '/clinic/images', 'POST', '{}')).status).toBe(400)
-  expect(await read()).toEqual({ data: { ...TEXTS, heroPhotos: [] } })
+  expect(await read()).toEqual({
+    data: { ...TEXTS, sloganDoc: null, missionDoc: null, visionDoc: null, heroPhotos: [] },
+  })
 })
 
 it('solo deja cambiarla a quien puede editar el contenido', async () => {

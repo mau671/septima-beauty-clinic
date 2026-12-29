@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
 import { resolveSession } from '../../middleware/session'
+import { appointments } from './appointments'
 import { clients } from './clients'
 import { clinic } from './clinic'
 import { me } from './me'
+import { payments } from './payments'
 import { permissions } from './permissions'
 import { posts } from './posts'
 import { reports } from './reports'
@@ -30,6 +32,7 @@ v1.use('*', resolveSession)
 v1.get('/health', (c) => c.json({ ok: true, service: 'septima-api', version: 'v1' }))
 
 v1.route('/schedule', schedule)
+v1.route('/appointments', appointments)
 v1.route('/services', services)
 v1.route('/services', serviceSupplies)
 v1.route('/supplies', supplies)
@@ -39,6 +42,7 @@ v1.route('/reports', reports)
 v1.route('/reviews', reviews)
 v1.route('/clients', clients)
 v1.route('/clinic', clinic)
+v1.route('/payments', payments)
 v1.route('/me', me)
 v1.route('/roles', roles)
 v1.route('/permissions', permissions)
