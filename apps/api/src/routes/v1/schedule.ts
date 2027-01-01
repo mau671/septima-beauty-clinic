@@ -57,6 +57,21 @@ schedule.get('/', requirePermission({ schedule: ['read'] }), async (c) => {
   return c.json({ data: { ranges, settings } })
 })
 
+/** El horario del negocio, que es público: el sitio lo muestra sin sesión. */
+schedule.get('/hours', async (c) => {
+  const hours = await createDb(c.env.DB)
+    .select({
+      day: openingRange.weekday,
+      opens: openingRange.opens,
+      closes: openingRange.closes,
+    })
+    .from(openingRange)
+    .where(isNull(openingRange.userId))
+    .orderBy(asc(openingRange.weekday), asc(openingRange.opens))
+
+  return c.json({ data: hours })
+})
+
 /** Reemplaza el horario de un ámbito en un solo lote: o queda la semana nueva o la vieja. */
 schedule.put('/', requirePermission({ schedule: ['update'] }), async (c) => {
   const body = await parseBody(c, scheduleUpdateSchema)

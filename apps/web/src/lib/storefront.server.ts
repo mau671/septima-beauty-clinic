@@ -1,9 +1,11 @@
 import {
+  LOGO_PHOTO_KEY,
+  clinicSchema,
   dayInCostaRica,
   richTextFromPlainText,
   richTextIsEmpty,
+  ownerSchema,
   serviceCategorySlug,
-  storefrontSchema,
 } from '@septima/shared'
 import type {
   CatalogItem,
@@ -16,25 +18,31 @@ import type {
   Service,
   Storefront,
 } from '@septima/shared'
-import demo from '#/content/demo/storefront.json'
+import clinicContent from '#/content/clinic.json'
+import ownerContent from '#/content/owner.json'
 import { heroPhotoUrl, postImageUrl } from './format.ts'
 import {
   listPublicPosts,
   listReviews,
+  listServiceCategories,
   listServices,
   readClinicSettings,
   readHomeContent,
+  readOpeningHours,
 } from './api.server.ts'
 
-// Se valida al arrancar con el mismo esquema que usará la API.
-const DEMO: Storefront = storefrontSchema.parse(demo)
+// Los datos reales del centro, por si la API no responde.
+const DEFAULT_CLINIC: Clinic = clinicSchema.parse(clinicContent)
+
+// Pendiente: la presentación de la propietaria todavía no tiene tabla.
+const OWNER = ownerSchema.parse(ownerContent)
 
 /** Lo que se ve hasta que la propietaria guarda la portada por primera vez. */
 export const DEFAULT_HOME_CONTENT: HomeContent = {
-  sloganDoc: richTextFromPlainText(DEMO.clinic.slogan),
+  sloganDoc: richTextFromPlainText(DEFAULT_CLINIC.slogan),
   missionDoc: richTextFromPlainText(''),
   visionDoc: richTextFromPlainText(''),
-  heroPhotos: [],
+  heroPhotos: [{ imageKey: LOGO_PHOTO_KEY, label: 'Logo de Séptima Beauty Clinic' }],
 }
 
 async function readHome(): Promise<HomeContent> {
@@ -51,10 +59,11 @@ function serviceToItem(service: Service): CatalogItem {
     category: service.category ? serviceCategorySlug(service.category) : null,
     description: service.description ?? null,
     benefit: null,
-    price: Math.round(service.priceCents / 100),
-    durationMinutes: service.durationMinutes || DEMO.clinic.treatmentMinutes,
+    // En cero, el dato está pendiente y no se muestra.
+    price: Math.round(service.priceCents / 100) || null,
+    durationMinutes: service.durationMinutes || null,
     maxQuantity: 1,
-    image: null,
+    image: service.image ?? null,
   }
 }
 
@@ -80,7 +89,7 @@ export type NewsItem = {
   date: string | null
 }
 export type FaqItem = Pick<Post, 'id' | 'title' | 'body'>
-export type LandingData = Omit<Storefront, 'catalog' | 'clinic'> & {
+export type LandingData = Omit<Storefront, 'catalog' | 'categories' | 'clinic'> & {
   slogan: RichTextValue
   mission: RichTextValue | null
   vision: RichTextValue | null
@@ -91,52 +100,54 @@ export type CatalogData = Pick<Storefront, 'catalog' | 'categories'> & {
   servicesUnavailable: boolean
 }
 
-// Lo que se configura en la consola manda; el resto, como el horario, sale de la demo.
+// Lo que se configura en la consola manda sobre los datos por defecto.
 export async function readClinic(): Promise<Clinic> {
-  const result = await readClinicSettings()
+  const [result, hours] = await Promise.all([readClinicSettings(), readOpeningHours()])
 
   if (!result.ok) {
-    return DEMO.clinic
+    return { ...DEFAULT_CLINIC, hours }
   }
 
-  const { name, nameRest, about, place, address, whatsapp, instagram } = result.data
+  const { name, nameRest, about, place, address, whatsapp, email, instagram } = result.data
   const user = instagram && new URL(instagram).pathname.split('/')[1]
 
   return {
-    ...DEMO.clinic,
+    ...DEFAULT_CLINIC,
+    hours,
     name,
     nameRest,
     about,
     place,
     address,
     whatsapp,
+    email,
     instagram,
     instagramHandle: user ? `@${user}` : null,
   }
 }
 
 // Las categorías del catálogo: la cabecera las usa para el menú.
-function categoriesFor(services: Array<Service>): Storefront['categories'] {
-  const names = [...new Set(services.flatMap((item) => (item.category ? [item.category] : [])))]
+function categoriesFor(names: Array<string>): Storefront['categories'] {
   return {
-    products: DEMO.categories.products,
-    services: names
+    // Pendiente: los productos todavía no tienen tabla.
+    products: [],
+    services: [...new Set(names)]
       .sort((a, b) => a.localeCompare(b, 'es'))
       .map((name) => ({ name, slug: serviceCategorySlug(name) })),
   }
 }
 
 export async function readCategories(): Promise<Storefront['categories']> {
-  const services = await listServices()
-  return categoriesFor(services.ok ? services.data : [])
+  const result = await listServiceCategories({})
+
+  return categoriesFor(result.ok ? result.data : [])
 }
 
-// Las promociones de la portada: la cabecera las lista en su panel.
+// Pendiente: las promociones todavía no tienen tabla.
 export function readPromotions(): Storefront['promotions'] {
-  return DEMO.promotions
+  return []
 }
 
-// Lo publicado en la API manda; lo que falte sale de la demo.
 export async function readLanding(): Promise<LandingData> {
   const [reviews, news, faqs, home] = await Promise.all([
     listReviews(),
@@ -144,30 +155,30 @@ export async function readLanding(): Promise<LandingData> {
     listPublicPosts('faq'),
     readHome(),
   ])
-  const { catalog: _catalog, clinic: _clinic, ...landing } = DEMO
 
   return {
-    ...landing,
+    promotions: readPromotions(),
     slogan: home.sloganDoc,
     mission: richTextIsEmpty(home.missionDoc) ? null : home.missionDoc,
     vision: richTextIsEmpty(home.visionDoc) ? null : home.visionDoc,
-    heroSlides:
-      home.heroPhotos.length > 0
-        ? home.heroPhotos.map(({ imageKey, label }) => ({ label, image: heroPhotoUrl(imageKey) }))
-        : DEMO.heroSlides,
-    reviews: reviews.length > 0 ? reviews.map(reviewToPublic) : DEMO.reviews,
+    owner: OWNER,
+    heroSlides: home.heroPhotos.map(({ imageKey, label }) => ({
+      label,
+      image: heroPhotoUrl(imageKey),
+    })),
+    reviews: reviews.map(reviewToPublic),
     news: news.map(postToNews),
     faqs: faqs.map(({ id, title, body }) => ({ id, title, body })),
   }
 }
 
 export async function readCatalog(): Promise<CatalogData> {
-  const services = await listServices()
-  const products = DEMO.catalog.filter((item) => item.kind === 'product')
+  const result = await listServices()
+  const services = result.ok ? result.data : []
 
   return {
-    categories: categoriesFor(services.ok ? services.data : []),
-    catalog: [...(services.ok ? services.data.map(serviceToItem) : []), ...products],
-    servicesUnavailable: !services.ok,
+    categories: categoriesFor(services.flatMap(({ category }) => category ?? [])),
+    catalog: services.map(serviceToItem),
+    servicesUnavailable: !result.ok,
   }
 }

@@ -30,6 +30,7 @@ const SETTINGS_COLUMNS = {
   place: clinicTable.place,
   address: clinicTable.address,
   whatsapp: clinicTable.whatsapp,
+  email: clinicTable.email,
   instagram: clinicTable.instagram,
   minAdvanceMinutes: clinicTable.minAdvanceMinutes,
   cancelHours: clinicTable.cancelHours,

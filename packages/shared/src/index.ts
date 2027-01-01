@@ -438,6 +438,7 @@ export const serviceSchema = z.object({
   durationMinutes: z.number().int(),
   priceCents: z.number().int(),
   sortOrder: z.number().int(),
+  image: z.string().nullish(),
 })
 
 export type Service = z.infer<typeof serviceSchema>
@@ -521,6 +522,14 @@ export const publicReviewSchema = reviewSchema.extend({
 
 export type PublicReview = z.infer<typeof publicReviewSchema>
 
+export const heroSlideSchema = z.object({
+  label: z.string(),
+  image: z.string().nullable(),
+})
+
+export type HeroSlide = z.infer<typeof heroSlideSchema>
+
+// Días como en `Date.getDay()`: 0 es domingo. Un día que no aparece está cerrado.
 export const ownerSchema = z.object({
   name: z.string(),
   role: z.string(),
@@ -532,14 +541,6 @@ export const ownerSchema = z.object({
 
 export type Owner = z.infer<typeof ownerSchema>
 
-export const heroSlideSchema = z.object({
-  label: z.string(),
-  image: z.string().nullable(),
-})
-
-export type HeroSlide = z.infer<typeof heroSlideSchema>
-
-// Días como en `Date.getDay()`: 0 es domingo. Un día que no aparece está cerrado.
 export const openingHoursSchema = z.object({
   day: z.number().int().min(0).max(6),
   opens: z.string().regex(/^\d{2}:\d{2}$/),
@@ -552,22 +553,20 @@ export const clinicSchema = z.object({
   name: z.string(),
   nameRest: z.string(),
   slogan: z.string(),
-  summary: z.string(),
   about: z.string(),
   place: z.string(),
   address: z.string(),
+  // Latitud y longitud: con solo el nombre, Google busca cerca de quien visita la página.
   mapsQuery: z.string(),
   // Con código de país, sin espacios ni +.
   whatsapp: z.string().regex(/^\d+$/).nullable(),
   email: z.email().nullable(),
   instagram: z.url().nullable(),
   instagramHandle: z.string().nullable(),
-  facebook: z.url().nullable(),
-  facebookHandle: z.string().nullable(),
   hours: z.array(openingHoursSchema),
-  hoursNote: z.string(),
-  treatmentMinutes: z.number().int().positive(),
 })
+
+export const openingHoursResponseSchema = z.object({ data: z.array(openingHoursSchema) })
 
 export type Clinic = z.infer<typeof clinicSchema>
 
@@ -678,6 +677,10 @@ export const MAX_HERO_PHOTOS = 6
 export const MAX_SLOGAN_LENGTH = 120
 export const MAX_PURPOSE_LENGTH = 300
 
+// Las fotos iniciales viajan con el sitio y no están en R2: su clave empieza así.
+export const SITE_PHOTO_PREFIX = '5e971a00-1060-4000-8000-00000000000'
+export const LOGO_PHOTO_KEY = `${SITE_PHOTO_PREFIX}1`
+
 export const heroPhotoSchema = z.object({
   imageKey: z.uuid(),
   label: z.string().trim().min(1).max(80),
@@ -708,6 +711,7 @@ export const clinicSettingsSchema = z.object({
   place: z.string().trim().min(1).max(80),
   address: z.string().trim().min(1).max(160),
   whatsapp: z.string().regex(WHATSAPP_PATTERN).nullable(),
+  email: z.email().max(200).nullable(),
   instagram: z.string().max(200).regex(INSTAGRAM_PATTERN).nullable(),
   minAdvanceMinutes: z.number().int().min(0).max(MAX_ADVANCE_MINUTES),
   cancelHours: z.number().int().min(0).max(MAX_CANCEL_HOURS),

@@ -47,6 +47,7 @@ export default function ClinicSettingsForm({ settings }: { settings: ClinicSetti
         data: {
           ...draft,
           whatsapp: draft.whatsapp || null,
+          email: draft.email || null,
           instagram: draft.instagram || null,
           minAdvanceMinutes,
           cancelHours,
@@ -131,6 +132,15 @@ export default function ClinicSettingsForm({ settings }: { settings: ClinicSetti
           placeholder="50688887777"
           title="Solo números, con el código de país. Por ejemplo, 50688887777."
           value={draft.whatsapp ?? ''}
+        />
+        <TextField
+          id="clinic-email"
+          label="Correo"
+          maxLength={200}
+          onChange={(email) => change({ email })}
+          placeholder="nombre@correo.com"
+          type="email"
+          value={draft.email ?? ''}
         />
         <TextField
           id="clinic-instagram"

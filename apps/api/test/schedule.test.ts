@@ -195,6 +195,20 @@ it('lee el horario vacío con los ajustes por omisión', async () => {
   })
 })
 
+it('publica solo el horario del negocio, sin sesión', async () => {
+  await request(owner, '/schedule', 'PUT', {
+    ranges: [{ weekday: 2, opens: '11:00', closes: '19:00' }],
+  })
+  await request(owner, '/schedule', 'PUT', {
+    userId: staffId,
+    ranges: [{ weekday: 3, opens: '14:00', closes: '19:00' }],
+  })
+
+  expect(await (await request('', '/schedule/hours')).json()).toEqual({
+    data: [{ day: 2, opens: '11:00', closes: '19:00' }],
+  })
+})
+
 it('reemplaza la semana del negocio y repetirla no duplica tramos', async () => {
   const response = await request(owner, '/schedule', 'PUT', { ranges: businessWeek })
 

@@ -88,6 +88,7 @@ export const service = sqliteTable('service', {
   category: text('category'),
   durationMinutes: integer('durationMinutes').notNull(),
   priceCents: integer('priceCents').notNull(),
+  image: text('image'),
   status: text('status', { enum: [...CONTENT_STATUS] })
     .notNull()
     .default('draft'),
@@ -206,6 +207,7 @@ export const clinic = sqliteTable('clinic', {
   place: text('place').notNull().default(''),
   address: text('address').notNull().default(''),
   whatsapp: text('whatsapp'),
+  email: text('email'),
   instagram: text('instagram'),
   minAdvanceMinutes: integer('minAdvanceMinutes').notNull().default(30),
   cancelHours: integer('cancelHours').notNull().default(24),

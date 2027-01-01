@@ -167,6 +167,9 @@ export function CatalogView({
             {groups.map((group) => (
               <nav key={group.title} aria-label={group.title} className="mt-8">
                 <h2 className="px-3 pb-1 font-medium text-foreground text-sm">{group.title}</h2>
+                {group.categories.length === 0 ? (
+                  <p className="px-3 text-muted-foreground text-sm">Pendiente</p>
+                ) : null}
                 <ul className="mt-2 space-y-1">
                   {group.categories.map((category) => {
                     const active = selected.includes(category.slug)

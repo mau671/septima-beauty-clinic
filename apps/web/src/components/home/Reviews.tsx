@@ -2,6 +2,7 @@ import { Icon } from '#/components/Icon.tsx'
 import { Reveal } from '#/components/Reveal.tsx'
 import type { PublicReview } from '@septima/shared'
 import { useMediaQuery } from '#/hooks/use-media-query.ts'
+import { GOOGLE_REVIEWS_URL, GOOGLE_WRITE_REVIEW_URL } from '#/lib/clinic.ts'
 import { cn } from '#/lib/utils.ts'
 import { EdgeCarousel } from './EdgeCarousel'
 import { SectionHeading } from './SectionHeading'
@@ -44,7 +45,25 @@ export function Reviews({ reviews }: { reviews: Array<PublicReview> }) {
 
         {reviews.length === 0 ? (
           <p className="mx-auto mt-8 w-full max-w-6xl px-6 text-muted-foreground">
-            Todavía no hay reseñas publicadas.
+            Todavía no hay reseñas publicadas.{' '}
+            <a
+              href={GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              Ver reseñas en Google
+            </a>{' '}
+            o{' '}
+            <a
+              href={GOOGLE_WRITE_REVIEW_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              dejar la tuya
+            </a>
+            .
           </p>
         ) : (
           <div className="mt-8">

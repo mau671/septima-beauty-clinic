@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:test'
 import { exports } from 'cloudflare:workers'
 import { beforeAll, expect, it } from 'vitest'
+import { LOGO_PHOTO_KEY } from '@septima/shared'
+import type { HomeContent } from '@septima/shared'
 
 const API = 'http://localhost:8788/api/v1'
 const WEB_ORIGIN = 'http://localhost:3000'
@@ -13,6 +15,7 @@ const TEXTS = {
 
 let owner = ''
 let staff = ''
+let seededPhotos: HomeContent['heroPhotos'] = []
 
 function paragraph(text: string, marks: object = {}) {
   return [{ type: 'p', children: [{ text, ...marks }] }]
@@ -72,6 +75,8 @@ async function imageStatus(key: string) {
 beforeAll(async () => {
   owner = await signUpAs('owner')
   staff = await signUpAs('staff')
+  const response = await request('', '/clinic')
+  seededPhotos = (await response.json<{ data: HomeContent }>()).data.heroPhotos
 })
 
 it('guarda los textos y las fotos en orden, y cualquiera los lee', async () => {
@@ -127,6 +132,19 @@ it('rechaza datos y archivos inválidos sin cambiar lo guardado', async () => {
   expect(await read()).toEqual({ data: { ...TEXTS, heroPhotos: [] } })
 })
 
+it('trae el logo de primero en el carrusel y deja quitarlo', async () => {
+  const logo = { imageKey: LOGO_PHOTO_KEY, label: 'Logo de Séptima Beauty Clinic' }
+
+  expect(seededPhotos[0]).toEqual(logo)
+  expect(seededPhotos).toHaveLength(5)
+  await env.DB.prepare('UPDATE clinic SET heroPhotos = ?')
+    .bind(JSON.stringify([logo]))
+    .run()
+  expect((await save({ heroPhotos: [logo] })).status).toBe(200)
+  expect((await save({ heroPhotos: [] })).status).toBe(200)
+  expect(await read()).toMatchObject({ data: { heroPhotos: [] } })
+})
+
 it('solo deja cambiarla a quien puede editar el contenido', async () => {
   expect((await save({}, '')).status).toBe(401)
   expect((await save({}, staff)).status).toBe(403)
@@ -140,6 +158,7 @@ const SETTINGS = {
   place: 'Heredia centro',
   address: '100 m norte del parque',
   whatsapp: '50688887777',
+  email: 'hola@example.com',
   instagram: 'https://www.instagram.com/septima_beauty_clinic',
   minAdvanceMinutes: 60,
   cancelHours: 48,
@@ -173,6 +192,7 @@ it('rechaza una configuración inválida sin cambiar ningún valor', async () =>
     { address: ' ' },
     { whatsapp: '506ABC87777' },
     { whatsapp: '88887777' },
+    { email: 'sin-arroba' },
     { instagram: 'https://example.com/septima' },
     { minAdvanceMinutes: -1 },
     { cancelHours: -1 },
@@ -184,7 +204,7 @@ it('rechaza una configuración inválida sin cambiar ningún valor', async () =>
   }
 
   expect(await readSettings()).toEqual({ data: SETTINGS })
-  expect((await saveSettings({ whatsapp: null, instagram: null })).status).toBe(200)
+  expect((await saveSettings({ whatsapp: null, email: null, instagram: null })).status).toBe(200)
 })
 
 it('solo la propietaria cambia la configuración', async () => {

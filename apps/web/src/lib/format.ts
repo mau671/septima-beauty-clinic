@@ -1,3 +1,5 @@
+import { SITE_PHOTO_PREFIX } from '@septima/shared'
+
 const priceFormatter = new Intl.NumberFormat('es-CR', {
   style: 'currency',
   currency: 'CRC',
@@ -29,7 +31,7 @@ export function formatDay(day: string): string {
 }
 
 export function heroPhotoUrl(key: string): string {
-  return `/media/clinic/${key}`
+  return key.startsWith(SITE_PHOTO_PREFIX) ? `/brand/hero/${key}.webp` : `/media/clinic/${key}`
 }
 
 export function postImageUrl(key: string): string {

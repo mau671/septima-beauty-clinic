@@ -22,12 +22,18 @@ export function usePromotions(): Storefront['promotions'] {
   return siteRoute.useLoaderData().promotions
 }
 
+// El identificador de la ficha del centro en Google, que no cambia.
+const GOOGLE_PLACE_ID = 'ChIJTWCF6QnloI8RCiyUUG4T-0o'
+
+export const GOOGLE_REVIEWS_URL = `https://search.google.com/local/reviews?placeid=${GOOGLE_PLACE_ID}`
+export const GOOGLE_WRITE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`
+
 export function mapsUrl(clinic: Clinic): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.mapsQuery)}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.mapsQuery)}&query_place_id=${GOOGLE_PLACE_ID}`
 }
 
 export function mapsEmbedUrl(clinic: Clinic): string {
-  return `https://www.google.com/maps?q=${encodeURIComponent(clinic.mapsQuery)}&output=embed`
+  return `https://www.google.com/maps?q=${encodeURIComponent(clinic.mapsQuery)}&z=16&hl=es&output=embed`
 }
 
 // Sin número de WhatsApp lleva a Visitanos.

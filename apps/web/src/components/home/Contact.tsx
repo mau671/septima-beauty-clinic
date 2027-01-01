@@ -1,20 +1,22 @@
-import { FacebookIcon } from '#/components/ui/svgs/facebookIcon.tsx'
 import { InstagramIcon } from '#/components/ui/svgs/instagramIcon.tsx'
 import { WhatsappIcon } from '#/components/ui/svgs/whatsappIcon.tsx'
 import { Icon } from '#/components/Icon.tsx'
 import { Reveal } from '#/components/Reveal.tsx'
 import { isExternal, useClinic } from '#/lib/clinic.ts'
+import { cn } from '#/lib/utils.ts'
 import { SectionHeading } from './SectionHeading'
 
 type Channel = {
   label: string
   value: string
-  href: string
-  mark: 'facebook' | 'instagram' | 'mail' | 'whatsapp'
+  href: string | null
+  mark: 'instagram' | 'mail' | 'whatsapp'
 }
 
+const CARD_CLASS =
+  'flex h-full items-center gap-3 rounded-[1.5rem] bg-background/90 p-4 shadow-[0_20px_50px_-34px] shadow-brand-ink/30 dark:bg-card'
+
 const MARKS = {
-  facebook: FacebookIcon,
   instagram: InstagramIcon,
   whatsapp: WhatsappIcon,
 } as const
@@ -31,8 +33,8 @@ function formatPhone(digits: string): string {
  * al final de Visitanos, donde no era ni dirección ni horario. Cada fila lleva
  * la marca y el dato: la marca ya dice de qué canal se trata, así que el nombre
  * solo va en el `aria-label`. Las marcas de cada red salen del registro de svgl
- * y el correo usa el juego de iconos de la interfaz, que es el único de los
- * cuatro que no es una marca.
+ * y el correo usa el juego de iconos de la interfaz, que es el único que
+ * no es una marca.
  */
 export function Contact() {
   const clinic = useClinic()
@@ -47,14 +49,12 @@ export function Contact() {
     })
   }
 
-  if (clinic.email) {
-    channels.push({
-      label: 'Correo',
-      value: clinic.email,
-      href: `mailto:${clinic.email}`,
-      mark: 'mail',
-    })
-  }
+  channels.push({
+    label: 'Correo',
+    value: clinic.email ?? 'Correo pendiente',
+    href: clinic.email && `mailto:${clinic.email}`,
+    mark: 'mail',
+  })
 
   if (clinic.instagram) {
     channels.push({
@@ -63,19 +63,6 @@ export function Contact() {
       href: clinic.instagram,
       mark: 'instagram',
     })
-  }
-
-  if (clinic.facebook) {
-    channels.push({
-      label: 'Facebook',
-      value: clinic.facebookHandle ?? 'Séptima Beauty Clinic',
-      href: clinic.facebook,
-      mark: 'facebook',
-    })
-  }
-
-  if (channels.length === 0) {
-    return null
   }
 
   return (
@@ -87,15 +74,25 @@ export function Contact() {
           <ul className="grid list-none gap-4 p-0 sm:grid-cols-2">
             {channels.map((channel) => (
               <li key={channel.label}>
-                <a
-                  href={channel.href}
-                  aria-label={`${channel.label}: ${channel.value}`}
-                  {...(isExternal(channel.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
-                  className="flex h-full items-center gap-3 rounded-[1.5rem] bg-background/90 p-4 shadow-[0_20px_50px_-34px] shadow-brand-ink/30 transition-colors duration-300 hover:bg-brand-beige/30 dark:bg-card dark:hover:bg-accent"
-                >
-                  <ChannelMark mark={channel.mark} />
-                  <span className="truncate font-medium">{channel.value}</span>
-                </a>
+                {channel.href ? (
+                  <a
+                    href={channel.href}
+                    aria-label={`${channel.label}: ${channel.value}`}
+                    {...(isExternal(channel.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    className={cn(
+                      CARD_CLASS,
+                      'transition-colors duration-300 hover:bg-brand-beige/30 dark:hover:bg-accent',
+                    )}
+                  >
+                    <ChannelMark mark={channel.mark} />
+                    <span className="truncate font-medium">{channel.value}</span>
+                  </a>
+                ) : (
+                  <div className={CARD_CLASS}>
+                    <ChannelMark mark={channel.mark} />
+                    <span className="text-muted-foreground">{channel.value}</span>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

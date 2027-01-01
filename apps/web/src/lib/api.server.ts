@@ -12,6 +12,7 @@ import {
   homeContentResponseSchema,
   imageUploadSchema,
   incomeReportSchema,
+  openingHoursResponseSchema,
   paymentListSchema,
   paymentResponseSchema,
   permissionCatalogResponseSchema,
@@ -49,6 +50,7 @@ import type {
   Post,
   ClinicSettings,
   HomeContent,
+  OpeningHours,
   PostKind,
   ReportPeriod,
   ReportType,
@@ -586,13 +588,17 @@ export async function archiveService(id: string): Promise<ApiResult<null>> {
   return response?.ok ? { ok: true, data: null } : readError(response)
 }
 
-export async function listServiceCategories(): Promise<ApiResult<Array<string>>> {
-  const response = await apiFetchSafe('/api/v1/services/catalog/categories', withSession())
-  if (!response?.ok) {
-    return readError(response)
-  }
-  const parsed = serviceCategoryListSchema.safeParse(await response.json())
-  return parsed.success ? { ok: true, data: parsed.data.data } : { ok: false, error: 'unexpected' }
+// Sin la sesión, la API solo cuenta los servicios publicados.
+export async function listServiceCategories(
+  init: RequestInit = withSession(),
+): Promise<ApiResult<Array<string>>> {
+  const result = await fetchParsed(
+    '/api/v1/services/catalog/categories',
+    serviceCategoryListSchema,
+    init,
+  )
+
+  return result.ok ? { ok: true, data: result.data.data } : result
 }
 
 type BodySchema<T> = {
@@ -846,6 +852,12 @@ export async function readClinicSettings(): Promise<ApiResult<ClinicSettings>> {
   const result = await fetchParsed('/api/v1/clinic/settings', clinicSettingsResponseSchema, {})
 
   return result.ok ? { ok: true, data: result.data.data } : result
+}
+
+export async function readOpeningHours(): Promise<Array<OpeningHours>> {
+  const result = await fetchParsed('/api/v1/schedule/hours', openingHoursResponseSchema, {})
+
+  return result.ok ? result.data.data : []
 }
 
 export async function saveClinicSettings(settings: ClinicSettings): Promise<ApiResult<null>> {
