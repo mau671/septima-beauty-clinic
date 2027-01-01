@@ -3,6 +3,7 @@ import { appendResponseHeader, getRequestHeaders } from '@tanstack/react-start/s
 import {
   appointmentListSchema,
   appointmentResponseSchema,
+  appointmentsReportSchema,
   availabilityResponseSchema,
   clientDuplicateSchema,
   clientListSchema,
@@ -10,6 +11,7 @@ import {
   clinicSettingsResponseSchema,
   homeContentResponseSchema,
   imageUploadSchema,
+  incomeReportSchema,
   paymentListSchema,
   paymentResponseSchema,
   permissionCatalogResponseSchema,
@@ -86,7 +88,7 @@ import type {
   SupplyPage,
   SupplyQuery,
 } from './console.ts'
-import { clientsView, suppliesView } from './reports.ts'
+import { appointmentsView, clientsView, incomeView, suppliesView } from './reports.ts'
 import type { ReportView } from './reports.ts'
 
 /**
@@ -805,21 +807,27 @@ export async function readImage(domain: 'posts' | 'clinic', key: string): Promis
     : new Response(null, { status: 502 })
 }
 
-export async function readReport(
+function reportReader<T>(
   type: ReportType,
-  period: ReportPeriod,
-): Promise<ApiResult<ReportView>> {
-  const path = `/api/v1/reports/${type}?${new URLSearchParams(period)}`
+  schema: BodySchema<{ data: T }>,
+  toView: (report: T, period: ReportPeriod) => ReportView,
+) {
+  return async (period: ReportPeriod): Promise<ApiResult<ReportView>> => {
+    const path = `/api/v1/reports/${type}?${new URLSearchParams(period)}`
+    const result = await fetchParsed(path, schema)
 
-  if (type === 'clients') {
-    const result = await fetchParsed(path, clientsReportSchema)
-
-    return result.ok ? { ok: true, data: clientsView(result.data.data, period) } : result
+    return result.ok ? { ok: true, data: toView(result.data.data, period) } : result
   }
+}
 
-  const result = await fetchParsed(path, suppliesReportSchema)
-
-  return result.ok ? { ok: true, data: suppliesView(result.data.data, period) } : result
+export const readReport: Record<
+  ReportType,
+  (period: ReportPeriod) => Promise<ApiResult<ReportView>>
+> = {
+  appointments: reportReader('appointments', appointmentsReportSchema, appointmentsView),
+  income: reportReader('income', incomeReportSchema, incomeView),
+  clients: reportReader('clients', clientsReportSchema, clientsView),
+  supplies: reportReader('supplies', suppliesReportSchema, suppliesView),
 }
 
 export async function readHomeContent(): Promise<ApiResult<HomeContent | null>> {

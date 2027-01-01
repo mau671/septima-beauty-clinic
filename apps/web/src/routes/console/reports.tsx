@@ -17,7 +17,7 @@ const TYPE_ITEMS = REPORT_TYPES.map((value) => ({ value, label: REPORT_LABELS[va
 type ReportSearch = Partial<ReportPeriod> & { type?: ReportType }
 
 /** Sin nada elegido, el reporte va del primer día del mes a hoy. */
-function withDefaults({ type = 'clients', from, to }: ReportSearch) {
+function withDefaults({ type = 'appointments', from, to }: ReportSearch) {
   const today = todayInCostaRica()
 
   return { type, from: from ?? `${today.slice(0, 7)}-01`, to: to ?? today }

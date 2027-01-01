@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { APPOINTMENT_STATUS, PAYMENT_METHODS } from './agenda.ts'
 import { richTextBodySchema, richTextFits, richTextTitleSchema } from './rich-text.ts'
 
 export * from './agenda.ts'
@@ -585,7 +586,7 @@ export const storefrontSchema = z.object({
 
 export type Storefront = z.infer<typeof storefrontSchema>
 
-export const REPORT_TYPES = ['clients', 'supplies'] as const
+export const REPORT_TYPES = ['appointments', 'income', 'clients', 'supplies'] as const
 export type ReportType = (typeof REPORT_TYPES)[number]
 
 export const reportPeriodSchema = z
@@ -593,6 +594,45 @@ export const reportPeriodSchema = z
   .refine(({ from, to }) => from <= to)
 
 export type ReportPeriod = z.infer<typeof reportPeriodSchema>
+
+export const appointmentsReportSchema = z.object({
+  data: z.object({
+    booked: z.number().int(),
+    done: z.number().int(),
+    cancelled: z.number().int(),
+    noShow: z.number().int(),
+    /** Las atendidas del período anterior de igual duración. */
+    previousDone: z.number().int(),
+    rows: z.array(
+      z.object({
+        clientName: z.string(),
+        serviceName: z.string(),
+        professionalName: z.string(),
+        startsAt: z.string(),
+        status: z.enum(APPOINTMENT_STATUS),
+      }),
+    ),
+  }),
+})
+
+export type AppointmentsReport = z.infer<typeof appointmentsReportSchema>['data']
+
+export const incomeReportSchema = z.object({
+  data: z.object({
+    methods: z.array(z.object({ method: z.enum(PAYMENT_METHODS), amountCents: z.number().int() })),
+    rows: z.array(
+      z.object({
+        paidAt: z.string(),
+        method: z.enum(PAYMENT_METHODS),
+        reference: z.string().nullable(),
+        takenByName: z.string(),
+        amountCents: z.number().int(),
+      }),
+    ),
+  }),
+})
+
+export type IncomeReport = z.infer<typeof incomeReportSchema>['data']
 
 export const clientsReportSchema = z.object({
   data: z.object({

@@ -47,6 +47,33 @@ async function addMovement(supplyId: string, kind: string, quantity: number, day
     .run()
 }
 
+async function addAppointment(status: string, startsAt: string) {
+  const seconds = Date.parse(startsAt) / 1000
+
+  await env.DB.prepare(
+    `INSERT INTO appointment (id, clientId, serviceId, professionalId, startsAt, endsAt, status,
+       serviceName, durationMinutes, priceCents, userName, createdAt, updatedAt)
+     SELECT ?, (SELECT id FROM client WHERE fullName = 'Antes'), 's', id, ?, ?, ?,
+       'Facial', 60, 100, name, 0, 0 FROM user LIMIT 1`,
+  )
+    .bind(crypto.randomUUID(), seconds, seconds + 3600, status)
+    .run()
+}
+
+async function addPayment(id: string, method: string, paidAt: string, amounts: Array<number>) {
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO payment (id, method, paidAt, takenByName, createdAt)
+       VALUES (?, ?, ?, 'Prueba', 0)`,
+    ).bind(id, method, Date.parse(paidAt) / 1000),
+    ...amounts.map((amount, index) =>
+      env.DB.prepare(
+        `INSERT INTO paymentLine (id, paymentId, concept, amountCents) VALUES (?, ?, 'Venta', ?)`,
+      ).bind(`${id}-${index}`, id, amount),
+    ),
+  ])
+}
+
 beforeAll(async () => {
   owner = await signUpAs('owner')
   staff = await signUpAs('staff')
@@ -68,6 +95,54 @@ beforeAll(async () => {
   await addMovement('a', 'consumption', -4, '2026-12-15')
   await addMovement('a', 'adjustment', -2, '2026-12-20')
   await addMovement('b', 'initial', 7, '2026-12-05')
+
+  await env.DB.prepare(
+    `INSERT INTO service (id, slug, name, category, durationMinutes, priceCents, createdAt, updatedAt)
+     VALUES ('s', 'facial', 'Facial', 'Facial', 60, 100, 0, 0)`,
+  ).run()
+  // Diciembre tiene 31 días, así que el período anterior arranca el 31 de octubre.
+  await addAppointment('done', '2026-10-30T23:00:00-06:00')
+  await addAppointment('done', '2026-10-31T00:00:00-06:00')
+  await addAppointment('cancelled', '2026-11-15T10:00:00-06:00')
+  await addAppointment('done', '2026-12-01T00:00:00-06:00')
+  await addAppointment('done', '2026-12-10T10:00:00-06:00')
+  await addAppointment('cancelled', '2026-12-11T10:00:00-06:00')
+  await addAppointment('no_show', '2026-12-12T10:00:00-06:00')
+  await addAppointment('scheduled', '2026-12-31T23:00:00-06:00')
+  await addAppointment('done', '2027-01-01T00:00:00-06:00')
+
+  await addPayment('p1', 'cash', '2026-12-01T00:00:00-06:00', [1000, 500])
+  await addPayment('p2', 'sinpe', '2026-12-15T10:00:00-06:00', [4000])
+  await addPayment('p3', 'cash', '2026-12-31T23:00:00-06:00', [300])
+  await addPayment('p4', 'cash', '2026-12-20T10:00:00-06:00', [9000])
+  await addPayment('p5', 'cash', '2027-01-01T00:00:00-06:00', [7000])
+  await env.DB.prepare(
+    "UPDATE payment SET voidedAt = 0, voidedReason = 'Error' WHERE id = 'p4'",
+  ).run()
+})
+
+it('cuenta las citas por estado y las atendidas del período anterior', async () => {
+  const { data } = await (
+    await report(`appointments?${DECEMBER}`)
+  ).json<{ data: { rows: Array<unknown> } }>()
+
+  expect(data).toMatchObject({ booked: 5, done: 2, cancelled: 1, noShow: 1, previousDone: 1 })
+  expect(data.rows).toHaveLength(5)
+  expect(data.rows[0]).toMatchObject({ clientName: 'Antes', serviceName: 'Facial', status: 'done' })
+})
+
+it('suma los cobros por método sin contar los anulados', async () => {
+  const response = await report(`income?${DECEMBER}`)
+
+  expect(await response.json()).toMatchObject({
+    data: {
+      methods: [
+        { method: 'sinpe', amountCents: 4000 },
+        { method: 'cash', amountCents: 1800 },
+      ],
+      rows: [{ amountCents: 1500 }, { amountCents: 4000 }, { amountCents: 300 }],
+    },
+  })
 })
 
 it('cuenta las clientas nuevas y su consentimiento con el horario de Costa Rica', async () => {
@@ -98,6 +173,12 @@ it('suma entradas, consumos y ajustes por insumo', async () => {
 it('responde vacío cuando el período no tiene datos', async () => {
   const period = 'from=2020-01-01&to=2020-01-31'
 
+  expect(await (await report(`appointments?${period}`)).json()).toEqual({
+    data: { booked: 0, done: 0, cancelled: 0, noShow: 0, previousDone: 0, rows: [] },
+  })
+  expect(await (await report(`income?${period}`)).json()).toEqual({
+    data: { methods: [], rows: [] },
+  })
   expect(await (await report(`clients?${period}`)).json()).toEqual({
     data: { newClients: 0, withConsent: 0, rows: [] },
   })
@@ -118,4 +199,5 @@ it('rechaza un período inválido o incompleto', async () => {
 it('solo deja ver los reportes a quien tiene permiso', async () => {
   expect((await report(`clients?${DECEMBER}`, '')).status).toBe(401)
   expect((await report(`supplies?${DECEMBER}`, staff)).status).toBe(403)
+  expect((await report(`income?${DECEMBER}`, staff)).status).toBe(403)
 })

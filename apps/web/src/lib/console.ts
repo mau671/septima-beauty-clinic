@@ -390,7 +390,7 @@ export const loadReport = createServerFn({ method: 'GET' })
   .handler(async ({ data: { type, ...period } }): Promise<ConsoleResult<ReportView>> => {
     const server = await import('./api.server.ts')
 
-    return server.readReport(type, period)
+    return server.readReport[type](period)
   })
 
 export const loadHomeContent = createServerFn({ method: 'GET' }).handler(

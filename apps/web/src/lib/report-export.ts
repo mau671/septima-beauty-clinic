@@ -90,7 +90,7 @@ export async function downloadReportPdf(report: ReportView): Promise<void> {
   doc.setTextColor(40)
 
   for (const { label, value } of report.totals) {
-    doc.text(`${label}: ${toPdfText(formatCell(value))}`, LEFT, y)
+    doc.text(toPdfText(`${label}: ${formatCell(value)}`), LEFT, y)
     y += 6
   }
 
