@@ -15,6 +15,7 @@ import {
 } from '#/components/ui/select.tsx'
 import { Textarea } from '#/components/ui/textarea.tsx'
 import {
+  APPOINTMENT_STATUS_LABELS,
   atMinutes,
   dayOfInstant,
   formatDayTitle,
@@ -26,14 +27,6 @@ import {
 } from '#/lib/agenda.ts'
 import type { ConsoleResult } from '#/lib/console.ts'
 import { formatPrice } from '#/lib/format.ts'
-
-export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
-  scheduled: 'Agendada',
-  confirmed: 'Confirmada',
-  done: 'Atendida',
-  cancelled: 'Cancelada',
-  no_show: 'No vino',
-}
 
 /** Los estados que todavía se pueden mover: una cita cancelada o pasada ya no ocupa. */
 const ACTIVE = new Set<AppointmentStatus>(['scheduled', 'confirmed'])

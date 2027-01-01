@@ -1,5 +1,10 @@
 import { dayInCostaRica } from '@septima/shared'
-import type { AppointmentRow, CalendarExceptionKind, OpeningRangeRow } from '@septima/shared'
+import type {
+  AppointmentRow,
+  AppointmentStatus,
+  CalendarExceptionKind,
+  OpeningRangeRow,
+} from '@septima/shared'
 
 /**
  * La aritmética de la agenda.
@@ -14,6 +19,14 @@ import type { AppointmentRow, CalendarExceptionKind, OpeningRangeRow } from '@se
 /** El desplazamiento de Costa Rica. La API guarda el día local así. */
 const OFFSET = '-06:00'
 const MINUTES_IN_DAY = 1440
+
+export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
+  scheduled: 'Agendada',
+  confirmed: 'Confirmada',
+  done: 'Atendida',
+  cancelled: 'Cancelada',
+  no_show: 'No vino',
+}
 
 /** Los minutos desde la medianoche de un día. La unidad de toda la grilla. */
 export type MinuteRange = { start: number; end: number }

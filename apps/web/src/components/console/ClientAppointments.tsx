@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AppointmentRow } from '@septima/shared'
-import { APPOINTMENT_STATUS_LABELS } from '#/components/console/AppointmentDrawer.tsx'
-import { dayOfInstant, formatTime, minutesOfDay } from '#/lib/agenda.ts'
+import { APPOINTMENT_STATUS_LABELS, dayOfInstant, formatTime, minutesOfDay } from '#/lib/agenda.ts'
 import { errorCopy } from '#/lib/console-copy.ts'
 import { loadClientAppointments } from '#/lib/console.ts'
 import type { ConsoleResult } from '#/lib/console.ts'
