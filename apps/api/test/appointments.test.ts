@@ -413,6 +413,28 @@ it('lista por rango y por profesional', async () => {
   }
 })
 
+it('muestra el historial completo de una sola clienta', async () => {
+  const created = await request(owner, '/clients', 'POST', {
+    fullName: 'Otra clienta de la agenda',
+    consent: true,
+  })
+  const other = (await created.json<{ data: { id: string } }>()).data.id
+  const first = await booked(owner, instant(TOMORROW, '09:00'))
+  const second = await booked(owner, instant(LATER, '11:00'))
+  await booked(owner, instant(AFTER, '11:00'), { clientId: other })
+  await request(owner, `/appointments/${first.id}`, 'PATCH', { status: 'cancelled' })
+
+  const response = await request(staff, `/appointments?clientId=${clientId}`)
+  const { data } = await response.json<{ data: Array<AppointmentRow> }>()
+
+  expect(data.map(({ id, status }) => [id, status])).toEqual([
+    [first.id, 'cancelled'],
+    [second.id, 'scheduled'],
+  ])
+  expect((await request(visitor, `/appointments?clientId=${clientId}`)).status).toBe(403)
+  expect((await request(owner, `/appointments?clientId=${clientId}&from=ayer`)).status).toBe(400)
+})
+
 it('cancelar libera el horario y conserva la cita', async () => {
   const appointment = await booked(owner, instant(TOMORROW, '10:00'))
   const cancelled = await request(owner, `/appointments/${appointment.id}`, 'PATCH', {

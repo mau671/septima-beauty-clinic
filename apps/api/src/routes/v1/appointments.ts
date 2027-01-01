@@ -47,12 +47,15 @@ export const appointments = new Hono<AppEnv>()
 
 const instant = z.iso.datetime({ offset: true })
 
-/** La ventana que se dibuja. Las fechas son instantes, como el resto del contrato. */
-const appointmentQuerySchema = z.object({
-  from: instant,
-  to: instant,
-  professionalId: z.string().min(1).max(128).optional(),
-})
+/** La ventana que se dibuja o el historial de una clienta, que no necesita fechas. */
+const appointmentQuerySchema = z
+  .object({
+    from: instant.optional(),
+    to: instant.optional(),
+    professionalId: z.string().min(1).max(128).optional(),
+    clientId: z.string().min(1).max(128).optional(),
+  })
+  .refine(({ from, to, clientId }) => (from && to) || (clientId && !from && !to))
 
 /** El día desde el que se ofrece y cuántos días se miran de un tirón. */
 const availabilityQuerySchema = z.object({
@@ -129,7 +132,7 @@ appointments.get('/', requirePermission({ appointment: ['read'] }), async (c) =>
     return c.json({ error: 'invalid_range' }, 400)
   }
 
-  const { from, to, professionalId } = query.data
+  const { from, to, professionalId, clientId } = query.data
   const db = createDb(c.env.DB)
 
   // La ventana se cruza y no se contiene: una cita que empezó antes de `from` y
@@ -137,8 +140,9 @@ appointments.get('/', requirePermission({ appointment: ['read'] }), async (c) =>
   const rows = await selectRows(db)
     .where(
       and(
-        lt(appointment.startsAt, new Date(to)),
-        gt(appointment.endsAt, new Date(from)),
+        to ? lt(appointment.startsAt, new Date(to)) : undefined,
+        from ? gt(appointment.endsAt, new Date(from)) : undefined,
+        clientId ? eq(appointment.clientId, clientId) : undefined,
         professionalId ? eq(appointment.professionalId, professionalId) : undefined,
       ),
     )

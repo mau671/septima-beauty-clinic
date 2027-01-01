@@ -476,6 +476,14 @@ export const loadAppointmentsWindow = createServerFn({ method: 'GET' })
     return server.listAppointments(data.from, data.to)
   })
 
+export const loadClientAppointments = createServerFn({ method: 'GET' })
+  .validator((input: { clientId: string }) => input)
+  .handler(async ({ data }): Promise<ConsoleResult<Array<AppointmentRow>>> => {
+    const server = await import('./api.server.ts')
+
+    return server.listClientAppointments(data.clientId)
+  })
+
 export const registerPayment = createServerFn({ method: 'POST' })
   .validator((input: PaymentCreate) => input)
   .handler(async ({ data }): Promise<ConsoleResult<PaymentRow>> => {

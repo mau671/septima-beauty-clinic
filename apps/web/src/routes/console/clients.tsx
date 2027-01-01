@@ -154,6 +154,7 @@ function ClientsPage() {
       {openClient ? (
         <ClientDrawer
           canAnonymize={canAnonymize}
+          canReadAppointments={permissions.includes('appointment:read')}
           canSave={editing ? canUpdate : canCreate}
           client={editing}
           key={editing?.id ?? 'new'}

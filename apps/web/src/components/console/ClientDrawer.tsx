@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Client } from '@septima/shared'
 import ActionButton from '#/components/console/ActionButton.tsx'
+import ClientAppointments from '#/components/console/ClientAppointments.tsx'
 import ConsoleDrawer from '#/components/console/ConsoleDrawer.tsx'
 import ErrorAlert from '#/components/console/ErrorAlert.tsx'
 import { TextAreaField, TextField } from '#/components/console/TextField.tsx'
@@ -20,6 +21,7 @@ export default function ClientDrawer({
   client,
   canSave,
   canAnonymize,
+  canReadAppointments,
   onOpenChange,
   onSubmit,
   onOpenDuplicate,
@@ -28,6 +30,7 @@ export default function ClientDrawer({
   client: Client | null
   canSave: boolean
   canAnonymize: boolean
+  canReadAppointments: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (fields: ClientFields) => Promise<ClientSaveResult>
   onOpenDuplicate: (client: Client) => void
@@ -135,12 +138,9 @@ export default function ClientDrawer({
             value={notes}
           />
 
-          {client ? (
-            <div className="grid gap-1 rounded-lg bg-brand-beige/40 p-3">
-              <span className="font-medium text-sm">Historial de citas</span>
-              <p className="text-muted-foreground text-sm">Todavía no hay citas registradas.</p>
-            </div>
-          ) : (
+          {client && canReadAppointments ? <ClientAppointments clientId={client.id} /> : null}
+
+          {client ? null : (
             <label className="flex items-start gap-2 rounded-lg bg-brand-beige/40 p-3 text-sm">
               <Checkbox
                 aria-label="Consentimiento de la clienta"

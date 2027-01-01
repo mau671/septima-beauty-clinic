@@ -928,6 +928,15 @@ export async function listAppointments(
   return result.ok ? { ok: true, data: result.data.data } : result
 }
 
+export async function listClientAppointments(
+  clientId: string,
+): Promise<ApiResult<Array<AppointmentRow>>> {
+  const params = new URLSearchParams({ clientId })
+  const result = await fetchParsed(`/api/v1/appointments?${params}`, appointmentListSchema)
+
+  return result.ok ? { ok: true, data: result.data.data } : result
+}
+
 export async function createAppointment(
   input: AppointmentCreate,
 ): Promise<ApiResult<AppointmentRow>> {
